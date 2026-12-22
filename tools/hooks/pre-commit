@@ -1,0 +1,9 @@
+#!/bin/sh
+# Refuses a commit that contains a Groq API key. Turn it on once per clone:
+#   git config core.hooksPath tools/hooks
+prefix="gsk"_
+if git diff --cached --no-color -U0 | grep -E "^\+.*${prefix}[A-Za-z0-9]{8,}" >/dev/null; then
+    echo "Commit stopped: a staged change contains what looks like a Groq API key (${prefix}...)." >&2
+    echo "Keep it in local.properties or the GROQ_API_KEY environment variable." >&2
+    exit 1
+fi
