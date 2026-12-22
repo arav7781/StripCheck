@@ -79,11 +79,15 @@ def go_on(button, words):
 
 
 def write(batch):
-    """Puts a batch in the search field of the home screen."""
-    if any(text == "Clear search" for text, _, _ in nodes()):
-        tap("Clear search")
-    tap("Or type the batch number")
-    adb("shell", "input", "text", batch)
+    """Puts a batch in the search field of the home screen. An emulator that is still starting loses keys, so it is checked."""
+    for _ in range(4):
+        if any(text == "Clear search" for text, _, _ in nodes()):
+            tap("Clear search")
+        tap("Or type the batch number")
+        adb("shell", "input", "text", batch)
+        time.sleep(2)
+        if any(text == batch for text, _, _ in nodes()):
+            break
 
 
 def back():
