@@ -1,0 +1,252 @@
+[
+ {
+  "input": "OT-252343",
+  "norm": "OT252343",
+  "skeleton": "0T252343"
+ },
+ {
+  "input": "ot 252343",
+  "norm": "OT252343",
+  "skeleton": "0T252343"
+ },
+ {
+  "input": "0T-252343",
+  "norm": "0T252343",
+  "skeleton": "0T252343"
+ },
+ {
+  "input": "CT/25/663",
+  "norm": "CT25663",
+  "skeleton": "CT25663"
+ },
+ {
+  "input": "ct.25.663",
+  "norm": "CT25663",
+  "skeleton": "CT25663"
+ },
+ {
+  "input": "ITP25001",
+  "norm": "ITP25001",
+  "skeleton": "1TP25001"
+ },
+ {
+  "input": "ITP2500l",
+  "norm": "ITP2500L",
+  "skeleton": "1TP25001"
+ },
+ {
+  "input": "ITTM5001",
+  "norm": "ITTM5001",
+  "skeleton": "1TTM5001"
+ },
+ {
+  "input": "56002197",
+  "norm": "56002197",
+  "skeleton": "56002197"
+ },
+ {
+  "input": "STS-190",
+  "norm": "STS190",
+  "skeleton": "5T5190"
+ },
+ {
+  "input": "25180633",
+  "norm": "25180633",
+  "skeleton": "25180633"
+ },
+ {
+  "input": "XYZ12345",
+  "norm": "XYZ12345",
+  "skeleton": "XY212345"
+ },
+ {
+  "input": "  ABC 123  ",
+  "norm": "ABC123",
+  "skeleton": "A8C123"
+ },
+ {
+  "input": "B#4471",
+  "norm": "B4471",
+  "skeleton": "84471"
+ },
+ {
+  "input": "GTF_2281A",
+  "norm": "GTF2281A",
+  "skeleton": "6TF2281A"
+ },
+ {
+  "input": "531-761",
+  "norm": "531761",
+  "skeleton": "531761"
+ },
+ {
+  "input": "EMT-24185",
+  "norm": "EMT24185",
+  "skeleton": "EMT24185"
+ },
+ {
+  "input": "ZP26C031",
+  "norm": "ZP26C031",
+  "skeleton": "2P26C031"
+ },
+ {
+  "input": "GTH1128A",
+  "norm": "GTH1128A",
+  "skeleton": "6TH1128A"
+ },
+ {
+  "input": "GT60004",
+  "norm": "GT60004",
+  "skeleton": "6T60004"
+ },
+ {
+  "input": "VHL2504012",
+  "norm": "VHL2504012",
+  "skeleton": "VH12504012"
+ },
+ {
+  "input": "GBL25085",
+  "norm": "GBL25085",
+  "skeleton": "68125085"
+ },
+ {
+  "input": "2508000965",
+  "norm": "2508000965",
+  "skeleton": "2508000965"
+ },
+ {
+  "input": "BT605253A",
+  "norm": "BT605253A",
+  "skeleton": "8T605253A"
+ },
+ {
+  "input": "2KU6L012",
+  "norm": "2KU6L012",
+  "skeleton": "2KU61012"
+ },
+ {
+  "input": "24440478",
+  "norm": "24440478",
+  "skeleton": "24440478"
+ },
+ {
+  "input": "q-100",
+  "norm": "Q100",
+  "skeleton": "0100"
+ },
+ {
+  "input": "d-100",
+  "norm": "D100",
+  "skeleton": "0100"
+ },
+ {
+  "input": "o-100",
+  "norm": "O100",
+  "skeleton": "0100"
+ },
+ {
+  "input": "i1L",
+  "norm": "I1L",
+  "skeleton": "111"
+ },
+ {
+  "input": "z2Z",
+  "norm": "Z2Z",
+  "skeleton": "222"
+ },
+ {
+  "input": "s5S",
+  "norm": "S5S",
+  "skeleton": "555"
+ },
+ {
+  "input": "b8B",
+  "norm": "B8B",
+  "skeleton": "888"
+ },
+ {
+  "input": "g6G",
+  "norm": "G6G",
+  "skeleton": "666"
+ },
+ {
+  "input": "A/B-C.D_E#F",
+  "norm": "ABCDEF",
+  "skeleton": "A8C0EF"
+ },
+ {
+  "input": "tab\there",
+  "norm": "TABHERE",
+  "skeleton": "TA8HERE"
+ },
+ {
+  "input": "line\nbreak",
+  "norm": "LINEBREAK",
+  "skeleton": "11NE8REAK"
+ },
+ {
+  "input": "nb sp",
+  "norm": "NBSP",
+  "skeleton": "N85P"
+ },
+ {
+  "input": "en–dash",
+  "norm": "ENDASH",
+  "skeleton": "EN0A5H"
+ },
+ {
+  "input": "minus−1",
+  "norm": "MINUS1",
+  "skeleton": "M1NU51"
+ },
+ {
+  "input": "",
+  "norm": "",
+  "skeleton": ""
+ },
+ {
+  "input": "---",
+  "norm": "",
+  "skeleton": ""
+ },
+ {
+  "input": "AX&P-5",
+  "norm": "AX&P5",
+  "skeleton": "AX&P5"
+ },
+ {
+  "input": "(a)12",
+  "norm": "(A)12",
+  "skeleton": "(A)12"
+ },
+ {
+  "input": "PUN45",
+  "norm": "PUN45",
+  "skeleton": "PUN45"
+ },
+ {
+  "input": "3780",
+  "norm": "3780",
+  "skeleton": "3780"
+ },
+ {
+  "input": "TST 23 01",
+  "norm": "TST2301",
+  "skeleton": "T5T2301"
+ },
+ {
+  "input": "MKLD-25026",
+  "norm": "MKLD25026",
+  "skeleton": "MK1025026"
+ },
+ {
+  "input": "WZ-4817A",
+  "norm": "WZ4817A",
+  "skeleton": "W24817A"
+ },
+ {
+  "input": "SLG25277",
+  "norm": "SLG25277",
+  "skeleton": "51625277"
+ }
+]
