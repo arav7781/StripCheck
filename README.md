@@ -28,6 +28,7 @@ of the lists, what failed in plain words, and where CDSCO says so.
 3. Type the batch number printed on a strip.
 
 Checking batches needs no account, no key and no internet. The chat, Batch Buddy, needs your own [Groq](https://console.groq.com) key.
+"Say it back" works on the phone alone, and better with its AI agents. The app asks you before it sends them anything.
 
 **This is a beta.** So far it has been tested only on Android emulators (Android 11, 13, 14 and 15), not on a real phone. If something looks wrong, please
 [open an issue](https://github.com/arav7781/StripCheck/issues).
@@ -46,6 +47,8 @@ names are blurred. "Mom" is a demo profile, the three strips compared side by si
 - **Before you take it.** Once the app knows the printed name or date, it says whether the strip has expired, warns when a tablet
   must not be broken or crushed (slow-release and coated ones), and shows the printed strength to compare with the prescription.
   The advice on breaking links to the NHS or the FDA.
+- **Say it back.** Say how you take a medicine, in Hindi, English or a mix: "main aadhi goli todkar leti hoon". The app compares
+  that with what is printed on the strip, and warns you if the strip says it must be swallowed whole. [How it works](#say-it-back).
 - **Family cabinet.** Save the medicines of Mom, Dad and yourself once. The app points out when one person has the same
   ingredient under two names, for example two brands of paracetamol.
 - **Watch.** Once a day the app looks for new lists and warns you when one contains a saved batch.
@@ -105,14 +108,38 @@ flowchart LR
 Matching runs in four steps: exact, look-alike characters (O and 0, I and 1), one slip, and cut-off numbers. Two makers can use the
 same batch number, so "Failed" needs an exact batch **and** a name that agrees.
 
+### Say it back
+
+```mermaid
+flowchart LR
+  words[Your words] --> list[Word list on the phone]
+  words --> listener[Listener] --> doubter[Doubter]
+  photo[Photo of the strip] --> ocr[ML Kit on the phone]
+  photo --> reader[Reader]
+  list --> rules{{Fixed rules on the phone}}
+  ocr --> rules
+  doubter -- "could it mean something else?" --> ask[The app asks you]
+  reader -- "a mark that only it saw" --> ask
+  ask --> rules --> result[A warning, a question for<br>your pharmacist, or nothing found]
+```
+
+Three AI agents work on a small server ([`server/`](server), Python and LangGraph). The Listener gets only your words and the
+Reader only the photo, so neither can find what the other one suggests. The Doubter looks for a harmless meaning: "todkar" can also mean
+pressing the tablet out of the strip. **An agent can only make the app ask you a question. Only fixed rules give a warning, and an agent
+cannot take one back.** Quotes that are not in your words are dropped.
+
+The app sends your words, your voice and the photo only after you agree, and the server does not store them. Without the server, the
+word list on the phone does the work. It knows fewer ways of saying things.
+
 | Part | Built with |
 |---|---|
 | App | Kotlin, Jetpack Compose, Material 3, Navigation, Room with full-text search, WorkManager |
 | Reading | CameraX, ML Kit barcode and text (Latin and Devanagari), Groq vision |
 | Assistant | Groq chat with tool calls over server-sent events, Whisper for voice notes, Android text-to-speech |
+| Agents | Python, LangGraph, FastAPI, on a Hugging Face Space |
 | Data | Python, pdfplumber |
 
-`./gradlew testDebugUnitTest` runs the matcher, parser, streaming and safety tests. CI also runs the app on an Android 13 emulator.
+`./gradlew testDebugUnitTest` runs the matcher, parser, streaming and safety tests, and `pytest` in `server/` those of the agents. CI also runs the app on an Android 13 emulator.
 
 A release is built by [`release.yml`](.github/workflows/release.yml) when a version tag is pushed. It builds the APK without a Groq
 key, tries that same file on an emulator, and only then publishes it.

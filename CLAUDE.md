@@ -17,7 +17,11 @@ found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripch
 - **No API key in git.** The Groq key lives in `local.properties` or the `GROQ_API_KEY` environment variable. Turn on the
   commit check with `git config core.hooksPath tools/hooks`. An APK with a built-in key must not be shared publicly.
 - **Two languages.** Every string is in `values/strings.xml` and `values-hi/strings.xml`.
-- **Checks work offline.** The alert table ships in the APK. Only chat, photo reading by Groq and list updates use the network.
+- **Checks work offline.** The alert table ships in the APK. Only chat, photo reading by Groq, list updates and the agents of
+  "Say it back" use the network.
+- **Agents ask, rules decide.** In "Say it back" an agent can only make the app ask a question. `SayBack.kt` gives the warnings, and no
+  agent text is shown except quotes that are in the user's own words. Nothing goes to the server before the user has agreed.
+- **Screens are in the app only.** `server/` is a backend without pages. It stores nothing and logs no contents.
 
 ## Layout
 
@@ -27,6 +31,7 @@ app/src/main/java/com/stripcheck/app/
   data/db/         Room entities, DAOs, AppDatabase (opens assets/database/alerts.db)
   data/alerts/     AlertRepository, AlertUpdates, AlertWatch, the daily worker, DataSource (feed URL)
   data/groq/       GroqClient, SseParser, ToolRunner, ChatEngine, Prompts, SafetyGuard
+  data/sayback/    SayBack (word list and rules), Agents (client of the server)
   data/settings/   SettingsStore (DataStore), KeyStore (encrypted)
   ml/              QrReader, OcrReader, StripParser, CodeParser, VisionReader, PhotoReader
   voice/           VoiceRecorder, Transcriber, Speaker
@@ -35,6 +40,7 @@ app/src/main/java/com/stripcheck/app/
   ui/components/   Scene (backdrops and glass), Page (header, tab bar), Mark (the logo, animated while busy), Foil (the drawn
                    strip), cards, buttons, sheet, result and chat parts
   ui/screens/      One file per screen, with its view model
+server/                 The agents of "Say it back": agents.py (prompts), graph.py (LangGraph), app.py (FastAPI)
 tools/alert_pipeline/   CDSCO files to alerts.db and feed/
 tools/demo_cards/       Printable test cards
 shared/                 normalizer_cases.json, run by both the Kotlin and the Python tests
@@ -50,6 +56,8 @@ feed/                   Monthly lists the app downloads
 ./gradlew assembleRelease                        # needs RELEASE_* in local.properties to be signed
 ./gradlew installDebug connectedDebugAndroidTest # on a phone or emulator
 python -m pytest tools/alert_pipeline/tests
+(cd server && python -m pytest)                  # a fake model, no key needed
+hf upload aravsaxena884/consult server . --repo-type space   # puts the server online
 ```
 
 New monthly list: see `tools/alert_pipeline/README.md`.

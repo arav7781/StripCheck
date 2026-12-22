@@ -6,10 +6,14 @@ chat are the least tested parts. If something looks wrong, please [open an issue
 
 ## New in this version
 
-- **Before you take it.** An expired strip, a tablet that must not be broken in half, and the printed strength to compare with your
-  prescription. The app never gives a dose.
-- **The same medicine twice?** The family page points out when one person has the same ingredient under two brand names.
-- These checks read the printed name and date, and do not know every medicine. If the app says nothing, ask your pharmacist.
+- **Say it back.** Say how you take a medicine, in Hindi, English or a mix, and the app compares it with what is printed on the
+  strip. "Main aadhi goli todkar leti hoon" and a slow-release tablet do not go together, and the app says so.
+- **Three AI agents, kept apart.** One gets only your words, one only the photo, and one looks for a harmless meaning. They can only
+  make the app ask you a question. Fixed rules on the phone give the warnings.
+- **You decide what leaves the phone.** The app asks before it sends your words, voice or photo to the agents' server, which does
+  not store them. If you say no, a word list on the phone does the work.
+- It compares only breaking, crushing, chewing, opening and the strength. If it finds nothing, that does not mean that the medicine or
+  the dose is right.
 
 ## Install
 

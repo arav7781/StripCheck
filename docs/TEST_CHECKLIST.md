@@ -34,6 +34,9 @@ The October 2026 state list is held back so that it can arrive live. Demo cards 
 | [ ] | Send a question in the chat | The lens in the logo moves over the tablets while the answer is written, then rests |
 | [ ] | Hold the mic and say a batch in Hindi | Text appears in the composer, then sends |
 | [ ] | Hold the mic and slide left | Recording is cancelled |
+| [ ] | Say it back: "main aadhi goli todkar leti hoon", with a strip that says SR or PR | The app asks before it sends anything; then your words next to the print, and "keep taking" |
+| [ ] | The same in airplane mode, or after "Only on this phone" | Same warning from the word list, and a note that the agents did not take part |
+| [ ] | Say it back: "todkar leti hoon" | A question first: did you break the tablet, or press it out of the strip? |
 | [ ] | Airplane mode, then check a batch | Works; chat shows the "needs internet" card |
 | [ ] | Largest font; phone in dark mode | Nothing clipped, Hindi vowel marks intact; the app stays light |
 | [ ] | Remove animations (Accessibility) | Crossfades only |
