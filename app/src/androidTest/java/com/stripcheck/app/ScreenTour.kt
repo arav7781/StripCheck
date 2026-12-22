@@ -134,6 +134,7 @@ class ScreenTour {
         val search = compose.onNodeWithContentDescription(device.text(R.string.search_label))
         search.performTextInput(batch)
         device.see(R.string.batch_results)
+        Thread.sleep(800) // nobody is faster than the keyboard that is still opening
         search.performImeAction()
         device.seeIcon(R.string.read_aloud)
     }

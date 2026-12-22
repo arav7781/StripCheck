@@ -42,6 +42,7 @@ import com.stripcheck.app.data.db.AlertRow
 import com.stripcheck.app.data.db.Member
 import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.data.match.ResultState
+import com.stripcheck.app.data.match.testNames
 import com.stripcheck.app.data.settings.Settings
 import com.stripcheck.app.nav.ResultRoute
 import com.stripcheck.app.nav.route
@@ -62,6 +63,7 @@ import com.stripcheck.app.ui.components.Page
 import com.stripcheck.app.ui.components.RowDivider
 import com.stripcheck.app.ui.components.SectionTitle
 import com.stripcheck.app.ui.components.StateTag
+import com.stripcheck.app.ui.components.glass
 import com.stripcheck.app.ui.components.largeText
 import com.stripcheck.app.ui.components.openLink
 import com.stripcheck.app.ui.components.pressable
@@ -180,7 +182,8 @@ fun AlertsScreen(app: AppContainer, onAlert: (Long) -> Unit, onResult: (ResultRo
             }
         }
         latest?.let { list -> item("latest") { LatestList(list, { onAlert(list.alert.id) }, onResult) } }
-        if (alerts.isNotEmpty()) item("all") { SectionTitle(stringResource(R.string.all_lists), Modifier.padding(top = 8.dp)) }
+        if (latest == null) return@Page // both come from the same lists, so they appear together
+        item("all") { SectionTitle(stringResource(R.string.all_lists), Modifier.padding(top = 8.dp)) }
         items(alerts.groupBy { it.month }.toList(), key = { it.first }) { (month, lists) ->
             Column(Modifier.animateItem(placementSpec = Motion.default())) {
                 AppCard(padding = 6.dp) {
@@ -246,7 +249,10 @@ private fun Outcome(outcome: AlertsViewModel.Outcome?) {
             else context.resources.getQuantityString(R.plurals.loaded_warnings, summary.warnings, summary.warnings)
         }
     }
-    Text(text, Modifier.fillMaxWidth().padding(horizontal = 6.dp).semantics { liveRegion = LiveRegionMode.Polite }, MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote)
+    Text(
+        text, Modifier.fillMaxWidth().glass().padding(horizontal = 18.dp, vertical = 12.dp).semantics { liveRegion = LiveRegionMode.Polite },
+        MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote,
+    )
 }
 
 @Composable
@@ -279,7 +285,7 @@ private fun BatchLine(row: AlertRow, onResult: (ResultRoute) -> Unit) = Row(
 ) {
     Column(Modifier.weight(1f)) {
         Text(row.name, style = MaterialTheme.typography.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(row.result, color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis)
+        Text(testNames(row.result), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis)
         if (largeText) Text(row.batchRaw, Modifier.padding(top = 2.dp), style = batchStyle(14))
     }
     if (!largeText) Text(row.batchRaw, Modifier.widthIn(max = 150.dp), style = batchStyle(14), maxLines = 2, overflow = TextOverflow.Ellipsis)

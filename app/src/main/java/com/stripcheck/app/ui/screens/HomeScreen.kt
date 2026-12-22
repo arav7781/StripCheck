@@ -212,7 +212,7 @@ private fun FamilyCards(family: List<Person>, onFamily: (Long) -> Unit) {
             ) {
                 Text(context.memberName(person.member), style = MaterialTheme.typography.headline, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 if (person.listed.isEmpty()) Text(
-                    stringResource(R.string.saved_count, person.medicines.size), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote,
+                    pluralStringResource(R.plurals.saved_count, person.medicines.size, person.medicines.size), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote,
                 ) else Text(
                     stringResource(if (person.certain) R.string.listed_count else R.string.maybe_count, person.listed.size),
                     color = MaterialTheme.colorScheme.failed, style = MaterialTheme.typography.footnote.copy(fontWeight = FontWeight.SemiBold),

@@ -29,6 +29,15 @@ jobs:
     needs: apk
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    # The emulator sometimes stops answering half-way, so several try at once. One good film is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { take: 1, gpu: swiftshader_indirect }
+          - { take: 2, gpu: swiftshader_indirect }
+          - { take: 3, gpu: swangle }
+          - { take: 4, gpu: lavapipe }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
@@ -44,10 +53,10 @@ jobs:
           target: google_apis
           profile: pixel_7
           disable-animations: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/ci/record_demo.sh 3
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          script: timeout 800 bash tools/ci/record_demo.sh 3
       - uses: actions/upload-artifact@v5
         if: always()
         with:
-          name: demo
+          name: demo-${{ matrix.take }}
           path: device-out

@@ -139,7 +139,7 @@ fun ChatScreen(
             }
         }
         // Messages fade out before they reach the buttons.
-        Box(
+        if (vm.items.isNotEmpty()) Box(
             Modifier.fillMaxWidth().height(top + 12.dp)
                 .background(Brush.verticalGradient(0f to Palette.ivory, 0.7f to Palette.ivory.copy(alpha = 0.92f), 1f to Palette.ivory.copy(alpha = 0f))),
         )

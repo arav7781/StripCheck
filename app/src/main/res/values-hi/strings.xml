@@ -121,7 +121,6 @@
     <string name="clear_search">खोज मिटाएँ</string>
     <string name="newest_list">इस फ़ोन पर सबसे नई सूची</string>
     <string name="family_title">परिवार की दवाएँ</string>
-    <string name="saved_count">%1$d दवाएँ</string>
     <string name="listed_count">%1$d सूची में</string>
     <string name="maybe_count">%1$d मिलाएँ</string>
     <string name="batch_results">बैच नंबर</string>
@@ -301,6 +300,10 @@
     <string name="allow_notifications">सूचनाएँ चालू करें</string>
     <string name="key_onboarding">Batch Buddy के लिए Groq key चाहिए। इसे बाद में सेटिंग में भी डाल सकते हैं।</string>
 
+    <plurals name="saved_count">
+        <item quantity="one">%1$d दवा</item>
+        <item quantity="other">%1$d दवाएँ</item>
+    </plurals>
     <plurals name="loaded_warnings">
         <item quantity="one">आपकी सेव की हुई %1$d दवा इसमें है।</item>
         <item quantity="other">आपकी सेव की हुई %1$d दवाएँ इसमें हैं।</item>

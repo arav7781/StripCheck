@@ -122,7 +122,6 @@
     <string name="clear_search">Clear search</string>
     <string name="newest_list">Newest list on this phone</string>
     <string name="family_title">Family cabinet</string>
-    <string name="saved_count">%1$d saved</string>
     <string name="listed_count">%1$d listed</string>
     <string name="maybe_count">%1$d to compare</string>
     <string name="batch_results">Batch number</string>
@@ -302,6 +301,10 @@
     <string name="allow_notifications">Allow notifications</string>
     <string name="key_onboarding">Batch Buddy needs a Groq key. You can also add it later in Settings.</string>
 
+    <plurals name="saved_count">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
     <plurals name="loaded_warnings">
         <item quantity="one">%1$d saved medicine is on it.</item>
         <item quantity="other">%1$d saved medicines are on it.</item>

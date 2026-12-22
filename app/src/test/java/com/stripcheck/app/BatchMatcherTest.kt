@@ -7,6 +7,7 @@ import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.MatchRow
 import com.stripcheck.app.data.match.NameSimilarity
 import com.stripcheck.app.data.match.ResultState
+import com.stripcheck.app.data.match.testNames
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
@@ -137,5 +138,14 @@ class BatchMatcherTest {
             System.nanoTime() - start
         }
         assertTrue("slowest search took ${slowest / 1_000_000} ms", slowest < 50_000_000)
+    }
+
+    @Test
+    fun labWordingIsShortenedToTheTests() {
+        assertEquals("Dissolution", testNames("The sample does not conform to I.P. with respect to the test for Dissolution."))
+        assertEquals("Assay of Rabeprazole Sodium", testNames("Sample does not conform to claim w.r.t the Assay of Rabeprazole Sodium"))
+        assertEquals("Sterility", testNames("Test for Sterility"))
+        assertEquals("pH, Sterility and Assay", testNames("pH, Sterility and Assay"))
+        assertEquals("Misbranded", testNames("Misbranded"))
     }
 }

@@ -28,3 +28,13 @@ enum class FailureReason(private val pattern: String) {
         }
     }
 }
+
+private val LeadIn = Regex("""^.*?(?:\brespects? (?:to|of)\b|\bregards? to\b|\bw\.? ?r\.? ?to?\b\.?|\bfails? (?:in |on )?(?=the tests?\b))\s*(?:the\b\s*)?""", setOf(RegexOption.IGNORE_CASE, RegexOption.DOT_MATCHES_ALL))
+private val TestFor = Regex("""^(?:the\s+)?tests?\s+(?:for|of|in)?\s*(?:the\s+)?""", RegexOption.IGNORE_CASE)
+
+/** The laboratory's words without the sentence around them: "Dissolution" for "does not conform to I.P. with respect to the test for Dissolution." */
+fun testNames(result: String): String {
+    val names = result.trim().replaceFirst(LeadIn, "").replaceFirst(TestFor, "").trim(' ', '.', ':', ',', '-', '"', '\'')
+    if (names.length < 2) return result.trim()
+    return if (names.startsWith("pH")) names else names.replaceFirstChar { it.uppercase() }
+}

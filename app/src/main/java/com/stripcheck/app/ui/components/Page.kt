@@ -128,7 +128,10 @@ fun Page(
     val scrolled by remember(list) { derivedStateOf { list.canScrollBackward } }
     val more by remember(list) { derivedStateOf { list.canScrollForward } }
     Fade(scrolled, top + if (onBack != null) Space.topBar else 8.dp, backdrop.ground, down = false, Modifier.align(Alignment.TopCenter))
-    if (foot != null && !typing) Fade(more, under + 24.dp, backdrop.ground, down = true, Modifier.align(Alignment.BottomCenter))
+    // At the bottom it fades out before the buttons, or under the tab bar, so nothing shows below that.
+    if (!typing && (foot != null || tabs != null)) {
+        Fade(more, if (foot != null) under + 24.dp else bottom + Space.tabGap + Space.tabBar * 0.7f, backdrop.ground, down = true, Modifier.align(Alignment.BottomCenter))
+    }
 
     if (onBack != null) PageBar(if (largeTitle) "" else title, onBack, Modifier.align(Alignment.TopCenter), actions = actions)
     if (typing) Unit else if (foot != null) Column(
@@ -145,7 +148,8 @@ private fun Fade(on: Boolean, height: Dp, color: Color, down: Boolean, modifier:
     Box(
         modifier.fillMaxWidth().height(height).graphicsLayer { this.alpha = alpha }.drawBehind {
             val clear = color.copy(alpha = 0f)
-            drawRect(Brush.verticalGradient(if (down) listOf(clear, color.copy(alpha = 0.94f), color) else listOf(color, color.copy(alpha = 0.94f), clear)))
+            val solid = color.copy(alpha = 0.96f)
+            drawRect(if (down) Brush.verticalGradient(0f to clear, 0.5f to solid, 1f to color) else Brush.verticalGradient(0f to color, 0.74f to solid, 1f to clear))
         },
     )
 }
