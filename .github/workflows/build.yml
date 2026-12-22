@@ -75,7 +75,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [0, 1, 2]
+        part: [0, 1, 2, 3, 4]
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
@@ -97,7 +97,7 @@ jobs:
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 3
+          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 5
       - name: Carry on with a new emulator if that one crashed
         id: second
         if: steps.first.outcome == 'failure'
@@ -111,7 +111,7 @@ jobs:
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back none
-          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 3
+          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 5
       - name: And once more
         if: steps.second.outcome == 'failure'
         uses: reactivecircus/android-emulator-runner@v2
@@ -123,7 +123,7 @@ jobs:
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 3
+          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 5
       - uses: actions/upload-artifact@v5
         if: always()
         with:

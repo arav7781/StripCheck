@@ -14,9 +14,13 @@ adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb root > /dev/null && adb wait-for-device
 touch "$result"
+# On a busy machine the emulator says "System UI isn't responding". It covers the pictures, so its "Wait" is tapped (1080 x 2400 screen).
+patience() { timeout 20 adb shell dumpsys window windows | grep -q "Application Not Responding" && adb shell input tap 300 1368; }
+for _ in 1 2 3; do patience; sleep 5; done
 (
     # After four silent minutes, note what the app is doing and give up on this run.
     while sleep 10; do
+        patience
         [ $(($(date +%s) - $(stat -c %Y "$result"))) -lt 240 ] && continue
         timeout 20 adb shell 'kill -3 $(pidof com.stripcheck.app); sleep 3; cat /data/anr/trace_*' > "$out/threads.txt"
         pkill -f "am instrument"
