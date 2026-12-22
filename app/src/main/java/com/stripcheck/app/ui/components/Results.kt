@@ -28,6 +28,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
@@ -126,13 +127,19 @@ fun ResultCard(check: CheckResult, onOpen: () -> Unit, modifier: Modifier = Modi
 /** What was typed or read next to what the alert prints. */
 @Composable
 fun CompareBatches(yours: String, listed: String, modifier: Modifier = Modifier) {
-    Row(modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-        for ((label, batch) in listOf(R.string.batch_yours to yours, R.string.batch_in_alert to listed)) {
-            Column(Modifier.weight(1f).clip(AppShapes.field).background(MaterialTheme.colorScheme.background).padding(12.dp)) {
-                Text(stringResource(label), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote)
-                Text(batch, style = MaterialTheme.typography.headline)
-            }
+    val cell = @Composable { label: Int, batch: String, size: Modifier ->
+        Column(size.clip(AppShapes.field).background(MaterialTheme.colorScheme.background).padding(12.dp)) {
+            Text(stringResource(label), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote)
+            Text(batch, style = MaterialTheme.typography.headline)
         }
+    }
+    // With large text they stand on top of each other, so a batch number is never split over two lines.
+    if (LocalDensity.current.fontScale > 1.3f) Column(modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp)) {
+        cell(R.string.batch_yours, yours, Modifier.fillMaxWidth())
+        cell(R.string.batch_in_alert, listed, Modifier.fillMaxWidth())
+    } else Row(modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+        cell(R.string.batch_yours, yours, Modifier.weight(1f))
+        cell(R.string.batch_in_alert, listed, Modifier.weight(1f))
     }
 }
 

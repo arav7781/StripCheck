@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.error
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.input.VisualTransformation
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.stripcheck.app.R
 import com.stripcheck.app.ui.theme.AppShapes
@@ -73,7 +74,7 @@ fun InputField(
                 cursorBrush = SolidColor(colors.primary),
                 decorationBox = { field ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty()) Text(hint, color = colors.secondaryText, style = MaterialTheme.typography.body, maxLines = 1)
+                        if (value.isEmpty()) Text(hint, color = colors.secondaryText, style = MaterialTheme.typography.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         field()
                     }
                 },

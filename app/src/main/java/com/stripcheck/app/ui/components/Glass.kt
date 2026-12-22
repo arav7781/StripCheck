@@ -31,6 +31,7 @@ import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -46,6 +47,7 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.stripcheck.app.R
@@ -164,6 +166,9 @@ data class TabItem(val label: Int, val icon: Int, val selectedIcon: Int, val ale
 fun TabBar(items: List<TabItem>, selected: Int, glass: HazeState, onSelect: (Int) -> Unit, modifier: Modifier = Modifier) {
     val haptics = LocalHaptics.current
     val reduced = LocalReducedMotion.current
+    // Five labels share one line, so they grow only a little with the phone's font size. Screen readers get the full text.
+    val density = LocalDensity.current
+    val labels = remember(density) { Density(density.density, density.fontScale.coerceAtMost(1.15f)) }
     Column(modifier.fillMaxWidth().glass(glass)) {
         Hairline()
         Row(Modifier.fillMaxWidth().widthIn(max = 640.dp).align(Alignment.CenterHorizontally).selectableGroup()) {
@@ -186,7 +191,9 @@ fun TabBar(items: List<TabItem>, selected: Int, glass: HazeState, onSelect: (Int
                             Modifier.align(Alignment.TopEnd).size(9.dp).clip(CircleShape).background(MaterialTheme.colorScheme.failed),
                         )
                     }
-                    Text(stringResource(item.label), color = tint, style = MaterialTheme.typography.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    CompositionLocalProvider(LocalDensity provides labels) {
+                        Text(stringResource(item.label), color = tint, style = MaterialTheme.typography.caption, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }

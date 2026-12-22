@@ -118,6 +118,12 @@ def test_spreadsheet_damaged_batch_goes_to_review():
 
 
 @pytest.mark.skipif(not (build_db.ASSETS / "database/alerts.db").exists(), reason="alerts.db not built yet")
+def test_lost_spaces_come_back():
+    assert clean.respace("Azithromycin& Lactic Acid BacillusTablets") == "Azithromycin & Lactic Acid Bacillus Tablets"
+    assert clean.respace("Paracetamol TabletsIP 650 mg") == "Paracetamol Tablets IP 650 mg"
+    assert clean.respace("Tablets IP 40 mg (B&Z)") == "Tablets IP 40 mg (B&Z)"
+
+
 def test_shipped_database():
     db = sqlite3.connect(build_db.ASSETS / "database/alerts.db")
     count = lambda sql, *a: db.execute(sql, a).fetchone()[0]

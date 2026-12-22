@@ -70,6 +70,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -322,7 +323,7 @@ private fun Composer(vm: ChatViewModel, glass: HazeState, onCamera: () -> Unit, 
                             keyboardActions = KeyboardActions(onSend = { haptics.click(); vm.sendDraft() }),
                             interactionSource = touches, cursorBrush = SolidColor(colors.primary),
                             decorationBox = { input ->
-                                if (vm.draft.isEmpty()) Text(hint, color = colors.secondaryText, style = MaterialTheme.typography.body, maxLines = 1)
+                                if (vm.draft.isEmpty()) Text(hint, color = colors.secondaryText, style = MaterialTheme.typography.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 input()
                             },
                         )

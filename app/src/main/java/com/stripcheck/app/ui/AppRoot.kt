@@ -21,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
@@ -109,6 +110,10 @@ private fun Tabs(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
     val listed by remember { app.db.cabinet().medicines().map { all -> all.any { it.state() != ResultState.NOT_LISTED } } }.collectAsStateWithLifecycle(false)
     val entry by nav.currentBackStackEntryAsState()
     val tab = TABS.indexOfFirst { t -> entry?.destination?.hierarchy?.any { it.hasRoute(t::class) } == true }
+
+    // A page never opens under the keyboard of the page before it.
+    val focus = LocalFocusManager.current
+    LaunchedEffect(entry?.id) { focus.clearFocus() }
 
     val target by link.collectAsStateWithLifecycle()
     LaunchedEffect(target) {

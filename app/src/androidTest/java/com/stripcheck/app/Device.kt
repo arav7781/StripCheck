@@ -1,10 +1,12 @@
 package com.stripcheck.app
 
 import android.Manifest
+import android.app.LocaleManager
 import android.app.NotificationManager
 import android.content.Context
 import android.graphics.Bitmap
 import android.os.Build
+import android.os.LocaleList
 import android.os.ParcelFileDescriptor
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.SemanticsNodeInteraction
@@ -57,7 +59,9 @@ class Device(val compose: ComposeTestRule) {
 
     /** "hi" or "en". Recreates the open activity, as the Settings switch does. */
     fun language(tag: String) {
-        instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        // AppCompat can only pass the language on while an activity is open. The system service always can.
+        if (Build.VERSION.SDK_INT >= 33) app.getSystemService(LocaleManager::class.java).applicationLocales = LocaleList.forLanguageTags(tag)
+        else instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
         Thread.sleep(1200)
     }
 

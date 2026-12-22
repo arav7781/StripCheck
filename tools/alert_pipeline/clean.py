@@ -47,6 +47,13 @@ def clean_month(text: str) -> str | None:
     return f"{year}-{int(month):02d}"
 
 
+def respace(name: str) -> str:
+    """Puts back spaces that the source lost: "BacillusTablets", "TabletsIP", "Azithromycin& Lactic"."""
+    name = re.sub(r"(?<=[a-z])(?=(?:Tablets?|Capsules?|Injection|Syrup|Suspension)(?:IP|BP|USP)?\b)", " ", name)
+    name = re.sub(r"(?<=Tablets|apsules)(?=(?:IP|BP|USP)\b)", " ", name)
+    return re.sub(r"(?<=[a-z]{3})\s*&\s*(?=[A-Z])", " & ", name)
+
+
 def split_brand(product: str, brand: str) -> tuple[str, str | None]:
     if m := re.fullmatch(r"\(([^()]+)\)", product):  # the whole name is in brackets
         product = m[1].strip()
@@ -89,6 +96,7 @@ def find_state(lab: str) -> str | None:
 
 def clean_row(raw: dict, kind: str) -> list[dict]:
     product, brand = split_brand(squash(raw["product"]), raw.get("brand", ""))
+    product, brand = respace(product), respace(brand) if brand else None
     result = squash(raw["result"])
     if raw.get("remark"):
         result = squash(f"{result.rstrip('.')}. {raw['remark']}")
