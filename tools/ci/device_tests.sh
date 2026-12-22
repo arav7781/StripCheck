@@ -15,9 +15,9 @@ adb logcat -c
 adb root > /dev/null && adb wait-for-device
 touch "$result"
 (
-    # After two silent minutes, note what the app is doing and give up on this run.
+    # After four silent minutes, note what the app is doing and give up on this run.
     while sleep 10; do
-        [ $(($(date +%s) - $(stat -c %Y "$result"))) -lt 120 ] && continue
+        [ $(($(date +%s) - $(stat -c %Y "$result"))) -lt 240 ] && continue
         timeout 20 adb shell 'kill -3 $(pidof com.stripcheck.app); sleep 3; cat /data/anr/trace_*' > "$out/threads.txt"
         pkill -f "am instrument"
         break

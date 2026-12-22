@@ -28,18 +28,22 @@ class ScreenTour {
         runBlocking { device.container.updates.stopDemo() }
     }
 
-    // Three short walks for each look, so that a crash of the emulator costs one walk and not the whole tour.
+    // Short walks for each look, so that a crash of the emulator costs one walk and not the whole tour.
     @Test fun englishAlerts() = alerts(english)
-    @Test fun englishResults() = results(english)
+    @Test fun englishFailures() = results(english, "ITP25001" to "failed", "CT/25/663" to "spurious")
+    @Test fun englishOthers() = results(english, "0T-252343" to "possible", "XYZ12345" to "not-listed")
     @Test fun englishPages() = pages(english)
     @Test fun hindiAlerts() = alerts(hindi)
-    @Test fun hindiResults() = results(hindi)
+    @Test fun hindiFailures() = results(hindi, "ITP25001" to "failed", "CT/25/663" to "spurious")
+    @Test fun hindiOthers() = results(hindi, "0T-252343" to "possible", "XYZ12345" to "not-listed")
     @Test fun hindiPages() = pages(hindi)
     @Test fun largestFontHindiAlerts() = alerts(largeHindi)
-    @Test fun largestFontHindiResults() = results(largeHindi)
+    @Test fun largestFontHindiFailures() = results(largeHindi, "ITP25001" to "failed", "CT/25/663" to "spurious")
+    @Test fun largestFontHindiOthers() = results(largeHindi, "0T-252343" to "possible", "XYZ12345" to "not-listed")
     @Test fun largestFontHindiPages() = pages(largeHindi)
     @Test fun largestFontEnglishAlerts() = alerts(largeEnglish)
-    @Test fun largestFontEnglishResults() = results(largeEnglish)
+    @Test fun largestFontEnglishFailures() = results(largeEnglish, "ITP25001" to "failed", "CT/25/663" to "spurious")
+    @Test fun largestFontEnglishOthers() = results(largeEnglish, "0T-252343" to "possible", "XYZ12345" to "not-listed")
     @Test fun largestFontEnglishPages() = pages(largeEnglish)
 
     @Test
@@ -119,9 +123,9 @@ class ScreenTour {
         device.shot("${look.name}-home-warning")
     }
 
-    private fun results(look: Look) {
+    private fun results(look: Look, vararg batches: Pair<String, String>) {
         start(look, withNewList = true)
-        for ((batch, state) in listOf("ITP25001" to "failed", "CT/25/663" to "spurious", "0T-252343" to "possible", "XYZ12345" to "not-listed")) {
+        for ((batch, state) in batches) {
             result(batch)
             device.shot("${look.name}-result-$state")
             device.reveal(if (state == "not-listed") R.string.ask_buddy else R.string.testing_lab)

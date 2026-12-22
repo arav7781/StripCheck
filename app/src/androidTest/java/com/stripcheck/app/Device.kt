@@ -10,6 +10,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import android.os.LocaleList
 import android.os.ParcelFileDescriptor
+import android.util.Log
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
@@ -132,5 +133,6 @@ class Device(val compose: ComposeTestRule) {
         val folder = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }
         val image: Bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+        Log.i("StripCheck", "Picture $name")
     }
 }
