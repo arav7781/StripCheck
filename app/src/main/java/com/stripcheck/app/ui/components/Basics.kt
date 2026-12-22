@@ -40,6 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.dropShadow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
@@ -86,6 +87,7 @@ fun Modifier.pressable(
     val reduced = LocalReducedMotion.current
     val press by animateFloatAsState(if (pressed) 1f else 0f, if (pressed) Motion.press() else Motion.release(), label = "press")
     return graphicsLayer {
+        compositingStrategy = CompositingStrategy.ModulateAlpha // a faded layer of its own would cut the shadow off
         val scale = if (reduced) 1f else 1f - (1f - Motion.PRESSED_SCALE) * press
         scaleX = scale
         scaleY = scale
@@ -94,6 +96,12 @@ fun Modifier.pressable(
         interactionSource = touches, indication = null, enabled = enabled, onClickLabel = label, role = role,
         onLongClick = onLongClick, onClick = onClick,
     )
+}
+
+/** How a button looks while it cannot be used. */
+fun Modifier.faded(faded: Boolean): Modifier = if (!faded) this else graphicsLayer {
+    compositingStrategy = CompositingStrategy.ModulateAlpha
+    alpha = 0.45f
 }
 
 @Composable
@@ -139,7 +147,7 @@ fun AppButton(
         ButtonKind.PLAIN -> Modifier
     }
     Row(
-        modifier.pressable(enabled = enabled && !busy, onClick = onClick).graphicsLayer { alpha = if (enabled) 1f else 0.45f }.then(look)
+        modifier.pressable(enabled = enabled && !busy, onClick = onClick).faded(!enabled).then(look)
             .heightIn(min = if (kind == ButtonKind.MAIN) 58.dp else 52.dp).padding(horizontal = 20.dp, vertical = 10.dp),
         Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally), Alignment.CenterVertically,
     ) {

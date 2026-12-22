@@ -34,6 +34,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
@@ -60,6 +61,7 @@ fun Modifier.appear(play: Boolean): Modifier {
     val shown = remember { Animatable(if (play) 0f else 1f) }
     LaunchedEffect(Unit) { shown.animateTo(1f, if (reduced) tween(Motion.REDUCED_MS) else Motion.message()) }
     return graphicsLayer {
+        compositingStrategy = CompositingStrategy.ModulateAlpha // a faded layer of its own would cut the shadow off
         alpha = shown.value.coerceIn(0f, 1f)
         if (!reduced) {
             translationY = (1f - shown.value) * Motion.MESSAGE_RISE_DP.dp.toPx()

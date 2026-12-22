@@ -11,6 +11,8 @@ adb install -r "$(find apks -name 'app-debug-androidTest.apk')" || exit 1
 adb shell settings put global animator_duration_scale "$slow"
 adb shell settings put global transition_animation_scale "$slow"
 adb shell settings put global window_animation_scale "$slow"
+# The emulator's own apps sometimes stop answering while it starts. Their messages must not cover StripCheck.
+adb shell settings put global hide_error_dialogs 1
 # A quiet status bar.
 adb shell settings put global sysui_demo_allowed 1
 for extra in "enter" "clock -e hhmm 0930" "battery -e level 100 -e plugged false" "network -e wifi show -e level 4" ; do

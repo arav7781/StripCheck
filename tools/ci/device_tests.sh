@@ -6,6 +6,8 @@ out=device-out
 mkdir -p "$out"
 adb install -r "$(find apks -name 'app-debug.apk')" || exit 1
 adb install -r "$(find apks -name 'app-debug-androidTest.apk')" || exit 1
+# The emulator's own apps sometimes stop answering while it starts. Their messages must not cover StripCheck.
+adb shell settings put global hide_error_dialogs 1
 adb logcat -c
 adb root > /dev/null && adb wait-for-device
 # Sometimes the emulator stops answering. After two silent minutes, note the state of machine and app, and give up on this run.

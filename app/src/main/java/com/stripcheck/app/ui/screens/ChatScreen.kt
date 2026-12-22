@@ -133,8 +133,8 @@ fun ChatScreen(
             items(vm.items.asReversed(), key = { it.id }) { item ->
                 val play = remember { vm.isNew(item) }
                 when (item) {
-                    is Question -> QuestionView(item, Modifier.animateItem().appear(play))
-                    is Answer -> AnswerView(vm, item, last = item === vm.items.lastOrNull(), Modifier.animateItem().appear(play), onResult, onCheck, onKey)
+                    is Question -> QuestionView(item, Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null).appear(play))
+                    is Answer -> AnswerView(vm, item, last = item === vm.items.lastOrNull(), Modifier.animateItem(fadeInSpec = null, fadeOutSpec = null).appear(play), onResult, onCheck, onKey)
                 }
             }
         }

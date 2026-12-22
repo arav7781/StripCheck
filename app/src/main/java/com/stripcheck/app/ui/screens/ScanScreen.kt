@@ -65,7 +65,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
@@ -114,6 +113,7 @@ import com.stripcheck.app.ui.components.ResultCard
 import com.stripcheck.app.ui.components.Scene
 import com.stripcheck.app.ui.components.clay
 import com.stripcheck.app.ui.components.darkGlass
+import com.stripcheck.app.ui.components.faded
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.components.rememberLast
 import com.stripcheck.app.ui.components.rememberPermission
@@ -287,7 +287,7 @@ private fun ColumnScope.ScanPanel(found: Sighting?, capture: StripCapture, live:
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             side(R.drawable.ln_gallery, R.string.gallery, onGallery)
             val enabled = found != null || (live && !capture.busy)
-            Box(Modifier.size(78.dp).pressable(enabled, onClick = onMain).graphicsLayer { alpha = if (enabled) 1f else 0.45f }.clay(), Alignment.Center) {
+            Box(Modifier.size(78.dp).pressable(enabled, onClick = onMain).faded(!enabled).clay(), Alignment.Center) {
                 AppIcon(
                     if (found != null) R.drawable.ln_arrow else R.drawable.ln_camera, stringResource(if (found != null) R.string.use_reading else R.string.take_photo),
                     size = 28.dp, tint = Palette.ink,
