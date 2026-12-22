@@ -61,7 +61,6 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
-      # --feed: the lists come from the public repository, so fetching them is only tried when publishing.
       - name: Use the app
         id: first
         continue-on-error: true
@@ -73,8 +72,10 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back ${{ matrix.part == 'scan' && 'emulated' || 'none' }}
-          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
+          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out
       # A new emulator only when the old one died. A fault of the app is never tried again.
       - name: Use the app on a new emulator, if that one died
         id: second
@@ -88,8 +89,10 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
+          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out
       - name: And once more
         id: third
         if: steps.second.outcome == 'failure' && hashFiles('try-out/app-failed.txt') == ''
@@ -102,8 +105,10 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
+          cores: 4
+          ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
-          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
+          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out
       - name: The app must have passed
         run: |
           if [ -f try-out/app-failed.txt ]; then cat try-out/app-failed.txt; exit 1; fi
