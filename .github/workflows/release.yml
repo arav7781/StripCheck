@@ -73,7 +73,7 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back ${{ matrix.part == 'scan' && 'emulated' || 'none' }}
           script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
       # A new emulator only when the old one died. A fault of the app is never tried again.
       - name: Use the app on a new emulator, if that one died
@@ -88,7 +88,7 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
-          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back emulated
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back ${{ matrix.part == 'scan' && 'emulated' || 'none' }}
           script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
       - name: The app must have passed
         run: |
