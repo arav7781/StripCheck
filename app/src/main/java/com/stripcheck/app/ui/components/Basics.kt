@@ -206,7 +206,7 @@ fun <T> SegmentedControl(options: List<Pair<T, String>>, selected: T, onSelect: 
                 Modifier.weight(1f).clip(AppShapes.field)
                     .background(colors.surface.copy(alpha = show.coerceIn(0f, 1f)))
                     .selectable(on, role = Role.Tab) { if (!on) { haptics.tick(); onSelect(value) } }
-                    .heightIn(min = 44.dp).padding(horizontal = 8.dp, vertical = 8.dp),
+                    .heightIn(min = Space.touch).padding(horizontal = 8.dp, vertical = 8.dp),
                 Alignment.Center,
             ) { Text(text, style = MaterialTheme.typography.labelMedium, textAlign = TextAlign.Center) }
         }

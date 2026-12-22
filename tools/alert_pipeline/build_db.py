@@ -64,7 +64,11 @@ def write_db(path: Path, alerts: list[dict], schema: dict) -> None:
         db.execute("INSERT INTO imported_months (month, kind, sha256, imported_at) VALUES (?,?,?,0)",
                    (s["month"], s["kind"], "bundled"))
     db.execute("INSERT INTO alert_rows_fts(alert_rows_fts) VALUES ('rebuild')")
-    # Room adds the triggers that keep the search table in step when it first opens the file.
+    # These keep the search table in step when the app imports a list. Room makes them only for an empty
+    # database, not for one that comes from an asset.
+    for entity in schema["entities"]:
+        for trigger in entity.get("contentSyncTriggers") or []:
+            db.execute(trigger)
     db.execute(f"PRAGMA user_version = {schema['version']}")
     db.commit()
     db.execute("VACUUM")

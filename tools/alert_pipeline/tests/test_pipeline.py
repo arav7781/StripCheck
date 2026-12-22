@@ -126,3 +126,8 @@ def test_shipped_database():
     assert count("SELECT COUNT(*) FROM alert_rows WHERE batch_norm = 'OT252343'") == 1
     assert count("SELECT COUNT(*) FROM alert_rows WHERE batch_norm = 'ITTM5001'") == 0, "held back for the live demo"
     assert count("SELECT COUNT(*) FROM alert_rows_fts WHERE alert_rows_fts MATCH 'telmisartan'") > 10
+    # A row the app imports later has to be searchable too.
+    db.execute("INSERT INTO alert_rows (alert_id, product, brand, batch_raw, batch_norm, batch_skeleton, maker, result, is_spurious, lab) "
+               "VALUES (1, 'x', 'Zzbrand', 'b', 'B', '8', 'm', 'r', 0, 'l')")
+    assert count("SELECT COUNT(*) FROM alert_rows_fts WHERE alert_rows_fts MATCH 'zzbrand'") == 1
+    db.rollback()

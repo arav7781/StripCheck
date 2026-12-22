@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -46,6 +47,7 @@ import com.stripcheck.app.ui.theme.AppShapes
 import com.stripcheck.app.ui.theme.LocalHaptics
 import com.stripcheck.app.ui.theme.LocalReducedMotion
 import com.stripcheck.app.ui.theme.Motion
+import com.stripcheck.app.ui.theme.Space
 import com.stripcheck.app.ui.theme.caption
 import com.stripcheck.app.ui.theme.footnote
 import com.stripcheck.app.ui.theme.headline
@@ -138,7 +140,7 @@ fun CompareBatches(yours: String, listed: String, modifier: Modifier = Modifier)
 fun SourceLink(hit: AlertHit, modifier: Modifier = Modifier) {
     val context = words
     Row(
-        modifier.pressable(label = stringResource(R.string.open_source)) { context.openLink(hit.sourceUrl) }.padding(vertical = 14.dp),
+        modifier.pressable(label = stringResource(R.string.open_source)) { context.openLink(hit.sourceUrl) }.heightIn(min = Space.touch).padding(vertical = 8.dp),
         Arrangement.spacedBy(6.dp), Alignment.CenterVertically,
     ) {
         AppIcon(R.drawable.ic_open_in_new, null, size = 16.dp, tint = MaterialTheme.colorScheme.primary)

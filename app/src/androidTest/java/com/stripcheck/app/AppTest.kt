@@ -118,6 +118,18 @@ class AppTest {
     }
 
     @Test
+    fun namesOnANewAlertCanBeSearched() = runBlocking {
+        device.prepare()
+        device.container.updates.startDemo()
+        val alerts = device.container.alerts
+        assertEquals(0, alerts.searchNames("CarePanta D2").total)
+        device.container.updates.loadNew()
+        assertEquals(1, alerts.searchNames("CarePanta D2").total)
+        device.container.updates.startDemo() // takes the list out again
+        assertEquals(0, alerts.searchNames("CarePanta D2").total)
+    }
+
+    @Test
     fun savedMedicineCanBeSwipedAwayAndPutBack() {
         device.prepare()
         device.launch()
