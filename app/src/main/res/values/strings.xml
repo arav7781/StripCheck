@@ -1,0 +1,328 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- app and tabs -->
+    <string name="app_name" translatable="false">StripCheck</string>
+    <string name="tab_home">Home</string>
+    <string name="tab_family">Family</string>
+    <string name="tab_scan">Scan</string>
+    <string name="tab_alerts">Alerts</string>
+    <string name="tab_ask">Ask</string>
+    <string name="settings">Settings</string>
+    <string name="tab_has_warning">Has a warning</string>
+    <string name="back">Back</string>
+    <string name="close">Close</string>
+    <string name="cancel">Cancel</string>
+    <string name="continue_">Continue</string>
+    <string name="save">Save</string>
+    <string name="delete">Delete</string>
+    <string name="add">Add</string>
+    <string name="undo">Undo</string>
+    <string name="start">Start</string>
+    <string name="try_again">Try again</string>
+    <string name="see_details">See details</string>
+    <string name="see_all">See all</string>
+    <string name="open_phone_settings">Open phone settings</string>
+    <string name="medicine">Medicine</string>
+
+    <!-- results -->
+    <string name="result_title">Result</string>
+    <string name="state_failed">This batch failed a quality test</string>
+    <string name="state_spurious">This batch is listed as spurious</string>
+    <string name="state_possible">Close to a listed batch. Compare it.</string>
+    <string name="state_possible_one">One character is different. Compare it.</string>
+    <string name="state_possible_name">Same batch number, different name. Compare it.</string>
+    <string name="state_not_listed">Not on any list we searched</string>
+    <string name="badge_failed">Failed</string>
+    <string name="badge_spurious">Spurious</string>
+    <string name="badge_possible">Possible match</string>
+    <string name="badge_not_listed">Not listed</string>
+    <string name="badge_not_on_list">Not on a list</string>
+    <string name="batch_is">Batch %1$s</string>
+    <string name="batch_yours">You entered</string>
+    <string name="batch_in_alert">On the list</string>
+    <string name="batch_you_entered">The batch you entered</string>
+    <string name="which_one">Which one is printed on your strip?</string>
+    <string name="char_zero">Zero</string>
+    <string name="char_one">One</string>
+    <string name="char_digit">Digit %1$s</string>
+    <string name="char_letter">Letter %1$s</string>
+    <string name="close_batch">Close to batch %1$s</string>
+    <string name="possible_explained">This is not a sure match. Compare the batch number, name and maker with your strip.</string>
+    <string name="not_listed_explained">CDSCO tests only some batches, so this one has not been cleared by anyone.</string>
+    <string name="months_searched">%1$d months searched</string>
+    <string name="coverage_central">Central laboratories: %1$s</string>
+    <string name="coverage_state">State laboratories: %1$s</string>
+    <string name="month_range">%1$s to %2$s</string>
+    <string name="month_and_kind">%1$s, %2$s</string>
+    <string name="what_failed">What failed</string>
+    <string name="what_list_says">What the list says</string>
+    <string name="lab_words">Lab’s own words: %1$s</string>
+    <string name="list_title_central">Central laboratories’ list, %1$s</string>
+    <string name="list_title_state">State laboratories’ list, %1$s</string>
+    <string name="list_title_spurious">Spurious medicines list, %1$s</string>
+    <string name="list_short_central">%1$s central list</string>
+    <string name="list_short_state">%1$s state list</string>
+    <string name="list_short_spurious">%1$s spurious list</string>
+    <string name="batches_count">%1$d batches</string>
+    <string name="open_on_site">Open it on the CDSCO site</string>
+    <string name="open_source">Open CDSCO source</string>
+    <string name="source_is">Source: CDSCO, %1$s</string>
+    <string name="more_details">More about this batch</string>
+    <string name="testing_lab">Testing laboratory</string>
+    <string name="dates">Dates on the pack</string>
+    <string name="made_on">Made %1$s</string>
+    <string name="expires_on">Expires %1$s</string>
+    <string name="also_listed">Also listed under this batch number</string>
+    <string name="keep_taking">Keep taking prescribed medicine until a doctor or pharmacist advises otherwise.</string>
+    <string name="step_show">Show the strip and this alert to your chemist or doctor and ask about a replacement.</string>
+    <string name="show_doctor">Show a doctor or pharmacist</string>
+    <string name="show_doctor_title">For the doctor or pharmacist</string>
+    <string name="ask_replacement">Please compare the strip with these details and advise about a replacement.</string>
+    <string name="call_helpline">Report it to the IPC helpline</string>
+    <string name="helpline_number">1800 180 3024 (toll free)</string>
+    <string name="share_result">Share this result</string>
+    <string name="ask_buddy">Ask Batch Buddy</string>
+    <string name="scan_strip_again">Scan the strip again</string>
+    <string name="check_another">Check another strip</string>
+    <string name="save_and_watch">Save and check it daily</string>
+    <string name="save_to_cabinet">Save to the family cabinet</string>
+    <string name="saved_for">Saved for %1$s. You will be warned if a new alert lists this batch.</string>
+    <string name="save_for_whom">Whose medicine is this?</string>
+    <string name="someone_else">Someone else</string>
+    <string name="add_and_save">Add and save</string>
+    <string name="save_explained">StripCheck checks saved batches against every new CDSCO list and warns you.</string>
+    <string name="read_aloud">Read aloud</string>
+    <string name="stop_reading">Stop reading</string>
+    <string name="spoken_medicine">%1$s, batch %2$s</string>
+    <string name="spoken_source">Listed by CDSCO in %1$s</string>
+
+    <!-- failure reasons -->
+    <string name="reason_purported_spurious">This batch is suspected to be fake. The company on the label says it did not make it, and the matter is being investigated.</string>
+    <string name="reason_spurious">Declared spurious, which means a fake or imitation medicine.</string>
+    <string name="reason_sterility">The sterility test failed, so the sample may have had germs in it.</string>
+    <string name="reason_endotoxin">The test for bacterial toxins failed.</string>
+    <string name="reason_particles">The liquid was not clear or had particles in it.</string>
+    <string name="reason_identification">The test that confirms the right medicine is inside failed.</string>
+    <string name="reason_assay">The amount of medicine inside was not what the label says.</string>
+    <string name="reason_dissolution">It did not dissolve as it should, so less medicine may reach the body.</string>
+    <string name="reason_disintegration">The tablet did not break up within the time allowed.</string>
+    <string name="reason_impurities">Unwanted chemicals were above the allowed limit.</string>
+    <string name="reason_uniformity">The amount was not the same from one piece to the next.</string>
+    <string name="reason_acidity">The acidity (pH) was outside the allowed range.</string>
+    <string name="reason_microbial">More germs were found than allowed.</string>
+    <string name="reason_appearance">It did not look the way this medicine should.</string>
+    <string name="reason_mislabelled">The label was wrong or incomplete.</string>
+    <string name="reason_unknown">The sample failed a laboratory test. The laboratory’s own words are below.</string>
+
+    <!-- home -->
+    <string name="home_title">Is your strip on a failed list?</string>
+    <string name="scan_strip">Scan the strip</string>
+    <string name="search_label">Search a batch or medicine</string>
+    <string name="search_hint">Or type the batch number</string>
+    <string name="clear_search">Clear search</string>
+    <string name="newest_list">Newest list on this phone</string>
+    <string name="family_title">Family cabinet</string>
+    <string name="listed_count">%1$d listed</string>
+    <string name="maybe_count">%1$d to compare</string>
+    <string name="batch_results">Batch number</string>
+    <string name="name_results">Failed batches by name: %1$d</string>
+    <string name="showing_first">Showing the newest %1$d. Add more words to narrow it down.</string>
+    <string name="no_name_found">“%1$s” is not on any CDSCO failure list we hold. Only some batches are tested.</string>
+
+    <!-- lists -->
+    <string name="new_list">New: %1$s</string>
+    <string name="hero_yours">Your medicine is on this list</string>
+    <string name="hero_other">%1$s’s medicine is on this list</string>
+    <string name="hero_yours_maybe">Your medicine may be on this list</string>
+    <string name="hero_other_maybe">%1$s’s medicine may be on this list</string>
+    <string name="also_on_lists">Also on a list</string>
+    <string name="search_all">Medicine, maker or batch</string>
+    <string name="see_whole_list">See the whole list</string>
+    <string name="all_lists">All lists</string>
+    <string name="kind_central">Central laboratories</string>
+    <string name="kind_state">State laboratories</string>
+    <string name="kind_spurious">Spurious medicines</string>
+    <string name="load_new_alert">Load new alert</string>
+    <string name="load_demo_note">Demo mode: loads the real October 2026 state list that was held back.</string>
+    <string name="load_failed">The new lists could not be reached. Check your internet and try again.</string>
+    <string name="load_nothing_new">You already have every published list.</string>
+    <string name="loaded_list">Added: %1$s, %2$d batches.</string>
+    <string name="loaded_no_warnings">None of your saved batches is on it.</string>
+    <string name="list_note">Copied from the list CDSCO publishes.</string>
+    <string name="search_list">Search this list</string>
+    <string name="no_row_found">Nothing in this list matches.</string>
+
+    <!-- scan -->
+    <string name="scan_title">Hold the batch number inside the glass</string>
+    <string name="scan_looking">Looking for a code or batch number</string>
+    <string name="scan_without_camera">Choose a photo or type the number</string>
+    <string name="batch_read">Batch number read</string>
+    <string name="use_reading">Use this reading</string>
+    <string name="scan_reads">Reads QR, Data Matrix, Code 128 and printed text</string>
+    <string name="gallery">Gallery</string>
+    <string name="type_instead">Type it</string>
+    <string name="torch_on">Turn torch on</string>
+    <string name="torch_off">Turn torch off</string>
+    <string name="take_photo">Take a photo</string>
+    <string name="photo_failed">That photo could not be read. Please try another one.</string>
+    <string name="reading_strip">Reading the strip</string>
+    <string name="strip_photo">Photo of the strip</string>
+    <string name="camera_title">Use the camera</string>
+    <string name="camera_reason">StripCheck needs the camera to read the batch number on your strip.</string>
+    <string name="allow_camera">Allow camera</string>
+    <string name="check_details">Check details</string>
+    <string name="confirm_title">Does this match your strip?</string>
+    <string name="confirm_many_title">Do these match your bill?</string>
+    <string name="confirm_many">Several medicines were read. Compare each batch number.</string>
+    <string name="no_batch_read">No batch number was read. Please type it from the strip.</string>
+    <string name="type_details">Type what the strip says</string>
+    <string name="type_details_hint">The batch number is printed on the strip, often after “B.No.”</string>
+    <string name="o_and_zero">The letter O and zero look alike. Look closely.</string>
+    <string name="check_against_strip">Please check this against the strip</string>
+    <string name="yes_check_batch">Yes, check this batch</string>
+    <string name="check_batch">Check this batch</string>
+    <string name="check_batches">Check batches</string>
+    <string name="scan_again">Scan again</string>
+    <string name="bill_results">Results</string>
+    <string name="field_batch">Batch number</string>
+    <string name="field_brand">Brand name</string>
+    <string name="field_generic">Medicine</string>
+    <string name="field_maker">Maker</string>
+    <string name="field_exp">Expiry</string>
+    <string name="hint_batch">For example ITP25001</string>
+    <string name="hint_generic">For example Pantoprazole 40 mg</string>
+    <string name="hint_optional">If you know it</string>
+    <string name="hint_exp">MM/YYYY</string>
+
+    <!-- chat -->
+    <string name="buddy">Batch Buddy</string>
+    <string name="buddy_hello">Ask about a batch</string>
+    <string name="buddy_intro">Type, speak or send a photo. Answers come from CDSCO alerts and show their source.</string>
+    <string name="buddy_typing">Batch Buddy is writing</string>
+    <string name="chip_batch">Check a batch number</string>
+    <string name="chip_batch_draft">"Check batch number "</string>
+    <string name="chip_photo">Send a photo of a strip</string>
+    <string name="chip_dissolution">What does failed dissolution mean?</string>
+    <string name="chip_telmisartan">Has any telmisartan failed this year?</string>
+    <string name="check_this">Please check this medicine:\n%1$s</string>
+    <string name="checking_alerts">Checking the CDSCO lists</string>
+    <string name="composer_hint">Ask in Hindi or English</string>
+    <string name="send">Send</string>
+    <string name="stop_answer">Stop the answer</string>
+    <string name="new_chat">Start a new chat</string>
+    <string name="hold_to_talk">Hold to talk</string>
+    <string name="finish_recording">Finish recording</string>
+    <string name="slide_to_cancel">Slide left to cancel</string>
+    <string name="listening">Listening</string>
+    <string name="writing_voice">Writing what you said</string>
+    <string name="voice_failed">Nothing was heard. Hold the microphone while you speak.</string>
+    <string name="mic_title">Use the microphone</string>
+    <string name="mic_reason">StripCheck needs the microphone while you hold the button to ask by voice.</string>
+    <string name="chat_offline">Chat needs internet. Batch checks still work offline.</string>
+    <string name="chat_no_key">Chat needs a working Groq key.</string>
+    <string name="chat_busy">Too many questions right now. Please wait a moment.</string>
+    <string name="chat_server">The answer could not be loaded.</string>
+    <string name="add_key">Add key</string>
+    <string name="check_offline">Check a batch offline</string>
+
+    <!-- family -->
+    <string name="relation_self">Me</string>
+    <string name="relation_mother">Mom</string>
+    <string name="relation_father">Dad</string>
+    <string name="relation_other">Family</string>
+    <string name="cabinet_empty">No medicines saved yet</string>
+    <string name="cabinet_empty_text">Check a strip and save it. You will be warned if a new alert lists its batch.</string>
+    <string name="add_person">Add a person</string>
+    <string name="add_medicine">Add a medicine</string>
+    <string name="add_medicine_text">Check a strip, then save it</string>
+    <string name="edit_person">Edit %1$s</string>
+    <string name="edit_name">Edit name</string>
+    <string name="remove_person">Remove this person</string>
+    <string name="field_name">Name</string>
+    <string name="hint_name">For example Grandma</string>
+    <string name="deleted">%1$s deleted</string>
+    <string name="daily_watch">Daily watch</string>
+    <string name="daily_watch_saved">Warns you when a new list has a saved batch</string>
+    <string name="daily_watch_text">Looks for new lists once a day</string>
+
+    <!-- warnings -->
+    <string name="channel_name">Batch warnings</string>
+    <string name="channel_description">When a new CDSCO alert lists a medicine in your cabinet</string>
+    <string name="warning_title">Medicine batch warning</string>
+    <string name="see_result">See result</string>
+    <string name="list_central">%1$s central</string>
+    <string name="list_state">%1$s state</string>
+    <string name="list_spurious">%1$s spurious medicines</string>
+    <string name="warning_other">%1$s’s %2$s batch is in CDSCO’s %3$s alert. Tap to see what failed.</string>
+    <string name="warning_other_maybe">%1$s’s %2$s may be in CDSCO’s %3$s alert. Tap to compare the batch number.</string>
+    <string name="warning_yours">Your %1$s batch is in CDSCO’s %2$s alert. Tap to see what failed.</string>
+    <string name="warning_yours_maybe">Your %1$s may be in CDSCO’s %2$s alert. Tap to compare the batch number.</string>
+    <string name="notify_title">Get batch warnings</string>
+    <string name="notify_reason">StripCheck sends a notification only when a new alert lists a medicine you saved.</string>
+
+    <!-- settings -->
+    <string name="language">Language</string>
+    <string name="language_en">English</string>
+    <string name="language_hi">हिन्दी</string>
+    <string name="groq_key">Groq key</string>
+    <string name="key_present">Your key is set. Batch Buddy is ready.</string>
+    <string name="key_note">Only chat and photo reading need it. Questions, voice notes and strip photos then go to Groq. Batch checks stay on this phone.</string>
+    <string name="paste_key">Paste your Groq API key</string>
+    <string name="paste">Paste</string>
+    <string name="test_key">Test and save</string>
+    <string name="key_works">The key works and is saved.</string>
+    <string name="key_refused">Groq did not accept this key.</string>
+    <string name="key_unreachable">Groq could not be reached to test the key.</string>
+    <string name="save_anyway">Save without testing</string>
+    <string name="change_key">Change key</string>
+    <string name="clear_key">Remove key</string>
+    <string name="haptics">Vibration</string>
+    <string name="lists_on_phone">Lists on this phone</string>
+    <string name="rows_total">%1$s rows</string>
+    <string name="about_data_text">StripCheck holds the monthly lists of medicines that failed quality tests, published by CDSCO, India’s drug regulator.</string>
+    <string name="emergency_note">Feeling unwell after a medicine? Contact a doctor now. In an emergency, call 112.</string>
+    <string name="demo_mode">Demo mode</string>
+    <string name="demo_note">Adds two sample medicines and holds back the October 2026 state list, so “Load new alert” can show it arriving.</string>
+    <string name="version">StripCheck %1$s</string>
+    <string name="not_official">StripCheck is an independent project. It is not made or approved by CDSCO or IPC, and it is not medical advice.</string>
+
+    <!-- onboarding -->
+    <string name="welcome_title">Check your medicine strip</string>
+    <string name="welcome_text">See whether a batch is on India’s lists of medicines that failed quality tests.</string>
+    <string name="welcome_check">Scan or type a batch number</string>
+    <string name="welcome_ask">Ask Batch Buddy in Hindi or English</string>
+    <string name="welcome_watch">Save family medicines and get warned</string>
+    <string name="limits_title">“Not on a list” does not mean safe</string>
+    <string name="limits_text">It only means we did not find the batch in the lists we hold.</string>
+    <string name="limits_sampled">Only some batches are ever tested</string>
+    <string name="limits_offline">Batch checks work without internet</string>
+    <string name="ready_title">Get warned in time</string>
+    <string name="ready_text">When a new alert lists a medicine you saved, your phone tells you.</string>
+    <string name="allow_notifications">Allow notifications</string>
+    <string name="key_onboarding">Batch Buddy needs a Groq key. You can also add it later in Settings.</string>
+
+    <plurals name="saved_count">
+        <item quantity="one">%1$d saved</item>
+        <item quantity="other">%1$d saved</item>
+    </plurals>
+    <plurals name="loaded_warnings">
+        <item quantity="one">%1$d saved medicine is on it.</item>
+        <item quantity="other">%1$d saved medicines are on it.</item>
+    </plurals>
+    <plurals name="listed_yours">
+        <item quantity="one">%1$d of your medicines is listed</item>
+        <item quantity="other">%1$d of your medicines are listed</item>
+    </plurals>
+    <plurals name="listed_other">
+        <item quantity="one">%1$d of %2$s’s medicines is listed</item>
+        <item quantity="other">%1$d of %2$s’s medicines are listed</item>
+    </plurals>
+    <plurals name="maybe_yours">
+        <item quantity="one">%1$d of your medicines may be listed</item>
+        <item quantity="other">%1$d of your medicines may be listed</item>
+    </plurals>
+    <plurals name="maybe_other">
+        <item quantity="one">%1$d of %2$s’s medicines may be listed</item>
+        <item quantity="other">%1$d of %2$s’s medicines may be listed</item>
+    </plurals>
+</resources>
