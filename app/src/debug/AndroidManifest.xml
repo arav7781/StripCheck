@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- UI tests talk to a server on the device itself. Release builds only use HTTPS. -->
+    <application android:networkSecurityConfig="@xml/local_test_server" />
+</manifest>
