@@ -98,6 +98,7 @@ finally:
     (out / "logcat.txt").write_text("\n".join(l for l in log.splitlines() if "StripCheck" in l or "AndroidRuntime" in l or APP in l))
     crash = adb("logcat", "-d", "-b", "crash").decode(errors="replace")
     (out / "crash.txt").write_text(crash)
-if APP in crash:
-    raise SystemExit("FAILED: the app crashed\n" + crash[:3000])
+    if APP in crash:
+        print("The app crashed:\n" + crash[:4000])
+        raise SystemExit(1)
 print("OK: the release APK works on this emulator")
