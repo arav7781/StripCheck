@@ -1,0 +1,60 @@
+# StripCheck
+
+Android app that checks a medicine batch against CDSCO's monthly lists of drugs that failed quality tests (NSQ) or were
+found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripcheck.app`. The assistant is called Dawa Saathi.
+
+## Rules that always apply
+
+- **Safety wording.** The app and the chat never call a medicine "safe", never give doses and never tell anyone to stop a
+  medicine. A batch that is not found is "not on any CDSCO failure list we hold", because only sampled batches are tested.
+  Every warning says to keep taking prescribed medicine until a doctor or pharmacist advises otherwise. The not-listed state
+  is blue with an info icon, never green and never a tick.
+- **Answers come from the alert table.** Every match shows the alert month, the failed test and the source link. The model
+  only explains; it never supplies a batch result. `SafetyGuard` checks every answer in code.
+- **No emojis in the UI.** Icons are Material Symbols Rounded, as vector drawables (`ic_<name>` and `ic_<name>_fill`).
+- **No API key in git.** The Groq key lives in `local.properties` or the `GROQ_API_KEY` environment variable. Turn on the
+  commit check with `git config core.hooksPath tools/hooks`. An APK with a built-in key must not be shared publicly.
+- **Two languages.** Every string is in `values/strings.xml` and `values-hi/strings.xml`.
+- **Checks work offline.** The alert table ships in the APK. Only chat, photo reading by Groq and list updates use the network.
+
+## Layout
+
+```
+app/src/main/java/com/stripcheck/app/
+  data/match/      BatchNormalizer, NameSimilarity, BatchMatcher, FailureReason (plain Kotlin, no Android)
+  data/db/         Room entities, DAOs, AppDatabase (opens assets/database/alerts.db)
+  data/alerts/     AlertRepository, AlertUpdates, AlertWatch, the daily worker, DataSource (feed URL)
+  data/groq/       GroqClient, SseParser, ToolRunner, ChatEngine, Prompts, SafetyGuard
+  data/settings/   SettingsStore (DataStore), KeyStore (encrypted)
+  ml/              QrReader, OcrReader, StripParser, CodeParser, VisionReader, PhotoReader
+  voice/           VoiceRecorder, Transcriber, Speaker
+  nav/             Routes
+  ui/theme/        Color, Type, Shape, Motion (every curve and duration), Haptics
+  ui/components/   Glass bars, sheet, cards, buttons, result and chat parts
+  ui/screens/      One file per screen, with its view model
+tools/alert_pipeline/   CDSCO files to alerts.db and feed/
+tools/demo_cards/       Printable test cards
+shared/                 normalizer_cases.json, run by both the Kotlin and the Python tests
+feed/                   Monthly lists the app downloads
+```
+
+`AppContainer` makes the long-lived objects; there is no dependency injection library.
+
+## Commands
+
+```
+./gradlew testDebugUnitTest assembleDebug        # unit tests and app/build/outputs/apk/debug/app-debug.apk
+./gradlew assembleRelease                        # needs RELEASE_* in local.properties to be signed
+./gradlew installDebug connectedDebugAndroidTest # on a phone or emulator
+python -m pytest tools/alert_pipeline/tests
+```
+
+New monthly list: see `tools/alert_pipeline/README.md`.
+
+## Things that bite
+
+- The Room schema in `app/schemas` is read by `build_db.py`. After changing an entity: raise the version, build, run
+  `build_db.py`, commit the schema and `alerts.db` together. Otherwise `createFromAsset` refuses the file.
+- `BatchNormalizer.kt` and `normalizer.py` must agree. Change both, then run `make_cases.py` and both test suites.
+- `assets/demo/new_alert.json` (October 2026, state) is held back from `alerts.db` on purpose, for the live demo.
+- The same batch number can belong to different makers. Only an exact batch whose name agrees is "Failed".

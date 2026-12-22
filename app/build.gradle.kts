@@ -20,7 +20,7 @@ fun quoted(value: String) = "\"" + value.replace("\\", "\\\\").replace("\"", "\\
 
 android {
     namespace = "com.stripcheck.app"
-    compileSdk = 37
+    compileSdk { version = release(37) { minorApiLevel = 1 } }
 
     defaultConfig {
         applicationId = "com.stripcheck.app"
@@ -28,7 +28,7 @@ android {
         targetSdk = 35
         versionCode = 1
         versionName = "1.0"
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+        testInstrumentationRunner = "com.stripcheck.app.TestRunner"
 
         // A key built into an APK can be read out of it. Leave it empty for any build you share.
         buildConfigField("String", "GROQ_API_KEY", quoted(setting("GROQ_API_KEY")))

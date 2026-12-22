@@ -1,0 +1,94 @@
+package com.stripcheck.app
+
+import android.Manifest
+import android.app.NotificationManager
+import android.content.Context
+import android.graphics.Bitmap
+import android.os.Build
+import android.os.ParcelFileDescriptor
+import androidx.appcompat.app.AppCompatDelegate
+import androidx.compose.ui.test.SemanticsNodeInteraction
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.ComposeTestRule
+import androidx.compose.ui.test.onAllNodesWithContentDescription
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onFirst
+import androidx.compose.ui.test.performClick
+import androidx.core.content.ContextCompat
+import androidx.core.os.LocaleListCompat
+import androidx.test.core.app.ActivityScenario
+import androidx.test.platform.app.InstrumentationRegistry
+import com.stripcheck.app.data.db.Member
+import kotlinx.coroutines.runBlocking
+import java.io.File
+
+/** Puts the installed app into a known state and drives it as a user would. */
+class Device(val compose: ComposeTestRule) {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    val app: Context = instrumentation.targetContext.applicationContext
+    val container = (app as StripCheckApp).container
+    lateinit var scenario: ActivityScenario<MainActivity>
+
+    fun text(id: Int, vararg args: Any): String = ContextCompat.getContextForLanguage(app).getString(id, *args)
+
+    fun shell(command: String): String =
+        ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
+
+    fun prepare(onboarded: Boolean = true, key: String = "") = runBlocking {
+        for (permission in listOfNotNull(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null)) {
+            instrumentation.uiAutomation.grantRuntimePermission(app.packageName, permission)
+        }
+        container.alerts.ensureSeeded()
+        container.updates.stopDemo()
+        val cabinet = container.db.cabinet()
+        cabinet.medicinesNow().forEach { cabinet.delete(it.id) }
+        cabinet.membersNow().filter { it.relation != Member.SELF }.forEach { cabinet.deleteMember(it) }
+        container.settings.setOnboarded(onboarded)
+        if (key.isEmpty()) container.keys.clear() else container.keys.save(key)
+        app.getSystemService(NotificationManager::class.java).cancelAll()
+    }
+
+    fun launch() {
+        scenario = ActivityScenario.launch(MainActivity::class.java)
+    }
+
+    /** "hi" or "en". Recreates the open activity, as the Settings switch does. */
+    fun language(tag: String) {
+        instrumentation.runOnMainSync { AppCompatDelegate.setApplicationLocales(LocaleListCompat.forLanguageTags(tag)) }
+        Thread.sleep(1200)
+    }
+
+    fun see(text: String, wait: Long = 10_000): SemanticsNodeInteraction {
+        compose.waitUntil(wait) { compose.onAllNodesWithText(text, substring = true).fetchSemanticsNodes().isNotEmpty() }
+        return compose.onAllNodesWithText(text, substring = true).onFirst()
+    }
+
+    fun see(id: Int, vararg args: Any) = see(text(id, *args))
+
+    fun tap(text: String) {
+        see(text)
+        compose.onAllNodes(hasText(text, substring = true) and hasClickAction()).onFirst().performClick()
+        compose.waitForIdle()
+    }
+
+    fun tap(id: Int) = tap(text(id))
+
+    fun tapIcon(id: Int) {
+        val label = text(id)
+        compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() }
+        compose.onAllNodesWithContentDescription(label).onFirst().performClick()
+        compose.waitForIdle()
+    }
+
+    fun notifications() = app.getSystemService(NotificationManager::class.java).activeNotifications.toList()
+
+    /** Saves the whole screen, system bars included. CI collects the folder. */
+    fun shot(name: String) {
+        compose.waitForIdle()
+        Thread.sleep(700)
+        val folder = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }
+        val image: Bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
+        File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }
+    }
+}
