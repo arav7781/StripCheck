@@ -8,7 +8,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-B8502F" alt="MIT licence"></a>
 </p>
 
-<p align="center"><b><a href="https://github.com/arav7781/StripCheck/releases/tag/v1.0-beta.1">Download the Android app (beta)</a></b></p>
+<p align="center"><b><a href="https://github.com/arav7781/StripCheck/releases">Download the Android app (beta)</a></b></p>
 
 Every month India's drug regulator, CDSCO, publishes the medicine batches that failed quality tests. In October 2026 the state
 laboratories' list alone had 287. It is a long table on a government website, and few people check it before taking a tablet.
@@ -22,14 +22,14 @@ of the lists, what failed in plain words, and where CDSCO says so.
 
 ## Download
 
-1. On an Android phone (8.0 or newer), open the [beta release](https://github.com/arav7781/StripCheck/releases/tag/v1.0-beta.1) and
+1. On an Android phone (8.0 or newer), open the [beta release](https://github.com/arav7781/StripCheck/releases) and
    download the `.apk` file.
 2. Open it, and allow your browser to install it when Android asks. Android warns about every app that is not from the Play Store.
 3. Type the batch number printed on a strip.
 
 Checking batches needs no account, no key and no internet. The chat, Batch Buddy, needs your own [Groq](https://console.groq.com) key.
 
-**This is a beta.** So far it has been tested only on Android emulators, not on a real phone. If something looks wrong, please
+**This is a beta.** So far it has been tested only on Android emulators (Android 11, 13, 14 and 15), not on a real phone. If something looks wrong, please
 [open an issue](https://github.com/arav7781/StripCheck/issues).
 
 ## Watch the film

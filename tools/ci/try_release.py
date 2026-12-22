@@ -68,6 +68,16 @@ def tap(words):
     time.sleep(1.5)
 
 
+def go_on(button, words):
+    """Taps the button that turns the page. A busy emulator can lose a tap, so a page that has not turned gets a second one."""
+    tap(button)
+    if not any(words.lower() in text.lower() for text, _, _ in nodes()):
+        time.sleep(4)
+        if any(button == text for text, _, _ in nodes()) and not any(words.lower() in text.lower() for text, _, _ in nodes()):
+            tap(button)
+    see(words)
+
+
 def write(batch):
     """Puts a batch in the search field of the home screen."""
     if any(text == "Clear search" for text, _, _ in nodes()):
@@ -94,10 +104,10 @@ def start():
     adb("logcat", "-c")
     adb("logcat", "-b", "crash", "-c")
     adb("shell", "am", "start", "-W", "-n", f"{APP}/.MainActivity", wait=120)
-    see("Check your medicine strip", seconds=90); shot("1-welcome"); tap("Continue")
-    see("does not mean safe"); shot("2-limits"); tap("Continue")
-    see("Get warned in time"); see("Groq key"); shot("3-ready"); tap("Start")
-    see("Is your strip on a failed list?"); shot("4-home")
+    see("Check your medicine strip", seconds=90); shot("1-welcome"); go_on("Continue", "does not mean safe")
+    shot("2-limits"); go_on("Continue", "Get warned in time")
+    see("Groq key"); shot("3-ready"); go_on("Start", "Is your strip on a failed list?")
+    shot("4-home")
 
 
 def home():

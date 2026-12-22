@@ -52,7 +52,12 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        part: [type, scan]
+        # Android 11, 13 and 14. The Android 15 emulator keeps dying on GitHub's machines; build.yml still runs the debug build on it.
+        include:
+          - { part: type, api: 30, target: google_apis }
+          - { part: type, api: 33, target: google_apis }
+          - { part: scan, api: 33, target: google_apis }
+          - { part: scan, api: 34, target: google_atd }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v6
@@ -67,9 +72,9 @@ jobs:
         timeout-minutes: 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.target }}
           emulator-build: 13610412
           profile: pixel_7
           cores: 4
@@ -84,9 +89,9 @@ jobs:
         timeout-minutes: 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.target }}
           emulator-build: 13610412
           profile: pixel_7
           cores: 4
@@ -100,9 +105,9 @@ jobs:
         timeout-minutes: 14
         uses: reactivecircus/android-emulator-runner@v2
         with:
-          api-level: 35
+          api-level: ${{ matrix.api }}
           arch: x86_64
-          target: google_apis
+          target: ${{ matrix.target }}
           emulator-build: 13610412
           profile: pixel_7
           cores: 4
@@ -115,7 +120,7 @@ jobs:
           [[ "${{ steps.first.outcome }} ${{ steps.second.outcome }} ${{ steps.third.outcome }}" == *success* ]]
       - uses: actions/upload-artifact@v5
         if: always()
-        with: { name: "try-out-${{ matrix.part }}", path: try-out }
+        with: { name: "try-out-${{ matrix.part }}-${{ matrix.api }}", path: try-out }
 
   publish:
     needs: try
