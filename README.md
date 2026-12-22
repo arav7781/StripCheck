@@ -5,7 +5,10 @@
   <img src="https://img.shields.io/badge/Android-8.0%2B-B8502F" alt="Android 8.0 or newer">
   <img src="https://img.shields.io/badge/Kotlin-Compose-B8502F" alt="Kotlin and Compose">
   <img src="https://img.shields.io/badge/languages-English%20%7C%20Hindi-B8502F" alt="English and Hindi">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/licence-MIT-B8502F" alt="MIT licence"></a>
 </p>
+
+<p align="center"><b><a href="https://github.com/arav7781/StripCheck/releases/tag/v1.0-beta.1">Download the Android app (beta)</a></b></p>
 
 Every month India's drug regulator, CDSCO, publishes the medicine batches that failed quality tests. In October 2026 the state
 laboratories' list alone had 287. It is a long table on a government website, and few people check it before taking a tablet.
@@ -17,12 +20,24 @@ of the lists, what failed in plain words, and where CDSCO says so.
 |---|---|---|---|
 | ![Failed result](docs/images/failed.png) | ![Possible match](docs/images/possible.png) | ![Not listed](docs/images/not-listed.png) | ![Hindi result](docs/images/hindi.png) |
 
+## Download
+
+1. On an Android phone (8.0 or newer), open the [beta release](https://github.com/arav7781/StripCheck/releases/tag/v1.0-beta.1) and
+   download the `.apk` file.
+2. Open it, and allow your browser to install it when Android asks. Android warns about every app that is not from the Play Store.
+3. Type the batch number printed on a strip.
+
+Checking batches needs no account, no key and no internet. The chat, Batch Buddy, needs your own [Groq](https://console.groq.com) key.
+
+**This is a beta.** So far it has been tested only on Android emulators, not on a real phone. If something looks wrong, please
+[open an issue](https://github.com/arav7781/StripCheck/issues).
+
 ## Watch the film
 
-<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="640" alt="Three moments from the StripCheck launch film"></a>
+<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="720" alt="Three moments from the StripCheck launch film"></a>
 
-[Play the launch film](docs/stripcheck-launch.mp4): 59 seconds, with sound. The app screens are real, and so are the failed batches.
-"Mom" is a demo profile and the voice is computer generated.
+[Play the launch film](docs/stripcheck-launch.mp4): 67 seconds, with sound. The app screens are real, and so are the failed batches; makers'
+names are blurred. "Mom" is a demo profile, the three strips compared side by side are samples, and the voice is computer generated.
 
 ## What it does
 
@@ -95,7 +110,11 @@ same batch number, so "Failed" needs an exact batch **and** a name that agrees.
 
 `./gradlew testDebugUnitTest` runs the matcher, parser, streaming and safety tests. CI also runs the app on an Android 15 emulator.
 
+A release is built by [`release.yml`](.github/workflows/release.yml) when a version tag is pushed. It builds the APK without a Groq
+key, tries that same file on an emulator, and only then publishes it.
+
 ## Licences
 
-The fonts Newsreader, Inter, JetBrains Mono, Tiro Devanagari Hindi and Noto Sans Devanagari are under the SIL Open Font License
-([texts](app/src/main/assets/licenses)). The lists are published by CDSCO, Government of India.
+The code is under the [MIT licence](LICENSE). The fonts Newsreader, Inter, JetBrains Mono, Tiro Devanagari Hindi and Noto Sans Devanagari are under the SIL Open Font License
+([texts](app/src/main/assets/licenses)). Google's ML Kit, which reads codes and print on the phone, has
+[its own terms](https://developers.google.com/ml-kit/terms). The lists are published by CDSCO, Government of India.
