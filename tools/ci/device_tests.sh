@@ -33,6 +33,7 @@ tr -d '\r' < "$result" | awk '
     /^INSTRUMENTATION_STATUS: test=/ { sub(/.*test=/, ""); test = $0 }
     /^INSTRUMENTATION_STATUS_CODE: 0$/ { print class "#" test }' >> "$out/passed.txt"
 timeout 30 adb logcat -d -s StripCheck AndroidRuntime TestRunner System.out >> "$out/logcat.txt"
+timeout 30 adb logcat -d -b crash >> "$out/crash.txt"
 timeout 60 adb pull /sdcard/Android/data/com.stripcheck.app/files/shots "$out" 2> /dev/null
 # "am instrument" exits with 0 even when tests fail.
 if grep -q '^OK (' "$result"; then exit 0; fi
