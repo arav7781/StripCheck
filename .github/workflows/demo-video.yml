@@ -1,0 +1,62 @@
+name: Demo video
+
+# Films the scripted walk in DemoVideo.kt on an emulator. Run it by hand, or push to ci/demo.
+on:
+  workflow_dispatch:
+  push:
+    branches: ["ci/demo**"]
+
+permissions:
+  contents: read
+
+jobs:
+  # On a machine of its own: after a build there is not enough disk left for the emulator.
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+      - run: ./gradlew assembleDebug assembleDebugAndroidTest
+      - uses: actions/upload-artifact@v5
+        with:
+          name: apks
+          path: app/build/outputs/apk/**/*.apk
+
+  film:
+    needs: apk
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    # The emulator sometimes stops answering half-way, so several try at once. One good film is enough.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { take: 1, gpu: swiftshader_indirect }
+          - { take: 2, gpu: swiftshader_indirect }
+          - { take: 3, gpu: swangle }
+          - { take: 4, gpu: lavapipe }
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: { name: apks, path: apks }
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: false
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
+          script: timeout 800 bash tools/ci/record_demo.sh 3
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with:
+          name: demo-${{ matrix.take }}
+          path: device-out
