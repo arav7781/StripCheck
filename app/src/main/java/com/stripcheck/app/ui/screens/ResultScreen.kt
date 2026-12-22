@@ -82,6 +82,7 @@ import com.stripcheck.app.ui.components.RowDivider
 import com.stripcheck.app.ui.components.alarm
 import com.stripcheck.app.ui.components.dial
 import com.stripcheck.app.ui.components.glass
+import com.stripcheck.app.ui.components.largeText
 import com.stripcheck.app.ui.components.openLink
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.components.rememberPermission
@@ -402,7 +403,7 @@ private fun WhichOne(yours: Char, listed: Char, onYours: () -> Unit, onListed: (
     }
     AppCard {
         Text(stringResource(R.string.which_one), Modifier.padding(bottom = 10.dp).semantics { heading() }, style = MaterialTheme.typography.headline)
-        if (LocalDensity.current.fontScale > 1.3f) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        if (largeText) Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
             button(listed, Modifier.fillMaxWidth(), onListed)
             button(yours, Modifier.fillMaxWidth(), onYours)
         } else Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {

@@ -65,9 +65,10 @@ class ScreenTour {
         device.tap(R.string.tab_ask)
         device.see(R.string.buddy_hello)
         compose.onNodeWithContentDescription(device.text(R.string.composer_hint)).performTextInput("Check 56002197")
+        val send = device.seeIcon(R.string.send)
         // The lens moves until the answer is complete, so waiting for a still page would miss it.
         compose.mainClock.autoAdvance = false
-        device.seeIcon(R.string.send).performClick()
+        send.performClick()
         for (i in 1..6) {
             Thread.sleep(500)
             compose.mainClock.advanceTimeBy(300)
@@ -99,7 +100,7 @@ class ScreenTour {
         for ((batch, state) in listOf("ITP25001" to "failed", "CT/25/663" to "spurious", "0T-252343" to "possible", "XYZ12345" to "not-listed")) {
             result(batch)
             device.shot("$name-result-$state")
-            device.reveal(R.string.ask_buddy)
+            device.reveal(if (state == "not-listed") R.string.ask_buddy else R.string.testing_lab)
             device.shot("$name-result-$state-end")
             device.tapIcon(R.string.back)
             device.tapIcon(R.string.clear_search)

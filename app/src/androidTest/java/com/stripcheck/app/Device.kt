@@ -21,6 +21,8 @@ import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
 import androidx.compose.ui.test.performScrollToNode
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.test.swipe
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.test.core.app.ActivityScenario
@@ -83,10 +85,18 @@ class Device(val compose: ComposeTestRule) {
     /** Scrolls the page until [text] is on screen. Lists only hold the rows near the visible part. */
     fun reveal(text: String): SemanticsNodeInteraction {
         compose.waitUntil(10_000) {
-            runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text, substring = true)) }.isSuccess
+            runCatching { list().performScrollToNode(hasText(text, substring = true)) }.isSuccess
+        }
+        // It counts as visible under the buttons at the bottom of a page, too. Those would then get the tap.
+        val page = list().fetchSemanticsNode().boundsInRoot
+        if (see(text).fetchSemanticsNode().boundsInRoot.bottom > page.top + page.height * 0.7f) {
+            list().performTouchInput { swipe(center, center.copy(y = center.y - height * 0.35f), 600) }
+            compose.waitForIdle()
         }
         return see(text)
     }
+
+    private fun list() = compose.onAllNodes(hasScrollToNodeAction()).onFirst()
 
     fun reveal(id: Int) = reveal(text(id))
 

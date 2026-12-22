@@ -54,6 +54,7 @@ import com.stripcheck.app.ui.components.Page
 import com.stripcheck.app.ui.components.SectionTitle
 import com.stripcheck.app.ui.components.StripPicture
 import com.stripcheck.app.ui.components.glass
+import com.stripcheck.app.ui.components.largeText
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.family
 import com.stripcheck.app.ui.isHindi
@@ -159,7 +160,7 @@ private fun WarningRow(person: Person, alerts: List<AlertEntity>, modifier: Modi
     }
     Row(
         modifier.fillMaxWidth().pressable(onClick = onClick).glass().padding(horizontal = 16.dp, vertical = 14.dp),
-        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+        Arrangement.spacedBy(14.dp), if (largeText) Alignment.Top else Alignment.CenterVertically,
     ) {
         IconDisc(R.drawable.ln_bell, MaterialTheme.colorScheme.failed, size = 46.dp)
         Column(Modifier.weight(1f)) {
@@ -179,7 +180,7 @@ private fun LatestRow(alert: AlertEntity, onClick: () -> Unit) {
     val context = words
     Row(
         Modifier.fillMaxWidth().pressable(onClick = onClick).glass().padding(horizontal = 16.dp, vertical = 14.dp),
-        Arrangement.spacedBy(14.dp), Alignment.CenterVertically,
+        Arrangement.spacedBy(14.dp), if (largeText) Alignment.Top else Alignment.CenterVertically,
     ) {
         IconDisc(R.drawable.ln_calendar, Palette.turmeric, size = 46.dp, tint = Palette.ink)
         Column(Modifier.weight(1f)) {

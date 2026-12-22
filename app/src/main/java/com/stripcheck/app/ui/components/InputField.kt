@@ -21,6 +21,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.SolidColor
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.error
@@ -52,6 +53,7 @@ fun InputField(
 ) {
     val colors = MaterialTheme.colorScheme
     val check = stringResource(R.string.check_against_strip)
+    val softKeyboard = LocalSoftwareKeyboardController.current
     val surface = when (look) {
         FieldLook.HOLLOW -> Modifier.well(AppShapes.field)
         FieldLook.PILL -> Modifier.well(AppShapes.pill)
@@ -76,7 +78,10 @@ fun InputField(
                 },
                 textStyle = style.copy(color = colors.onSurface),
                 singleLine = true, keyboardOptions = keyboard,
-                keyboardActions = KeyboardActions(onAny = { onDone?.invoke() ?: defaultKeyboardAction(keyboard.imeAction) }),
+                keyboardActions = KeyboardActions(onAny = {
+                    softKeyboard?.hide()
+                    onDone?.invoke() ?: defaultKeyboardAction(keyboard.imeAction)
+                }),
                 visualTransformation = if (secret) PasswordVisualTransformation() else VisualTransformation.None,
                 cursorBrush = SolidColor(Palette.rust),
                 decorationBox = { field ->

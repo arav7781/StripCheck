@@ -43,6 +43,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.shadow.Shadow
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -177,12 +178,15 @@ fun SectionTitle(text: String, modifier: Modifier = Modifier, trailing: @Composa
 @Composable
 fun RowDivider(inset: Dp = 18.dp) = HorizontalDivider(Modifier.padding(start = inset, end = 18.dp), 1.dp, MaterialTheme.colorScheme.separator)
 
+/** With a large font, things that otherwise stand next to each other go below each other. */
+val largeText: Boolean @Composable get() = LocalDensity.current.fontScale > 1.3f
+
 /** One line of a [Group]. */
 @Composable
 fun ListRow(
     title: String, modifier: Modifier = Modifier, subtitle: String? = null, @DrawableRes icon: Int? = null,
     onClick: (() -> Unit)? = null, @DrawableRes end: Int? = if (onClick != null) R.drawable.ln_chevron else null,
-    trailing: @Composable RowScope.() -> Unit = {},
+    trailing: (@Composable RowScope.() -> Unit)? = null,
 ) {
     Row(
         modifier.fillMaxWidth().then(if (onClick != null) Modifier.pressable(onClick = onClick) else Modifier)
@@ -193,8 +197,9 @@ fun ListRow(
         Column(Modifier.weight(1f)) {
             Text(title, style = MaterialTheme.typography.headline)
             if (subtitle != null) Text(subtitle, color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote)
+            if (trailing != null && largeText) Row(Modifier.padding(top = 6.dp), content = trailing)
         }
-        trailing()
+        if (trailing != null && !largeText) trailing()
         if (end != null) AppIcon(end, null, size = 20.dp)
     }
 }

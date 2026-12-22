@@ -10,12 +10,15 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.dp
 import com.stripcheck.app.ui.theme.batchStyle
 import kotlin.math.absoluteValue
@@ -30,9 +33,14 @@ private val TabletColors = listOf(Tablet, Color(0xFFF1EADC), Color(0xFF7FB3A5), 
 /** The same medicine always gets the same colour. It has no meaning, it only tells rows apart. */
 fun tabletColor(name: String) = TabletColors[(name.lowercase().hashCode() % TabletColors.size).absoluteValue]
 
+/** The print belongs to the picture, so it does not grow with the phone's font size. */
+@Composable
+private fun Printed(content: @Composable () -> Unit) =
+    CompositionLocalProvider(LocalDensity provides Density(LocalDensity.current.density), content = content)
+
 /** A strip with twelve tablets, three of them taken. A picture, so screen readers skip it. */
 @Composable
-fun StripPicture(batch: String, expiry: String, modifier: Modifier = Modifier) {
+fun StripPicture(batch: String, expiry: String, modifier: Modifier = Modifier) = Printed {
     Column(
         modifier.fillMaxWidth().clearAndSetSemantics {}.foil(RoundedCornerShape(22.dp)).padding(start = 14.dp, end = 14.dp, top = 14.dp, bottom = 10.dp),
         Arrangement.spacedBy(10.dp),
@@ -49,7 +57,7 @@ fun StripPicture(batch: String, expiry: String, modifier: Modifier = Modifier) {
 
 /** The end of a strip, with the print as it was read or typed. */
 @Composable
-fun StripPrint(batch: String, expiry: String, modifier: Modifier = Modifier) {
+fun StripPrint(batch: String, expiry: String, modifier: Modifier = Modifier) = Printed {
     Row(
         modifier.fillMaxWidth().clearAndSetSemantics {}.foil(RoundedCornerShape(26.dp)).padding(horizontal = 18.dp, vertical = 16.dp),
         Arrangement.spacedBy(8.dp), Alignment.CenterVertically,

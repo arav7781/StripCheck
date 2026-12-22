@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation.NavBackStackEntry
@@ -102,7 +103,11 @@ private fun Pages(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
 
     // A page never opens under the keyboard of the page before it.
     val focus = LocalFocusManager.current
-    LaunchedEffect(entry?.id) { focus.clearFocus() }
+    val keyboard = LocalSoftwareKeyboardController.current
+    LaunchedEffect(entry?.id) {
+        focus.clearFocus()
+        keyboard?.hide()
+    }
 
     val target by link.collectAsStateWithLifecycle()
     LaunchedEffect(target) {

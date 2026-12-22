@@ -76,6 +76,7 @@ import com.stripcheck.app.ui.components.SegmentedControl
 import com.stripcheck.app.ui.components.StateTag
 import com.stripcheck.app.ui.components.SwitchRow
 import com.stripcheck.app.ui.components.glass
+import com.stripcheck.app.ui.components.largeText
 import com.stripcheck.app.ui.components.pageBottom
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.components.rememberLast
@@ -249,8 +250,9 @@ private fun MedicineRow(medicine: SavedMedicine, onDelete: () -> Unit, onOpen: (
             if (medicine.exp.isNotBlank()) Text(
                 stringResource(R.string.expires_on, words.month(medicine.exp, full = false)), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote,
             )
+            if (largeText) StateTag(medicine.state())
         }
-        StateTag(medicine.state())
+        if (!largeText) StateTag(medicine.state())
     }
 }
 

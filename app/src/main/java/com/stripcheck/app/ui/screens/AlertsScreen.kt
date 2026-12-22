@@ -62,6 +62,7 @@ import com.stripcheck.app.ui.components.Page
 import com.stripcheck.app.ui.components.RowDivider
 import com.stripcheck.app.ui.components.SectionTitle
 import com.stripcheck.app.ui.components.StateTag
+import com.stripcheck.app.ui.components.largeText
 import com.stripcheck.app.ui.components.openLink
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.components.tint
@@ -278,9 +279,10 @@ private fun BatchLine(row: AlertRow, onResult: (ResultRoute) -> Unit) = Row(
 ) {
     Column(Modifier.weight(1f)) {
         Text(row.name, style = MaterialTheme.typography.headline, maxLines = 2, overflow = TextOverflow.Ellipsis)
-        Text(row.result, color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        Text(row.result, color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote, maxLines = if (largeText) 2 else 1, overflow = TextOverflow.Ellipsis)
+        if (largeText) Text(row.batchRaw, Modifier.padding(top = 2.dp), style = batchStyle(14))
     }
-    Text(row.batchRaw, Modifier.widthIn(max = 150.dp), style = batchStyle(14), maxLines = 2, overflow = TextOverflow.Ellipsis)
+    if (!largeText) Text(row.batchRaw, Modifier.widthIn(max = 150.dp), style = batchStyle(14), maxLines = 2, overflow = TextOverflow.Ellipsis)
 }
 
 private class AlertContent(val alert: AlertEntity, val rows: List<AlertRow>)
