@@ -153,6 +153,37 @@ def feed():
     tap("Home"); write("T26E247A"); see("Letrozole"); shot("11-november")
 
 
+def fill(label, words):
+    """Types into the field with this label. The label is on the screen twice: above the field and as its name."""
+    for _ in range(4):
+        spots = [(x, y) for text, x, y in nodes() if text == label]
+        if not spots:
+            adb("shell", "input", "swipe", "540", "1500", "540", "900", "400")
+            continue
+        adb("shell", "input", "tap", *map(str, spots[-1]))
+        time.sleep(1.5)
+        adb("shell", "input", "keyevent", "KEYCODE_MOVE_END", *["KEYCODE_DEL"] * 40)
+        adb("shell", "input", "text", words.replace(" ", "%s"))
+        time.sleep(2)
+        typed = any(text == words for text, _, _ in nodes())
+        if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+            back()
+        if typed:
+            return
+    see(words)
+
+
+def say_back():
+    """Asks the real server. When it does not answer, the word list on the phone gives the same warning."""
+    tap("Say it back"); see("How do you take it?")
+    fill("What you do", "main aadhi goli leti hoon"); fill("Full name printed on the strip", "Metoprolol SR 50 mg"); shot("12-say")
+    tap("Compare with the strip"); see("Ask the three AI agents too?"); shot("12-say-consent"); tap("Ask the agents")
+    see("These two do not go together", seconds=60); shot("12-say-clash")
+    for _ in range(3):
+        adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
+    shot("12-say-agents")
+
+
 def scan(picture):
     """Reads a picture of a test card with ML Kit."""
     adb("push", str(photos / f"{picture}.png"), f"/sdcard/Pictures/{picture}.png")
@@ -165,7 +196,7 @@ def scan(picture):
 
 
 STEPS = {
-    "type": [("failed batch", failed_batch), ("unlisted batch", unlisted_batch), ("tabs", tabs), ("feed", feed)],
+    "type": [("failed batch", failed_batch), ("unlisted batch", unlisted_batch), ("tabs", tabs), ("feed", feed), ("say it back", say_back)],
     "scan": [("print", lambda: scan("card_print")), ("code", lambda: scan("card_code"))],
 }[part]
 try:
