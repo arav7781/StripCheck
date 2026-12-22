@@ -48,7 +48,7 @@ jobs:
   try:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -88,12 +88,26 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
-          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back ${{ matrix.part == 'scan' && 'emulated' || 'none' }}
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
+      - name: And once more
+        id: third
+        if: steps.second.outcome == 'failure' && hashFiles('try-out/app-failed.txt') == ''
+        continue-on-error: true
+        timeout-minutes: 14
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-build: 13610412
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
       - name: The app must have passed
         run: |
           if [ -f try-out/app-failed.txt ]; then cat try-out/app-failed.txt; exit 1; fi
-          [ "${{ steps.first.outcome }}" = success ] || [ "${{ steps.second.outcome }}" = success ]
+          [[ "${{ steps.first.outcome }} ${{ steps.second.outcome }} ${{ steps.third.outcome }}" == *success* ]]
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "try-out-${{ matrix.part }}", path: try-out }

@@ -109,8 +109,9 @@ def type_batches():
     # On no list. It must never look cleared.
     write("XYZ12345"); adb("shell", "input", "keyevent", "ENTER")
     see("Not on any list we searched"); shot("8-not-listed"); back()
-    for tab, words in (("Family", "Family cabinet"), ("Ask", "Batch Buddy"), ("Alerts", "Load new alert")):
-        tap(tab); see(words); shot(f"9-{tab.lower()}")
+    tap("Family"); see("Family cabinet"); shot("9-family")
+    tap("Ask"); see("Ask about a batch"); shot("9-ask"); back()  # the chat covers the tabs
+    tap("Alerts"); see("Load new alert"); shot("9-alerts")
     if "--feed" in sys.argv:
         tap("Load new alert"); see("Added:", "already have every published list", seconds=90); shot("10-loaded")
         # Only on the list of November 2026, which is not inside the APK
