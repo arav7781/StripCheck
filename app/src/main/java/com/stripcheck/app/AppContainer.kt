@@ -17,6 +17,7 @@ import com.stripcheck.app.data.groq.AlertLookup
 import com.stripcheck.app.data.groq.GroqClient
 import com.stripcheck.app.data.groq.ToolRunner
 import com.stripcheck.app.data.match.BatchQuery
+import com.stripcheck.app.data.sayback.Agents
 import com.stripcheck.app.data.settings.KeyStore
 import com.stripcheck.app.data.settings.SettingsStore
 import com.stripcheck.app.ml.PhotoReader
@@ -42,6 +43,7 @@ class AppContainer(private val app: Application) {
     val notifier = Notifier(app)
     val groq by lazy { GroqClient(groqUrl) { keys.key.value } }
     val photos by lazy { PhotoReader(app, groq, { keys.key.value.isNotBlank() }, ::isOnline) }
+    val agents by lazy { Agents(groq) }
     val transcriber by lazy { Transcriber(app, groq) }
     val speaker = Speaker(app)
     val watch by lazy { AlertWatch(alerts, db.cabinet(), notifier::warn) }

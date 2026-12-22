@@ -82,7 +82,7 @@ class HomeViewModel(app: AppContainer) : ViewModel() {
 
 @Composable
 fun HomeScreen(
-    app: AppContainer, onScan: () -> Unit, onResult: (ResultRoute) -> Unit, onFamily: (Long) -> Unit, onAlert: (Long) -> Unit, onSettings: () -> Unit,
+    app: AppContainer, onScan: () -> Unit, onResult: (ResultRoute) -> Unit, onFamily: (Long) -> Unit, onAlert: (Long) -> Unit, onSettings: () -> Unit, onSayBack: () -> Unit,
 ) {
     val vm = viewModel { HomeViewModel(app) }
     val alerts by vm.alerts.collectAsStateWithLifecycle()
@@ -102,6 +102,7 @@ fun HomeScreen(
         for (person in warned) item("warning-${person.member.id}") {
             WarningRow(person, alerts, Modifier.animateItem()) { person.listed.singleOrNull()?.let { onResult(it.medicine.route()) } ?: onFamily(person.member.id) }
         }
+        item("sayback") { SayBackRow(onSayBack) }
         val latest = alerts.firstOrNull()
         if (warned.isEmpty() && latest != null) item("latest") { LatestRow(latest) { onAlert(latest.id) } }
         if (family.isNotEmpty()) item("family") { FamilyCards(family, onFamily) }
@@ -142,6 +143,22 @@ private fun StripPanel(search: LiveSearch, onScan: () -> Unit, onResult: (Result
                 IconDisc(R.drawable.ln_arrow, Palette.ink, tint = Palette.paper, description = stringResource(R.string.check_batch))
             }
         }
+    }
+}
+
+/** The way into "Say it back", next to the batch check: what you do with the tablet matters too. */
+@Composable
+private fun SayBackRow(onClick: () -> Unit) {
+    Row(
+        Modifier.fillMaxWidth().pressable(onClick = onClick).glass().padding(horizontal = 16.dp, vertical = 14.dp),
+        Arrangement.spacedBy(14.dp), if (largeText) Alignment.Top else Alignment.CenterVertically,
+    ) {
+        IconDisc(R.drawable.ln_mic, Palette.leaf, size = 46.dp)
+        Column(Modifier.weight(1f)) {
+            Text(stringResource(R.string.say_title), style = MaterialTheme.typography.headline)
+            Text(stringResource(R.string.say_row), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote)
+        }
+        AppIcon(R.drawable.ln_chevron, null, size = 20.dp)
     }
 }
 

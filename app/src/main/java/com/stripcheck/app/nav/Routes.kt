@@ -24,6 +24,9 @@ import kotlinx.serialization.Serializable
 /** With [key], the page opens at the field for the Groq key. */
 @Serializable data class SettingsPage(val key: Boolean = false)
 
+/** "Say it back". [name] is the printed name when it is known, [photo] the picture of the strip. */
+@Serializable data class SayBackPage(val name: String = "", val photo: String? = null)
+
 /** [savedId] is the cabinet entry this result belongs to, or 0. */
 @Serializable
 data class ResultRoute(

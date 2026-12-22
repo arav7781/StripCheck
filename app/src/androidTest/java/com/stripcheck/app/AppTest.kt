@@ -163,6 +163,52 @@ class AppTest {
         device.shot("before-strength")
     }
 
+    private fun sayBack(words: String, name: String) {
+        device.reveal(R.string.say_title)
+        device.tap(R.string.say_title)
+        device.see(R.string.say_heading)
+        compose.onNodeWithContentDescription(device.text(R.string.say_words)).performTextInput(words)
+        device.reveal(R.string.say_strip)
+        compose.onNodeWithContentDescription(device.text(R.string.say_strip)).performTextInput(name)
+        device.tap(R.string.say_compare)
+    }
+
+    @Test
+    fun sayBackWorksWithoutTheAgents() {
+        device.prepare()
+        for (language in listOf("hi", "en")) {
+            device.language(language)
+            if (language == "hi") device.launch()
+            sayBack("main aadhi goli leti hoon", "Diclofenac Tablets 100 mg SR")
+            device.see(R.string.clash_title).assertIsDisplayed()
+            device.shot("$language-sayback-clash")
+            device.reveal(R.string.agents_off)
+            device.shot("$language-sayback-agents")
+            device.tapIcon(R.string.back)
+            device.see(R.string.say_heading)
+            device.shot("$language-sayback")
+            device.tapIcon(R.string.back)
+        }
+    }
+
+    @Test
+    fun sayBackAsksWhenTheDoubterDoubts() {
+        // The Listener hears a habit that the word list does not know, and the Doubter wonders about it.
+        groq.serve(
+            MockResponse(body = """{"choices":[{"message":{"content":"{\"habits\":[{\"habit\":\"BREAK\",\"quote\":\"nibble a bit\"}]}"}}]}"""),
+            MockResponse(body = """{"choices":[{"message":{"content":"{\"doubts\":[\"BREAK\"]}"}}]}"""),
+        )
+        device.prepare(key = "test-key")
+        device.launch()
+        sayBack("I nibble a bit in the morning", "Diclofenac Tablets 100 mg SR")
+        device.see(R.string.ask_break).assertIsDisplayed()
+        device.shot("sayback-question")
+        device.tap(device.text(R.string.no))
+        device.see(R.string.say_none_title)
+        device.shot("sayback-none")
+        compose.onAllNodesWithText(device.text(R.string.clash_title)).assertCountEquals(0)
+    }
+
     @Test
     fun savedMedicineCanBeSwipedAwayAndPutBack() {
         device.prepare()

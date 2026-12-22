@@ -47,7 +47,7 @@ enum class FieldLook { HOLLOW, PILL, GLASS }
 @Composable
 fun InputField(
     value: String, onChange: (String) -> Unit, label: String, modifier: Modifier = Modifier,
-    hint: String = "", showLabel: Boolean = true, doubtful: Boolean = false, secret: Boolean = false, @DrawableRes icon: Int? = null,
+    hint: String = "", lines: Int = 1, showLabel: Boolean = true, doubtful: Boolean = false, secret: Boolean = false, @DrawableRes icon: Int? = null,
     look: FieldLook = FieldLook.HOLLOW, style: TextStyle = MaterialTheme.typography.body.copy(fontWeight = FontWeight.Medium), note: String? = null,
     keyboard: KeyboardOptions = KeyboardOptions.Default, onDone: (() -> Unit)? = null, trailing: @Composable RowScope.() -> Unit = {},
 ) {
@@ -77,7 +77,7 @@ fun InputField(
                     if (doubtful) error(check)
                 },
                 textStyle = style.copy(color = colors.onSurface),
-                singleLine = true, keyboardOptions = keyboard,
+                singleLine = lines == 1, maxLines = lines, keyboardOptions = keyboard,
                 keyboardActions = KeyboardActions(onAny = {
                     softKeyboard?.hide()
                     onDone?.invoke() ?: defaultKeyboardAction(keyboard.imeAction)
@@ -86,7 +86,7 @@ fun InputField(
                 cursorBrush = SolidColor(Palette.rust),
                 decorationBox = { field ->
                     Box(contentAlignment = Alignment.CenterStart) {
-                        if (value.isEmpty()) Text(hint, color = Palette.hint, style = MaterialTheme.typography.body, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        if (value.isEmpty()) Text(hint, color = Palette.hint, style = MaterialTheme.typography.body, maxLines = lines, overflow = TextOverflow.Ellipsis)
                         field()
                     }
                 },

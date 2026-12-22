@@ -22,7 +22,6 @@ import com.stripcheck.app.ml.StripFields
 import com.stripcheck.app.nav.query
 import com.stripcheck.app.ui.isHindi
 import com.stripcheck.app.ui.theme.Motion
-import com.stripcheck.app.voice.VoiceRecorder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.coroutineScope
@@ -49,8 +48,6 @@ class Answer(override val id: Int) : ChatItem {
     val checks = mutableStateListOf<CheckResult>()
 }
 
-enum class Voice { IDLE, RECORDING, LISTENING, WRITING }
-
 /** Kept by the activity, so the conversation survives rotation and tab changes. */
 class ChatViewModel(private val app: AppContainer) : ViewModel() {
     val capture = StripCapture(app.photos, viewModelScope)
@@ -61,15 +58,13 @@ class ChatViewModel(private val app: AppContainer) : ViewModel() {
     /** True for the moment between hearing a voice note and sending it. */
     var heard by mutableStateOf(false)
         private set
-    var voice by mutableStateOf(Voice.IDLE)
-        private set
-    var voiceFailed by mutableStateOf(false)
-        private set
     var answering by mutableStateOf(false)
         private set
 
-    private val recorder = VoiceRecorder(app.context, viewModelScope)
-    val levels = recorder.levels
+    private val dictation = Dictation(app, viewModelScope, ::hear)
+    val voice get() = dictation.state
+    val voiceFailed get() = dictation.failed
+    val levels = dictation.levels
 
     private val engine = ChatEngine(
         app.groq, app.tools,
@@ -98,7 +93,7 @@ class ChatViewModel(private val app: AppContainer) : ViewModel() {
     fun type(text: String) {
         keepEditing()
         draft = text
-        voiceFailed = false
+        dictation.failed = false
     }
 
     /** The user tapped the field: do not send what was heard by itself. */
@@ -211,59 +206,16 @@ class ChatViewModel(private val app: AppContainer) : ViewModel() {
     // Voice
 
     fun startVoice() {
-        if (voice != Voice.IDLE || answering) return
+        if (answering) return
         keepEditing()
-        voiceFailed = false
-        app.speaker.stop()
-        if (app.isOnline() && app.keys.key.value.isNotBlank()) {
-            if (recorder.start(onLimit = ::finishVoice)) voice = Voice.RECORDING else voiceFailed = true
-        } else if (app.transcriber.canListenOffline()) {
-            voice = Voice.LISTENING
-            app.transcriber.listen(app.words.isHindi, ::hear)
-        } else voiceFailed = true
+        dictation.start(app.words.isHindi)
     }
 
-    fun finishVoice() {
-        when (voice) {
-            Voice.RECORDING -> {
-                val file = recorder.finish()
-                if (file == null) {
-                    voice = Voice.IDLE
-                    voiceFailed = true
-                    return
-                }
-                voice = Voice.WRITING
-                viewModelScope.launch {
-                    val text = try {
-                        app.transcriber.transcribe(file, app.words.isHindi)
-                    } catch (e: java.io.IOException) {
-                        null
-                    } finally {
-                        file.delete()
-                    }
-                    hear(text)
-                }
-            }
-            Voice.LISTENING -> {
-                voice = Voice.WRITING
-                app.transcriber.stopListening()
-            }
-            else -> Unit
-        }
-    }
+    fun finishVoice() = dictation.finish()
 
-    fun cancelVoice() {
-        recorder.cancel()
-        app.transcriber.cancelListening()
-        voice = Voice.IDLE
-    }
+    fun cancelVoice() = dictation.cancel()
 
-    private fun hear(text: String?) {
-        voice = Voice.IDLE
-        if (text.isNullOrBlank()) {
-            voiceFailed = true
-            return
-        }
+    private fun hear(text: String) {
         draft = text
         heard = true
         autoSend = viewModelScope.launch {

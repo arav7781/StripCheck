@@ -61,3 +61,11 @@ internal fun JsonElement?.asObject(): JsonObject? = this as? JsonObject
 
 internal fun JsonObject.text(name: String): String? =
     get(name)?.takeUnless { it is JsonNull }?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }
+
+/** The object in a model's reply: from the first { to the last }, whatever is written around it. */
+internal fun jsonIn(reply: String): JsonObject? {
+    val start = reply.indexOf('{')
+    val end = reply.lastIndexOf('}')
+    if (start < 0 || end <= start) return null
+    return runCatching { Json.parseToJsonElement(reply.substring(start, end + 1)) }.getOrNull().asObject()
+}

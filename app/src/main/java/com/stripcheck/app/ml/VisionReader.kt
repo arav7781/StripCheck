@@ -4,10 +4,10 @@ import com.stripcheck.app.data.groq.GroqClient
 import com.stripcheck.app.data.groq.GroqModels
 import com.stripcheck.app.data.groq.Prompts
 import com.stripcheck.app.data.groq.asObject
+import com.stripcheck.app.data.groq.jsonIn
 import com.stripcheck.app.data.groq.text
 import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.ml.StripFields.Field
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -43,13 +43,8 @@ class VisionReader(private val client: GroqClient) {
     companion object {
         private const val SURE = 0.8
 
-        /** Takes the first { to the last } and ignores anything around it. */
         fun parse(reply: String): List<VisionItem> {
-            val start = reply.indexOf('{')
-            val end = reply.lastIndexOf('}')
-            if (start < 0 || end <= start) return emptyList()
-            val root = runCatching { Json.parseToJsonElement(reply.substring(start, end + 1)) }.getOrNull().asObject()
-            return (root?.get("items") as? JsonArray).orEmpty().mapNotNull { element ->
+            return (jsonIn(reply)?.get("items") as? JsonArray).orEmpty().mapNotNull { element ->
                 val item = element.asObject() ?: return@mapNotNull null
                 fun value(name: String) = item.text(name)?.trim().orEmpty()
                 fun sure(name: String) = item["confidence"].asObject()?.get(name)

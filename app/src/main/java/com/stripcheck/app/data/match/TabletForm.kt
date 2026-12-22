@@ -31,10 +31,27 @@ enum class TabletForm {
             else -> null
         }
 
+        /** A line of a strip that names the tablet or tells how to swallow it, and not a licence number that holds the letters "CR". */
+        fun isNameOrAdvice(line: String) = TABLETS.containsMatchIn(line) || CAPSULES.containsMatchIn(line) || ADVICE.containsMatchIn(line)
+
+        /** The print that says it must be swallowed whole, such as "SR" or "Prolonged-release". Null when there is none. */
+        fun mark(name: String): String? {
+            ADVICE.find(name)?.let { return it.value }
+            val rules = when (of(name)) {
+                SLOW -> listOf(SLOW_WORDS, SLOW_MARKS, MR)
+                COATED -> listOf(COATED_WORDS, COATED_MARKS)
+                else -> return null
+            }
+            val at = rules.firstNotNullOf { it.find(name) }.range
+            // The rules know only the start of some words: "prolonged releas".
+            return name.substring(at.first, at.last + 1 + name.substring(at.last + 1).takeWhile(Char::isLetter).length)
+        }
+
         /** The strengths printed in the name, such as "20 mg + 10 mg". Null when there are none, or too many to be sure. */
-        fun strength(name: String): String? =
+        fun strength(name: String): String? = strengths(name).takeIf { it.size in 1..3 }?.joinToString(" + ")
+
+        fun strengths(name: String): List<String> =
             STRENGTH.findAll(name).map { "${it.groupValues[1]} ${it.groupValues[2].lowercase()}" }.distinct().toList()
-                .takeIf { it.size in 1..3 }?.joinToString(" + ")
 
         private fun rx(pattern: String) = Regex(pattern, RegexOption.IGNORE_CASE)
 
@@ -45,6 +62,7 @@ enum class TabletForm {
         private val TABLETS = rx("\\btab(let)?s?\\b")
         private val CAPSULES = rx("\\bcap(sule)?s?\\b")
         private val SLOW_WORDS = rx("\\b(sustain(ed)?|prolonged|extended|modified|controlled|slow|timed)\\W{0,4}releas|\\bretard\\b")
+        private val ADVICE = rx("\\bswallow(ed)?\\s+(it\\s+|the\\s+\\w+\\s+)?whole\\b|\\b(do\\s+not|not\\s+to\\s+be|don't)\\s+(break|broken|crush(ed)?|chew(ed)?|split)\\b")
         private val COATED_WORDS = rx("\\b(gastro|acid)\\W{0,4}resist|\\benteric|\\bdelayed\\W{0,4}releas")
 
         // XL, XT, LA and OD are left out: on Indian packs they are mostly part of a brand name.

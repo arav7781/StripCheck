@@ -62,6 +62,7 @@ import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.ResultState
 import com.stripcheck.app.data.match.TabletForm
 import com.stripcheck.app.nav.ResultRoute
+import com.stripcheck.app.nav.SayBackPage
 import com.stripcheck.app.ui.characterName
 import com.stripcheck.app.ui.components.AppButton
 import com.stripcheck.app.ui.components.AppCard
@@ -210,7 +211,7 @@ class ResultViewModel(private val app: AppContainer, private val route: ResultRo
 }
 
 @Composable
-fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onScan: () -> Unit, onAsk: (BatchQuery) -> Unit) {
+fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onScan: () -> Unit, onSayBack: (SayBackPage) -> Unit, onAsk: (BatchQuery) -> Unit) {
     val vm = viewModel(key = route.toString()) { ResultViewModel(app, route) }
     val check = vm.check
     val context = words
@@ -303,6 +304,11 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
             else -> null
         }
         if (form != null || expires != null) item("before") { BeforeYouTakeIt(expires, form, TabletForm.strength(name).takeIf { form != null }) }
+        if (state == ResultState.FAILED || state == ResultState.NOT_LISTED) item("sayback") {
+            AppCard(padding = 0.dp) {
+                ListRow(stringResource(R.string.say_title), subtitle = stringResource(R.string.say_row), icon = R.drawable.ln_mic, onClick = { onSayBack(SayBackPage(name.trim(), route.photo)) })
+            }
+        }
         if (route.photo != null) item("photo") {
             AsyncImage(route.photo, stringResource(R.string.strip_photo), Modifier.fillMaxWidth().height(140.dp).clip(AppShapes.card), contentScale = ContentScale.Crop)
         }

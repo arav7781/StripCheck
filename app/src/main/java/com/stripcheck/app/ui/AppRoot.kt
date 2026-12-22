@@ -45,6 +45,7 @@ import com.stripcheck.app.nav.FamilyTab
 import com.stripcheck.app.nav.Home
 import com.stripcheck.app.nav.HomeTab
 import com.stripcheck.app.nav.ResultRoute
+import com.stripcheck.app.nav.SayBackPage
 import com.stripcheck.app.nav.Scan
 import com.stripcheck.app.nav.SettingsPage
 import com.stripcheck.app.ui.components.LocalTabBar
@@ -58,6 +59,7 @@ import com.stripcheck.app.ui.screens.FamilyScreen
 import com.stripcheck.app.ui.screens.HomeScreen
 import com.stripcheck.app.ui.screens.OnboardingScreen
 import com.stripcheck.app.ui.screens.ResultScreen
+import com.stripcheck.app.ui.screens.SayBackScreen
 import com.stripcheck.app.ui.screens.ScanScreen
 import com.stripcheck.app.ui.screens.Scanner
 import com.stripcheck.app.ui.screens.SettingsScreen
@@ -121,6 +123,7 @@ private fun Pages(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
     val result: (ResultRoute) -> Unit = { nav.navigate(it) }
     val scan: () -> Unit = { nav.navigate(Scan) { popUpTo<Scan> { inclusive = true } } }
     val ask: () -> Unit = { nav.navigate(Chat) { popUpTo<Chat> { inclusive = true } } }
+    val sayBack: (SayBackPage) -> Unit = { nav.navigate(it) }
     val alert: (Long) -> Unit = { nav.navigate(AlertPage(it)) }
     val tabs = @Composable { selected: Int ->
         TabBar(
@@ -146,7 +149,7 @@ private fun Pages(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
             navigation<HomeTab>(Home) {
                 composable<Home> {
                     CompositionLocalProvider(LocalTabBar provides { tabs(0) }) {
-                        HomeScreen(app, scan, result, { person = it; nav.switchTo(FamilyTab) }, alert, { nav.navigate(SettingsPage()) })
+                        HomeScreen(app, scan, result, { person = it; nav.switchTo(FamilyTab) }, alert, { nav.navigate(SettingsPage()) }, { sayBack(SayBackPage()) })
                     }
                 }
             }
@@ -168,11 +171,12 @@ private fun Pages(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
                 Scanner(app, chat.capture, back)
             }
             composable<ResultRoute> { page ->
-                ResultScreen(app, page.toRoute(), back, scan) { query ->
+                ResultScreen(app, page.toRoute(), back, scan, sayBack) { query ->
                     app.askBuddy.value = query
                     ask()
                 }
             }
+            composable<SayBackPage> { page -> SayBackScreen(app, page.toRoute(), back, scan) }
             composable<AlertPage> { page -> AlertScreen(app, page.toRoute<AlertPage>().id, back, result) }
             composable<SettingsPage> { page -> SettingsScreen(app, page.toRoute<SettingsPage>().key, back) { nav.switchTo(AlertsTab) } }
         }

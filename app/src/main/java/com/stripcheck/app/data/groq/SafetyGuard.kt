@@ -1,5 +1,7 @@
 package com.stripcheck.app.data.groq
 
+import java.text.Normalizer
+
 /**
  * Last check on the assistant's words. The prompt already forbids these; this makes sure that no answer calling a
  * medicine safe, telling someone to stop one, giving a dose, or allowing a tablet to be broken stays on screen.
@@ -22,9 +24,10 @@ object SafetyGuard {
     private const val SENTENCE_END = ".!?।\n;"
 
     private fun sentences(text: String): List<String> =
-        text.replace("*", "").replace('’', '\'').split(*SENTENCE_END.toCharArray()).filter { it.isNotBlank() }
+        Normalizer.normalize(text, Normalizer.Form.NFC).replace("*", "").replace('’', '\'').split(*SENTENCE_END.toCharArray()).filter { it.isNotBlank() }
 
-    private fun rx(pattern: String) = Regex(pattern, RegexOption.IGNORE_CASE)
+    // The same Hindi letter can be stored in two ways. Rules and answers are brought to one of them.
+    private fun rx(pattern: String) = Regex(Normalizer.normalize(pattern, Normalizer.Form.NFC), RegexOption.IGNORE_CASE)
 
     // "is safe", "safe to take", "it looks genuine"
     private val SAFE = listOf(
