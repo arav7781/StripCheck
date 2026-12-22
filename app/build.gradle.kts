@@ -27,7 +27,7 @@ android {
         minSdk = 26
         targetSdk = 35
         versionCode = 1
-        versionName = "1.0"
+        versionName = "1.0-beta.1"
         testInstrumentationRunner = "com.stripcheck.app.TestRunner"
 
         // A key built into an APK can be read out of it. Leave it empty for any build you share.

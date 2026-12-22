@@ -1,0 +1,89 @@
+name: Release
+
+# Builds the APK people can download, tries that same file on an emulator, and publishes it.
+# Push a tag such as v1.0-beta.1 to publish. Push to ci/release to do everything except publishing.
+on:
+  push:
+    tags: ["v*"]
+    branches: ["ci/release**"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: 17 }
+      - uses: gradle/actions/setup-gradle@v5
+      - name: The tag and the app's version must agree
+        if: github.ref_type == 'tag'
+        run: grep -qF "versionName = \"${GITHUB_REF_NAME#v}\"" app/build.gradle.kts
+      # Android refuses an unsigned APK. Until the project has a lasting key, each beta is signed with one that is made here and thrown away.
+      - name: Make a signing key for this beta
+        run: |
+          pass=$(openssl rand -hex 24); echo "::add-mask::$pass"
+          keytool -genkeypair -keystore beta.jks -storetype PKCS12 -alias beta -keyalg RSA -keysize 3072 -validity 10000 \
+            -storepass "$pass" -keypass "$pass" -dname "CN=StripCheck beta"
+          { echo "RELEASE_STORE_FILE=beta.jks"; echo "RELEASE_STORE_PASSWORD=$pass"; echo "RELEASE_KEY_ALIAS=beta"; echo "RELEASE_KEY_PASSWORD=$pass"; } >> "$GITHUB_ENV"
+      - run: ./gradlew testDebugUnitTest assembleRelease
+      - name: Check the signature, and that no Groq key is inside
+        run: |
+          version=$(sed -n 's/.*versionName = "\(.*\)".*/\1/p' app/build.gradle.kts)
+          mkdir dist && cp app/build/outputs/apk/release/app-release.apk "dist/StripCheck-$version.apk"
+          tools=$(ls -d "$ANDROID_HOME"/build-tools/* | sort -V | tail -1)
+          "$tools/apksigner" verify --print-certs dist/*.apk
+          "$tools/aapt2" dump badging dist/*.apk > badging.txt
+          grep -E "^package|dkVersion|uses-permission" badging.txt
+          if grep -q debuggable badging.txt; then echo "This is a debug build."; exit 1; fi
+          mkdir inside && unzip -q dist/*.apk -d inside
+          if grep -raEl 'gsk_[A-Za-z0-9]{16,}' inside; then echo "There is a Groq key in the APK."; exit 1; fi
+          (cd dist && sha256sum *.apk > SHA256SUMS.txt && cat SHA256SUMS.txt && ls -la)
+      - uses: actions/upload-artifact@v5
+        with: { name: dist, path: dist }
+
+  try:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: { name: dist, path: dist }
+      - name: Let the emulator use hardware acceleration
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          emulator-build: 13610412
+          profile: pixel_7
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          # The lists come from the public repository, so fetching them is only tried when publishing.
+          script: python3 tools/ci/try_release.py dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
+      - uses: actions/upload-artifact@v5
+        if: always()
+        with: { name: try-out, path: try-out }
+
+  publish:
+    needs: try
+    if: github.ref_type == 'tag'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/download-artifact@v6
+        with: { name: dist, path: dist }
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          { cat .github/release-notes.md; printf '\n```\n%s\n```\n' "$(cat dist/SHA256SUMS.txt)"; } > notes.md
+          gh release create "$GITHUB_REF_NAME" dist/* --prerelease --title "StripCheck ${GITHUB_REF_NAME#v}" --notes-file notes.md

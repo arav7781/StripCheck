@@ -2,7 +2,7 @@ name: Build
 
 on:
   push:
-    branches: [main, "ci/**", "!ci/demo**"]
+    branches: [main, "ci/**", "!ci/demo**", "!ci/release**"]
   pull_request:
   workflow_dispatch:
 
