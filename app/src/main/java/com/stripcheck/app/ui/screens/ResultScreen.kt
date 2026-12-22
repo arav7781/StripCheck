@@ -13,11 +13,13 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -225,13 +227,20 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
 
     val hit = check?.top
     val state = check?.state
+    // A corrected letter can turn a possible match into a failed batch. The new result is at the top, so the page goes there.
+    val list = rememberLazyListState()
+    var shown by rememberSaveable { mutableStateOf(state) }
+    LaunchedEffect(state) {
+        if (shown != null && state != null && shown != state) list.scrollToItem(0)
+        shown = state ?: shown
+    }
     Page(
         when (state) {
             ResultState.FAILED, ResultState.SPURIOUS -> Backdrop.FAILED
             ResultState.POSSIBLE -> Backdrop.POSSIBLE
             else -> Backdrop.NOT_LISTED
         },
-        stringResource(R.string.result_title), onBack = onBack, largeTitle = false,
+        stringResource(R.string.result_title), onBack = onBack, largeTitle = false, list = list,
         actions = {
             if (check != null) {
                 val on = speaking == SPOKEN
