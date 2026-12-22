@@ -84,6 +84,7 @@ jobs:
         run: |
           echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
           sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      # The newest emulator (37.3) stopped by itself in the middle of tests, so an older stable one is named here.
       - name: Run the tests
         id: first
         continue-on-error: true
@@ -92,6 +93,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          emulator-build: 13610412
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
@@ -105,6 +107,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          emulator-build: 13610412
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back none
@@ -116,6 +119,7 @@ jobs:
           api-level: 35
           arch: x86_64
           target: google_apis
+          emulator-build: 13610412
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none

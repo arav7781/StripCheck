@@ -28,13 +28,19 @@ class ScreenTour {
         runBlocking { device.container.updates.stopDemo() }
     }
 
-    @Test fun english() = tour("en", "en")
-
-    @Test fun hindi() = tour("hi", "hi")
-
-    @Test fun largestFontHindi() = tour("large-hi", "hi", font = "2.0")
-
-    @Test fun largestFontEnglish() = tour("large-en", "en", font = "2.0", night = true)
+    // Three short walks for each look, so that a crash of the emulator costs one walk and not the whole tour.
+    @Test fun englishAlerts() = alerts(english)
+    @Test fun englishResults() = results(english)
+    @Test fun englishPages() = pages(english)
+    @Test fun hindiAlerts() = alerts(hindi)
+    @Test fun hindiResults() = results(hindi)
+    @Test fun hindiPages() = pages(hindi)
+    @Test fun largestFontHindiAlerts() = alerts(largeHindi)
+    @Test fun largestFontHindiResults() = results(largeHindi)
+    @Test fun largestFontHindiPages() = pages(largeHindi)
+    @Test fun largestFontEnglishAlerts() = alerts(largeEnglish)
+    @Test fun largestFontEnglishResults() = results(largeEnglish)
+    @Test fun largestFontEnglishPages() = pages(largeEnglish)
 
     @Test
     fun onboarding() {
@@ -79,54 +85,76 @@ class ScreenTour {
         device.shot("chat-done")
     }
 
-    private fun tour(name: String, language: String, night: Boolean = false, font: String = "1.0") {
-        device.shell("cmd uimode night ${if (night) "yes" else "no"}")
-        device.shell("settings put system font_scale $font")
+    private class Look(val name: String, val language: String, val font: String = "1.0", val night: Boolean = false)
+
+    private val english = Look("en", "en")
+    private val hindi = Look("hi", "hi")
+    private val largeHindi = Look("large-hi", "hi", font = "2.0")
+    private val largeEnglish = Look("large-en", "en", font = "2.0", night = true)
+
+    private fun start(look: Look, withNewList: Boolean = false) {
+        device.shell("cmd uimode night ${if (look.night) "yes" else "no"}")
+        device.shell("settings put system font_scale ${look.font}")
         device.prepare()
-        runBlocking { device.container.updates.startDemo() }
-        device.language(language)
+        runBlocking {
+            device.container.updates.startDemo()
+            if (withNewList) device.container.updates.loadNew()
+        }
+        device.language(look.language)
         device.launch()
         device.see(R.string.scan_strip)
-        device.shot("$name-home")
+    }
+
+    private fun alerts(look: Look) {
+        start(look)
+        device.shot("${look.name}-home")
         device.tap(R.string.tab_alerts)
         device.see(R.string.load_new_alert)
-        device.shot("$name-alerts")
+        device.shot("${look.name}-alerts")
         device.tap(R.string.load_new_alert)
         compose.waitUntil(10_000) { device.notifications().isNotEmpty() }
-        device.shot("$name-alerts-warning")
+        device.shot("${look.name}-alerts-warning")
         device.tap(R.string.tab_home)
         device.see(R.string.scan_strip)
-        device.shot("$name-home-warning")
+        device.shot("${look.name}-home-warning")
+    }
+
+    private fun results(look: Look) {
+        start(look, withNewList = true)
         for ((batch, state) in listOf("ITP25001" to "failed", "CT/25/663" to "spurious", "0T-252343" to "possible", "XYZ12345" to "not-listed")) {
             result(batch)
-            device.shot("$name-result-$state")
+            device.shot("${look.name}-result-$state")
             device.reveal(if (state == "not-listed") R.string.ask_buddy else R.string.testing_lab)
-            device.shot("$name-result-$state-end")
+            device.shot("${look.name}-result-$state-end")
             device.tapIcon(R.string.back)
             device.tapIcon(R.string.clear_search)
         }
+    }
+
+    private fun pages(look: Look) {
+        start(look)
         device.tapIcon(R.string.tab_scan)
         device.see(R.string.type_instead)
-        device.shot("$name-scan")
+        device.shot("${look.name}-scan")
         device.tap(R.string.type_instead)
         device.see(R.string.check_batch)
-        device.shot("$name-details")
+        device.shot("${look.name}-details")
         device.tapIcon(R.string.back)
         device.see(R.string.type_instead)
         device.tapIcon(R.string.back)
         device.tap(R.string.tab_family)
         device.see("ITTM5001")
-        device.shot("$name-family")
+        device.shot("${look.name}-family")
         device.tap(R.string.tab_ask)
         device.see(R.string.buddy_hello)
-        device.shot("$name-chat")
+        device.shot("${look.name}-chat")
         device.tapIcon(R.string.back)
         device.tap(R.string.tab_home)
         device.tapIcon(R.string.settings)
         device.see(R.string.language)
-        device.shot("$name-settings")
+        device.shot("${look.name}-settings")
         device.reveal(R.string.not_official)
-        device.shot("$name-settings-end")
+        device.shot("${look.name}-settings-end")
     }
 
     private fun result(batch: String) {
