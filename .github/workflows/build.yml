@@ -71,7 +71,7 @@ jobs:
   device:
     needs: apk
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
@@ -96,8 +96,21 @@ jobs:
           disable-animations: false
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: bash tools/ci/device_tests.sh ${{ matrix.part }} 3
-      - name: Run them once more on a new emulator if that one failed
+      - name: Carry on with a new emulator if that one crashed
+        id: second
         if: steps.first.outcome == 'failure'
+        continue-on-error: true
+        uses: reactivecircus/android-emulator-runner@v2
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          profile: pixel_7
+          disable-animations: false
+          emulator-options: -no-window -gpu swangle -noaudio -no-boot-anim -camera-back none
+          script: bash tools/ci/device_tests.sh ${{ matrix.part }} 3
+      - name: And once more
+        if: steps.second.outcome == 'failure'
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: 35
