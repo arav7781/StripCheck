@@ -18,6 +18,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,12 +41,14 @@ import com.stripcheck.app.R
 import com.stripcheck.app.data.match.TabletForm
 import com.stripcheck.app.data.sayback.Finding
 import com.stripcheck.app.data.sayback.Habit
+import com.stripcheck.app.data.sayback.Notes
 import com.stripcheck.app.data.sayback.Print
 import com.stripcheck.app.data.sayback.Said
 import com.stripcheck.app.data.sayback.SayBack
 import com.stripcheck.app.nav.SayBackPage
 import com.stripcheck.app.ui.components.AppButton
 import com.stripcheck.app.ui.components.AppIcon
+import com.stripcheck.app.ui.components.AppSheet
 import com.stripcheck.app.ui.components.Backdrop
 import com.stripcheck.app.ui.components.ButtonKind
 import com.stripcheck.app.ui.components.CareCard
@@ -58,15 +61,16 @@ import com.stripcheck.app.ui.components.Mark
 import com.stripcheck.app.ui.components.Page
 import com.stripcheck.app.ui.components.RowDivider
 import com.stripcheck.app.ui.components.SegmentedControl
+import com.stripcheck.app.ui.components.SwitchRow
 import com.stripcheck.app.ui.components.Waveform
 import com.stripcheck.app.ui.components.clay
 import com.stripcheck.app.ui.components.glass
 import com.stripcheck.app.ui.components.largeText
+import com.stripcheck.app.ui.components.openLink
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.components.rememberPermission
 import com.stripcheck.app.ui.components.well
 import com.stripcheck.app.ui.isHindi
-import com.stripcheck.app.ui.openLink
 import com.stripcheck.app.ui.theme.AppShapes
 import com.stripcheck.app.ui.theme.LocalHaptics
 import com.stripcheck.app.ui.theme.Palette
@@ -81,15 +85,18 @@ import com.stripcheck.app.ui.theme.secondaryText
 import com.stripcheck.app.ui.theme.serif
 import com.stripcheck.app.ui.theme.subhead
 import com.stripcheck.app.ui.words
+import java.io.File
 import java.io.IOException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
-import kotlinx.serialization.SerializationException
+import kotlinx.coroutines.withTimeoutOrNull
 
 class SayBackViewModel(private val app: AppContainer, private val route: SayBackPage) : ViewModel() {
     enum class Step { TELL, WORKING, ASKING, DONE }
@@ -115,7 +122,7 @@ class SayBackViewModel(private val app: AppContainer, private val route: SayBack
     var doubter by mutableStateOf<Work?>(null)
         private set
 
-    /** False when there was no network or key, and the app's own word list did the work alone. */
+    /** False when the app's own word list did the work alone. */
     var withAgents by mutableStateOf(false)
         private set
     var doubts by mutableStateOf<List<Doubt>>(emptyList())
@@ -129,11 +136,20 @@ class SayBackViewModel(private val app: AppContainer, private val route: SayBack
     val saved = app.db.cabinet().medicines().map { all -> all.map { "${it.product} ${it.brand}".trim() }.filter { it.isNotEmpty() }.distinct().take(5) }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
+    /** Null until the user has been asked. */
+    val allowed = app.settings.settings.map { it.agents }.stateIn(viewModelScope, SharingStarted.Eagerly, null)
+
+    init {
+        // Nothing goes to the server before the user has agreed.
+        viewModelScope.launch { allowed.collectLatest { if (it == true) app.agents.wake() else app.agents.rest() } }
+    }
+
     private var said = emptyList<Said>()
     private var print = Print(null, null, false, emptyList())
     private var work: Job? = null
 
-    fun compare() {
+    /** [agents] is the answer from the sheet, which may not be in the settings yet. */
+    fun compare(agents: Boolean = allowed.value == true) {
         if (spoken.isBlank() || name.isBlank() || step == Step.WORKING) return
         val words = spoken.trim()
         step = Step.WORKING
@@ -142,27 +158,39 @@ class SayBackViewModel(private val app: AppContainer, private val route: SayBack
         doubter = null
         withAgents = false
         work = viewModelScope.launch {
-            val online = app.isOnline() && app.keys.key.value.isNotBlank()
+            val own = SayBack.heard(words)
+            var notes = Notes()
             coroutineScope {
-                // At the same time and apart: neither gets the other's text.
-                val hearing = async {
-                    val heard = if (online) quietly { app.agents.listen(words) } else null
-                    withAgents = heard != null
-                    SayBack.merge(words, heard.orEmpty()).also { all -> listener = Work(all.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.quote }) }
+                val phone = async { route.photo?.let { app.photos.reread(it) }.orEmpty() }
+                try {
+                    if (agents && agentsReady()) app.agents.ask(words, own, route.photo?.let(::File)).collect {
+                        notes = it
+                        if (it.habits != null) listener = Work(SayBack.merge(words, it.habits).quotes())
+                        if (it.print != null) reader = Work(SayBack.print(name, reader = it.print).mark)
+                    }
+                } catch (_: IOException) {
+                    // What has arrived so far still counts. The word list does the rest.
                 }
-                val reading = async {
-                    val (phone, seen) = route.photo?.let { app.photos.readPrint(it, app.agents::read) } ?: ("" to "")
-                    SayBack.print(name, phone, seen).also { reader = Work(it.mark) }
-                }
-                said = hearing.await()
-                print = reading.await()
+                print = SayBack.print(name, phone.await(), notes.print.orEmpty())
             }
-            val doubted = if (withAgents && said.isNotEmpty()) quietly { app.agents.doubt(words, said) }.orEmpty() else emptySet()
-            said = SayBack.doubt(said, doubted)
+            withAgents = notes.habits != null
+            said = SayBack.doubt(SayBack.merge(words, notes.habits.orEmpty()), notes.doubts.orEmpty())
+            listener = Work(said.quotes())
+            reader = Work(print.mark)
+            doubter = Work(said.filter { !it.certain }.quotes())
             doubts = said.filter { !it.certain }.map { Doubt.Meaning(it) } + listOfNotNull(print.mark?.takeIf { print.unsure && said.isNotEmpty() }?.let { Doubt.OnStrip(it) })
-            doubter = Work(said.filter { !it.certain }.takeIf { it.isNotEmpty() }?.joinToString(", ") { it.quote })
             next()
         }
+    }
+
+    /** Waits a moment for a server that is just waking up. */
+    private suspend fun agentsReady() =
+        app.isOnline() && withTimeoutOrNull(5000) { app.agents.ready.first { it } } == true
+
+    private fun List<Said>.quotes() = takeIf { it.isNotEmpty() }?.joinToString(", ") { it.quote }
+
+    fun allow(agents: Boolean) {
+        viewModelScope.launch { app.settings.setAgents(agents) }
     }
 
     fun answer(yes: Boolean) {
@@ -198,14 +226,6 @@ class SayBackViewModel(private val app: AppContainer, private val route: SayBack
         step = Step.TELL
     }
 
-    private suspend fun <T> quietly(block: suspend () -> T): T? = try {
-        block()
-    } catch (_: IOException) {
-        null
-    } catch (_: SerializationException) {
-        null
-    }
-
     override fun onCleared() = dictation.cancel()
 }
 
@@ -215,6 +235,8 @@ fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onS
     val vm = viewModel(key = route.toString()) { SayBackViewModel(app, route) }
     val speaking by app.speaker.speaking.collectAsStateWithLifecycle()
     val saved by vm.saved.collectAsStateWithLifecycle()
+    val allowed by vm.allowed.collectAsStateWithLifecycle()
+    var asking by rememberSaveable { mutableStateOf(false) }
     val aloud = spokenFindings(vm.findings)
     DisposableEffect(Unit) { onDispose { app.speaker.stop() } }
     val telling = vm.step == SayBackViewModel.Step.TELL
@@ -231,7 +253,7 @@ fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onS
             }
         },
         foot = {
-            if (telling) AppButton(stringResource(R.string.say_compare), vm::compare, Modifier.fillMaxWidth(), enabled = vm.spoken.isNotBlank() && vm.name.isNotBlank())
+            if (telling) AppButton(stringResource(R.string.say_compare), { if (allowed == null && app.isOnline()) asking = true else vm.compare() }, Modifier.fillMaxWidth(), enabled = vm.spoken.isNotBlank() && vm.name.isNotBlank())
             else if (done) AppButton(stringResource(R.string.say_again), vm::again, Modifier.fillMaxWidth(), ButtonKind.GLASS, R.drawable.ln_mic)
         },
     ) {
@@ -268,7 +290,17 @@ fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onS
                 item("care") { CareCard() }
             }
         }
-        item("agents") { AgentsCard(vm) }
+        item("agents") { AgentsCard(vm, allowed == true) }
+    }
+    AppSheet(asking, { asking = false }, stringResource(R.string.agents_ask_title)) {
+        val answer = { yes: Boolean ->
+            asking = false
+            vm.allow(yes)
+            vm.compare(yes)
+        }
+        Text(stringResource(R.string.agents_ask_text), style = MaterialTheme.typography.body)
+        AppButton(stringResource(R.string.agents_yes), { answer(true) }, Modifier.fillMaxWidth())
+        AppButton(stringResource(R.string.agents_no), { answer(false) }, Modifier.fillMaxWidth(), ButtonKind.GLASS)
     }
 }
 
@@ -424,7 +456,7 @@ private fun NothingFound(spoken: String) {
 
 /** Who gets to see what, and what each one found. */
 @Composable
-private fun AgentsCard(vm: SayBackViewModel) {
+private fun AgentsCard(vm: SayBackViewModel, allowed: Boolean) {
     val started = vm.step != SayBackViewModel.Step.TELL
     val finished = vm.step == SayBackViewModel.Step.ASKING || vm.step == SayBackViewModel.Step.DONE
     Group(stringResource(R.string.agents_title), note = if (finished && !vm.withAgents) stringResource(R.string.agents_off) else null) {
@@ -444,6 +476,10 @@ private fun AgentsCard(vm: SayBackViewModel) {
         )
         RowDivider()
         ListRow(stringResource(R.string.agent_rules), subtitle = stringResource(R.string.agent_rules_task), icon = R.drawable.ln_tune)
+        if (!started) {
+            RowDivider()
+            SwitchRow(stringResource(R.string.agents_switch), stringResource(R.string.agents_switch_text), allowed, onChange = vm::allow)
+        }
     }
 }
 

@@ -36,6 +36,8 @@ android {
             "String", "FEED_URL",
             quoted(setting("FEED_URL", "https://raw.githubusercontent.com/arav7781/StripCheck/main/feed/")),
         )
+        // The three agents of "Say it back". Their code is in the folder "server".
+        buildConfigField("String", "AGENTS_URL", quoted(setting("AGENTS_URL", "https://aravsaxena884-consult.hf.space")))
     }
 
     signingConfigs {

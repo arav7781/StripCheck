@@ -195,12 +195,20 @@ class AppTest {
     fun sayBackAsksWhenTheDoubterDoubts() {
         // The Listener hears a habit that the word list does not know, and the Doubter wonders about it.
         groq.serve(
-            MockResponse(body = """{"choices":[{"message":{"content":"{\"habits\":[{\"habit\":\"BREAK\",\"quote\":\"nibble a bit\"}]}"}}]}"""),
-            MockResponse(body = """{"choices":[{"message":{"content":"{\"doubts\":[\"BREAK\"]}"}}]}"""),
+            MockResponse(
+                body = """
+                    {"agent":"listener","done":true,"habits":[{"habit":"BREAK","quote":"nibble a bit"}]}
+                    {"agent":"doubter","done":true,"doubts":["BREAK"]}
+                """.trimIndent(),
+            ),
         )
-        device.prepare(key = "test-key")
+        device.prepare(agents = null)
         device.launch()
         sayBack("I nibble a bit in the morning", "Diclofenac Tablets 100 mg SR")
+        // Nothing has left the phone yet: the app asks first.
+        device.see(R.string.agents_ask_title)
+        device.shot("sayback-consent")
+        device.tap(R.string.agents_yes)
         device.see(R.string.ask_break).assertIsDisplayed()
         device.shot("sayback-question")
         device.tap(device.text(R.string.no))

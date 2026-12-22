@@ -43,8 +43,8 @@ class AppContainer(private val app: Application) {
     val notifier = Notifier(app)
     val groq by lazy { GroqClient(groqUrl) { keys.key.value } }
     val photos by lazy { PhotoReader(app, groq, { keys.key.value.isNotBlank() }, ::isOnline) }
-    val agents by lazy { Agents(groq) }
-    val transcriber by lazy { Transcriber(app, groq) }
+    val agents by lazy { Agents(http, agentsUrl) }
+    val transcriber by lazy { Transcriber(app, groq, agents) { keys.key.value.isNotBlank() } }
     val speaker = Speaker(app)
     val watch by lazy { AlertWatch(alerts, db.cabinet(), notifier::warn) }
     val updates by lazy { AlertUpdates(alerts, watch, DataSource(http), db.cabinet(), settings) }
@@ -77,7 +77,8 @@ class AppContainer(private val app: Application) {
         ?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
 
     companion object {
-        /** Tests point this at a local server before the app starts. */
+        /** Tests point these at a local server before the app starts. */
         var groqUrl = "https://api.groq.com/openai/v1"
+        var agentsUrl = BuildConfig.AGENTS_URL
     }
 }

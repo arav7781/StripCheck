@@ -388,7 +388,13 @@
     <string name="yes">हाँ</string>
     <string name="no">नहीं</string>
     <string name="agents_title">कौन क्या देखता है</string>
-    <string name="agents_off">इंटरनेट या Groq key के बिना यह काम ऐप की अपनी शब्द-सूची करती है। वह बोलने के कम तरीके पहचानती है।</string>
+    <string name="agents_off">इस बार यह काम AI एजेंट के बिना, ऐप की अपनी शब्द-सूची ने किया। वह बोलने के कम तरीके पहचानती है।</string>
+    <string name="agents_ask_title">तीनों AI एजेंट से भी पूछें?</string>
+    <string name="agents_ask_text">वे ऐप की अपनी शब्द-सूची से ज़्यादा तरह की बातें समझते हैं। इसके लिए आपकी बात, आवाज़ और पत्ते की फ़ोटो StripCheck के सर्वर को, और वहाँ से AI चलाने वाले Groq को जाती हैं। StripCheck का सर्वर इन्हें सेव नहीं करता।</string>
+    <string name="agents_yes">एजेंट से पूछें</string>
+    <string name="agents_no">सिर्फ़ इसी फ़ोन पर</string>
+    <string name="agents_switch">AI एजेंट इस्तेमाल करें</string>
+    <string name="agents_switch_text">तब आपकी बात, आवाज़ और पत्ते की फ़ोटो StripCheck के सर्वर और Groq को जाती हैं। StripCheck का सर्वर इन्हें सेव नहीं करता।</string>
     <string name="agent_listener">Listener</string>
     <string name="agent_listener_task">सिर्फ़ आपकी बात सुनता है, पत्ता नहीं देखता।</string>
     <string name="agent_heard">सुना: “%1$s”</string>

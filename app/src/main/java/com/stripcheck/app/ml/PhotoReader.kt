@@ -56,14 +56,9 @@ class PhotoReader(
         }
     }
 
-    /** The phone's own reading of a photo that was taken before, and what [agent] reads in it. Neither sees the other's text. */
-    suspend fun readPrint(path: String, agent: suspend (ByteArray) -> String): Pair<String, String> = withContext(Dispatchers.Default) {
-        val photo = quietly { BitmapFactory.decodeFile(path) } ?: return@withContext "" to ""
-        coroutineScope {
-            val phone = async { quietly { print.read(photo).text }.orEmpty() }
-            val seen = if (canUseVision()) quietly { agent(jpeg(photo)) }.orEmpty() else ""
-            phone.await() to seen
-        }
+    /** The phone's own reading of a photo that was taken before. */
+    suspend fun reread(path: String): String = withContext(Dispatchers.Default) {
+        quietly { print.read(BitmapFactory.decodeFile(path)!!).text }.orEmpty()
     }
 
     /** Moves a photo from the cache into the app's own storage, for a saved medicine. */

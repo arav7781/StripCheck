@@ -389,7 +389,13 @@
     <string name="yes">Yes</string>
     <string name="no">No</string>
     <string name="agents_title">Who checks what</string>
-    <string name="agents_off">Without internet or a Groq key, the app\'s own word list does this work. It knows fewer ways of saying things.</string>
+    <string name="agents_off">This time the app\'s own word list did the work, without the AI agents. It knows fewer ways of saying things.</string>
+    <string name="agents_ask_title">Ask the three AI agents too?</string>
+    <string name="agents_ask_text">They understand more ways of saying things than the app\'s own word list. For that, your words, your voice and the strip photo go to StripCheck\'s server, and from there to Groq, which runs the AI. StripCheck\'s server does not keep them.</string>
+    <string name="agents_yes">Ask the agents</string>
+    <string name="agents_no">Only on this phone</string>
+    <string name="agents_switch">Use the AI agents</string>
+    <string name="agents_switch_text">Your words, voice and strip photo then go to StripCheck\'s server and to Groq. StripCheck\'s server does not keep them.</string>
     <string name="agent_listener">Listener</string>
     <string name="agent_listener_task">Gets only your words, never the strip.</string>
     <string name="agent_heard">Heard: “%1$s”</string>

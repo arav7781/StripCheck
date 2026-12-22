@@ -6,7 +6,7 @@ import mockwebserver3.MockWebServer
 import mockwebserver3.RecordedRequest
 import java.util.concurrent.TimeUnit
 
-/** Stands in for Groq on the port the test build talks to. */
+/** Stands in for Groq and for the agents' server on the port the test build talks to. */
 class FakeGroq {
     private var server: MockWebServer? = null
 
@@ -17,6 +17,7 @@ class FakeGroq {
             dispatcher = object : Dispatcher() {
                 override fun dispatch(request: RecordedRequest): MockResponse =
                     if (request.url.encodedPath.endsWith("/models")) MockResponse(body = """{"data":[]}""")
+                    else if (request.url.encodedPath == "/health") MockResponse(body = """{"ready":true}""")
                     else synchronized(queue) { queue.removeFirstOrNull() } ?: MockResponse(code = 500)
             }
             start(TestRunner.PORT)

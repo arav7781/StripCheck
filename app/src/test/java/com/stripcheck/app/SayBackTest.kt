@@ -4,8 +4,15 @@ import com.stripcheck.app.data.match.TabletForm
 import com.stripcheck.app.data.sayback.Agents
 import com.stripcheck.app.data.sayback.Finding
 import com.stripcheck.app.data.sayback.Habit
+import com.stripcheck.app.data.sayback.Notes
 import com.stripcheck.app.data.sayback.Said
 import com.stripcheck.app.data.sayback.SayBack
+import java.io.IOException
+import kotlinx.coroutines.flow.toList
+import kotlinx.coroutines.runBlocking
+import mockwebserver3.MockResponse
+import mockwebserver3.MockWebServer
+import okhttp3.OkHttpClient
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -107,17 +114,30 @@ class SayBackTest {
     }
 
     @Test
-    fun readsTheAgentsReplies() {
-        assertEquals(
-            listOf(Said(Habit.BREAK, "aadhi goli", false)),
-            Agents.habits("""Here: {"habits":[{"habit":"BREAK","quote":"aadhi goli"},{"habit":"STOP","quote":"x"},7]} done"""),
-        )
-        assertEquals(setOf(Habit.OPEN), Agents.doubts("""{"doubts":["OPEN","SAFE",null]}"""))
-        assertEquals("Glycomet SR 500", Agents.print("""{"name":"Glycomet SR 500","advice":""}"""))
-        for (broken in listOf("", "no", "{", """{"habits":"BREAK"}""")) {
-            assertEquals(emptyList<Said>(), Agents.habits(broken))
-            assertEquals(emptySet<Habit>(), Agents.doubts(broken))
-            assertEquals("", Agents.print(broken))
+    fun readsWhatTheAgentsSend() {
+        val heard = Notes() + """{"agent":"listener","done":true,"habits":[{"habit":"BREAK","quote":"aadhi goli"},{"habit":"STOP","quote":"x"},7]}"""
+        assertEquals(Notes(habits = listOf(Said(Habit.BREAK, "aadhi goli", false))), heard)
+        val read = heard + """{"agent":"reader","done":true,"print":{"name":"Glycomet SR 500","advice":""}}"""
+        assertEquals("Glycomet SR 500", read.print)
+        assertEquals(setOf(Habit.OPEN), (read + """{"agent":"doubter","done":true,"doubts":["OPEN","SAFE",null]}""").doubts)
+        for (line in listOf("", "no", "{", "[]", """{"agent":"doubter","done":false}""", """{"agent":"judge","done":true}""", """{"agent":"reader","done":true}"""))
+            assertEquals(line, heard, heard + line)
+    }
+
+    @Test
+    fun asksTheServerAndKeepsWhatArrived() = runBlocking {
+        MockWebServer().use { server ->
+            server.enqueue(MockResponse(body = "{\"agent\":\"listener\",\"done\":true,\"habits\":[]}\n{\"agent\":\"doubter\",\"done\":true,\"doubts\":[\"BREAK\"]}\n"))
+            server.enqueue(MockResponse(code = 503))
+            server.start()
+            val agents = Agents(OkHttpClient(), server.url("/").toString())
+            val said = SayBack.heard("main aadhi goli leti hoon")
+            val notes = agents.ask("main aadhi goli leti hoon", said, null).toList()
+            assertEquals(listOf(Notes(emptyList()), Notes(emptyList(), doubts = setOf(Habit.BREAK))), notes)
+            val request = server.takeRequest()
+            assertEquals("/v1/say-back", request.url.encodedPath)
+            assertEquals("""{"words":"main aadhi goli leti hoon","heard":[{"habit":"BREAK","quote":"main aadhi goli leti hoon"}]}""", request.body!!.utf8())
+            assertTrue(runCatching { agents.ask("x", emptyList(), null).toList() }.exceptionOrNull() is IOException)
         }
     }
 }

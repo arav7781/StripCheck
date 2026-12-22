@@ -7,13 +7,17 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import com.stripcheck.app.data.groq.GroqClient
+import com.stripcheck.app.data.sayback.Agents
 import java.io.File
 
-/** Speech to text: Groq Whisper when online, the phone's own recognizer otherwise. */
-class Transcriber(private val context: Context, private val groq: GroqClient) {
+/** Speech to text: Whisper with the user's Groq key or on StripCheck's server, the phone's own recognizer otherwise. */
+class Transcriber(private val context: Context, private val groq: GroqClient, private val agents: Agents, private val hasKey: () -> Boolean) {
     private var recognizer: SpeechRecognizer? = null
 
-    suspend fun transcribe(audio: File, hindi: Boolean): String = groq.transcribe(audio, if (hindi) "hi" else "en")
+    suspend fun transcribe(audio: File, hindi: Boolean): String =
+        if (hasKey()) groq.transcribe(audio, if (hindi) "hi" else "en") else agents.transcribe(audio, hindi)
+
+    fun canTranscribe() = hasKey() || agents.ready.value
 
     fun canListenOffline() = SpeechRecognizer.isRecognitionAvailable(context)
 

@@ -16,6 +16,8 @@ data class Settings(
     val haptics: Boolean = true,
     /** Look for new lists once a day. */
     val watch: Boolean = true,
+    /** May "Say it back" send words, voice and photo to the AI agents? Null until the user has been asked. */
+    val agents: Boolean? = null,
     val demoMode: Boolean = false,
     val demoMedicines: Set<Long> = emptySet(),
     val demoMembers: Set<Long> = emptySet(),
@@ -28,6 +30,7 @@ class SettingsStore(private val context: Context) {
             onboarded = p[ONBOARDED] ?: false,
             haptics = p[HAPTICS] ?: true,
             watch = p[WATCH] ?: true,
+            agents = p[AGENTS],
             demoMode = p[DEMO] ?: false,
             demoMedicines = p[DEMO_MEDICINES].orEmpty().map(String::toLong).toSet(),
             demoMembers = p[DEMO_MEMBERS].orEmpty().map(String::toLong).toSet(),
@@ -41,6 +44,8 @@ class SettingsStore(private val context: Context) {
     suspend fun setHaptics(on: Boolean) = put { it[HAPTICS] = on }
 
     suspend fun setWatch(on: Boolean) = put { it[WATCH] = on }
+
+    suspend fun setAgents(allowed: Boolean?) = put { if (allowed == null) it.remove(AGENTS) else it[AGENTS] = allowed }
 
     suspend fun setDemo(on: Boolean, medicines: Set<Long>, members: Set<Long>) = put {
         it[DEMO] = on
@@ -56,6 +61,7 @@ class SettingsStore(private val context: Context) {
         val ONBOARDED = booleanPreferencesKey("onboarded")
         val HAPTICS = booleanPreferencesKey("haptics")
         val WATCH = booleanPreferencesKey("daily_watch")
+        val AGENTS = booleanPreferencesKey("ai_agents")
         val DEMO = booleanPreferencesKey("demo_mode")
         val DEMO_MEDICINES = stringSetPreferencesKey("demo_medicines")
         val DEMO_MEMBERS = stringSetPreferencesKey("demo_members")

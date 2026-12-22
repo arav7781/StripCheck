@@ -11,7 +11,7 @@ import kotlinx.coroutines.launch
 
 enum class Voice { IDLE, RECORDING, LISTENING, WRITING }
 
-/** Speech to text for one text field: Groq when there is a network and a key, the phone's own recognizer otherwise. */
+/** Speech to text for one text field: online when that is possible, the phone's own recognizer otherwise. */
 class Dictation(private val app: AppContainer, private val scope: CoroutineScope, private val onText: (String) -> Unit) {
     var state by mutableStateOf(Voice.IDLE)
         private set
@@ -25,7 +25,7 @@ class Dictation(private val app: AppContainer, private val scope: CoroutineScope
         failed = false
         hindi = inHindi
         app.speaker.stop()
-        if (app.isOnline() && app.keys.key.value.isNotBlank()) {
+        if (app.isOnline() && app.transcriber.canTranscribe()) {
             if (recorder.start(onLimit = ::finish)) state = Voice.RECORDING else failed = true
         } else if (app.transcriber.canListenOffline()) {
             state = Voice.LISTENING

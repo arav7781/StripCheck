@@ -68,6 +68,18 @@ jobs:
       - run: pip install -r tools/alert_pipeline/requirements.txt
       - run: python -m pytest -q tools/alert_pipeline/tests
 
+  server:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
+        with: { python-version: "3.13", cache: pip, cache-dependency-path: server/requirements.txt }
+      - run: pip install -r requirements.txt pytest httpx
+        working-directory: server
+      - run: python -m pytest -q
+        working-directory: server
+
   device:
     needs: apk
     runs-on: ubuntu-latest

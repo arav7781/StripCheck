@@ -44,7 +44,7 @@ class Device(val compose: ComposeTestRule) {
     fun shell(command: String): String =
         ParcelFileDescriptor.AutoCloseInputStream(instrumentation.uiAutomation.executeShellCommand(command)).use { it.readBytes().decodeToString() }
 
-    fun prepare(onboarded: Boolean = true, key: String = "") = runBlocking {
+    fun prepare(onboarded: Boolean = true, key: String = "", agents: Boolean? = false) = runBlocking {
         for (permission in listOfNotNull(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null)) {
             instrumentation.uiAutomation.grantRuntimePermission(app.packageName, permission)
         }
@@ -60,6 +60,7 @@ class Device(val compose: ComposeTestRule) {
         cabinet.medicinesNow().forEach { cabinet.delete(it.id) }
         cabinet.membersNow().filter { it.relation != Member.SELF }.forEach { cabinet.deleteMember(it) }
         container.settings.setOnboarded(onboarded)
+        container.settings.setAgents(agents)
         if (key.isEmpty()) container.keys.clear() else container.keys.save(key)
         app.getSystemService(NotificationManager::class.java).cancelAll()
     }
