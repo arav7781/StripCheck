@@ -43,7 +43,11 @@ names are blurred. "Mom" is a demo profile, the three strips compared side by si
 
 - **Check a batch.** Reads QR, Data Matrix and Code 128 codes and printed text, or takes a typed number. Works without internet.
 - **Forgive misreads.** `0T-252343` still finds `OT-252343`, as a possible match to compare and never as a certain one.
-- **Family cabinet.** Save the medicines of Mom, Dad and yourself once.
+- **Before you take it.** Once the app knows the printed name or date, it says whether the strip has expired, warns when a tablet
+  must not be broken or crushed (slow-release and coated ones), and shows the printed strength to compare with the prescription.
+  The advice on breaking links to the NHS or the FDA.
+- **Family cabinet.** Save the medicines of Mom, Dad and yourself once. The app points out when one person has the same
+  ingredient under two names, for example two brands of paracetamol.
 - **Watch.** Once a day the app looks for new lists and warns you when one contains a saved batch.
 - **Batch Buddy.** A chat assistant in Hindi and English that takes text, a photo of a strip or bill, or a voice note.
 

@@ -4,6 +4,13 @@ onwards and works without internet.
 **This is a beta.** So far it has been tested only on Android emulators, not on a real phone. Camera scanning, voice notes and the
 chat are the least tested parts. If something looks wrong, please [open an issue](https://github.com/arav7781/StripCheck/issues).
 
+## New in this version
+
+- **Before you take it.** An expired strip, a tablet that must not be broken in half, and the printed strength to compare with your
+  prescription. The app never gives a dose.
+- **The same medicine twice?** The family page points out when one person has the same ingredient under two brand names.
+- These checks read the printed name and date, and do not know every medicine. If the app says nothing, ask your pharmacist.
+
 ## Install
 
 1. On an Android phone (8.0 or newer), download the `.apk` file below.

@@ -23,7 +23,7 @@ found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripch
 
 ```
 app/src/main/java/com/stripcheck/app/
-  data/match/      BatchNormalizer, NameSimilarity, BatchMatcher, BatchCompare, FailureReason (plain Kotlin, no Android)
+  data/match/      BatchNormalizer, NameSimilarity, BatchMatcher, BatchCompare, FailureReason, TabletForm, Expiry, SameMedicine (plain Kotlin)
   data/db/         Room entities, DAOs, AppDatabase (opens assets/database/alerts.db)
   data/alerts/     AlertRepository, AlertUpdates, AlertWatch, the daily worker, DataSource (feed URL)
   data/groq/       GroqClient, SseParser, ToolRunner, ChatEngine, Prompts, SafetyGuard
