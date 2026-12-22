@@ -1,0 +1,114 @@
+package com.stripcheck.app
+
+import android.content.Intent
+import android.os.SystemClock
+import androidx.compose.ui.test.junit4.createEmptyComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import androidx.test.uiautomator.By
+import androidx.test.uiautomator.BySelector
+import androidx.test.uiautomator.Direction
+import androidx.test.uiautomator.UiDevice
+import androidx.test.uiautomator.UiObject2
+import androidx.test.uiautomator.Until
+import org.junit.Test
+import org.junit.runner.RunWith
+import java.io.File
+
+/** Not a test: a scripted walk for tools/ci/record_demo.sh to film. Everything on screen is the real app and real CDSCO rows. */
+annotation class Recording
+
+@Recording
+@RunWith(AndroidJUnit4::class)
+class DemoVideo {
+    private val instrumentation = InstrumentationRegistry.getInstrumentation()
+    private val phone = UiDevice.getInstance(instrumentation)
+    private val device = Device(createEmptyComposeRule()) // only for its set-up helpers
+    private val marks = File(device.app.getExternalFilesDir(null), "marks.txt")
+    private var start = 0L
+
+    /** Animations run slowed down while filming and the film is sped up again, so they stay smooth on an emulator. */
+    private val slow = InstrumentationRegistry.getArguments().getString("slow", "1").toLong()
+
+    private fun rest(ms: Long) = SystemClock.sleep(ms * slow)
+
+    private fun mark(name: String) = marks.appendText("${SystemClock.elapsedRealtime() - start} $name\n")
+
+    private fun find(selector: BySelector): UiObject2 =
+        phone.wait(Until.findObject(selector), 20_000) ?: error("Not on screen: $selector")
+
+    private fun text(id: Int) = By.textContains(device.text(id))
+
+    private fun type(text: String) {
+        for (letter in text) {
+            device.shell("input text ${if (letter == ' ') "%s" else letter}")
+            rest(60)
+        }
+    }
+
+    private fun search(batch: String) {
+        find(By.desc(device.text(R.string.search_label))).click()
+        rest(400)
+        type(batch)
+        rest(900)
+        phone.pressEnter()
+        find(By.desc(device.text(R.string.read_aloud)))
+    }
+
+    private fun backToSearch() {
+        find(By.desc(device.text(R.string.back))).click()
+        rest(500)
+        find(By.desc(device.text(R.string.clear_search))).click()
+        rest(300)
+    }
+
+    @Test
+    fun film() {
+        device.prepare()
+        kotlinx.coroutines.runBlocking { device.container.updates.startDemo() }
+        device.app.startActivity(Intent(device.app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+        find(text(R.string.scan_card_title))
+        rest(1500)
+        marks.delete()
+        start = SystemClock.elapsedRealtime()
+        File(marks.parentFile, "ready").writeText("1") // the script starts filming now
+        SystemClock.sleep(3000)
+
+        mark("home")
+        rest(1500)
+        search("56002197")
+        mark("failed")
+        rest(2200)
+        phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.8f, 1200)
+        rest(2200)
+        backToSearch()
+
+        search("0T-252343")
+        mark("possible")
+        rest(2800)
+        backToSearch()
+
+        mark("cabinet")
+        find(By.text(device.text(R.string.tab_cabinet))).click()
+        rest(2200)
+        find(By.text(device.text(R.string.tab_home))).click()
+        rest(500)
+        find(text(R.string.all_alerts)).click()
+        rest(900)
+        mark("load")
+        find(text(R.string.load_new_alert)).click()
+        val warning = find(By.pkg("com.android.systemui").textContains("I-Sartan"))
+        mark("warning")
+        rest(2200)
+        warning.click()
+        find(text(R.string.state_failed))
+        mark("warned")
+        rest(2600)
+
+        mark("hindi")
+        device.language("hi")
+        rest(3000)
+        mark("end")
+        rest(500)
+    }
+}

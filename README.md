@@ -1,0 +1,94 @@
+<p align="center"><img src="docs/images/banner.png" alt="StripCheck: check your medicine strip against India's lists of failed drugs"></p>
+
+<p align="center">
+  <a href="https://github.com/arav7781/StripCheck/actions/workflows/build.yml"><img src="https://github.com/arav7781/StripCheck/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
+  <img src="https://img.shields.io/badge/Android-8.0%2B-0A7C6E" alt="Android 8.0 or newer">
+  <img src="https://img.shields.io/badge/Kotlin-Compose-0A7C6E" alt="Kotlin and Compose">
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20Hindi-0A7C6E" alt="English and Hindi">
+</p>
+
+Every month India's drug regulator, CDSCO, publishes the medicine batches that failed quality tests. In October 2026 the state
+laboratories' list alone had 287. It is a long table on a government website, and nobody checks it before taking a tablet.
+
+**StripCheck is an Android app that does.** Scan the strip or type the batch number, and it tells you whether that batch is on any
+of the lists, what failed in plain words, and where CDSCO says so.
+
+| Failed | Possible match | Not on a list | New alert, in Hindi |
+|---|---|---|---|
+| ![Failed result](docs/images/failed.png) | ![Possible match](docs/images/possible.png) | ![Not listed](docs/images/not-listed.png) | ![Hindi result](docs/images/hindi.png) |
+
+## What it does
+
+- **Check a batch.** Reads QR, Data Matrix and Code 128 codes and printed text, or takes a typed number. Works without internet.
+- **Forgive misreads.** `0T-252343` still finds `OT-252343`, as a possible match to compare and never as a certain one.
+- **Family cabinet.** Save the medicines of Maa, Papa and yourself once.
+- **Watch.** Once a day the app looks for new lists and warns you when one contains a saved batch.
+- **Dawa Saathi.** A chat assistant in Hindi and English that takes text, a photo of a strip or bill, or a voice note.
+
+## What it will not do
+
+A batch that is not listed has not been cleared by anyone, because CDSCO tests only some batches. So the app never says
+"safe". That state is blue, with an info icon, and says which months were searched. The app also gives no doses and never tells
+anyone to stop a medicine: every warning says to keep taking prescribed medicine until a doctor or pharmacist advises otherwise.
+
+The language model cannot supply a batch result. It gets facts only from look-ups in the app's own table, the red badge and the
+source link are drawn by the app, and every answer passes a check in code that blocks safety claims, "stop taking" and doses.
+
+StripCheck is an independent project. It is not made or approved by CDSCO or IPC, and it is not medical advice.
+
+## The data
+
+4,616 rows from CDSCO's public lists, December 2024 to November 2026. 4,020 of them ship inside the app; the rest arrive as
+updates from [`feed/`](feed). Each row keeps the laboratory's own words and links to its source.
+[How the lists are read and checked](tools/alert_pipeline/README.md).
+
+## Build it
+
+You need JDK 17 and the Android SDK, or Android Studio.
+
+```
+git clone https://github.com/arav7781/StripCheck.git && cd StripCheck
+git config core.hooksPath tools/hooks          # refuses commits that contain a Groq key
+cp local.properties.example local.properties   # optional: GROQ_API_KEY, for chat and photo reading
+./gradlew testDebugUnitTest assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Batch checks need no key. For chat, paste a [Groq](https://console.groq.com) key in the app's Settings, or build it in. **A key
+built into an APK can be read out of it**, so never publish such a build.
+
+Try it: turn on Demo mode in Settings, then Home, All alerts, Load new alert. The real October 2026 state list arrives and the
+phone warns about a saved medicine. There are [printable test cards](tools/demo_cards/demo_cards.pdf) and a
+[checklist](docs/TEST_CHECKLIST.md).
+
+## How it works
+
+```mermaid
+flowchart LR
+  strip[Strip, box or bill] --> read[ML Kit on the phone,<br>then Groq vision if online]
+  read --> confirm[You confirm the details]
+  typed[Typed batch] --> match
+  confirm --> match[BatchMatcher]
+  cdsco[CDSCO monthly lists] --> pipeline[Python pipeline] --> table[(Alert table<br>in the app)]
+  pipeline --> feed[feed/ on GitHub] --> watch[Daily watch] --> table
+  table --> match --> result[Result with source]
+  watch --> warn[Notification]
+  match --> chat[Dawa Saathi explains]
+```
+
+Matching runs in four steps: exact, look-alike characters (O and 0, I and 1), one slip, and cut-off numbers. Two makers can use the
+same batch number, so "Failed" needs an exact batch **and** a name that agrees.
+
+| Part | Built with |
+|---|---|
+| App | Kotlin, Jetpack Compose, Material 3, Navigation, Room with full-text search, WorkManager |
+| Reading | CameraX, ML Kit barcode and text (Latin and Devanagari), Groq vision |
+| Assistant | Groq chat with tool calls over server-sent events, Whisper for voice notes, Android text-to-speech |
+| Data | Python, pdfplumber |
+
+`./gradlew testDebugUnitTest` runs the matcher, parser, streaming and safety tests. CI also runs the app on an Android 15 emulator.
+
+## Licences
+
+Inter and Noto Sans Devanagari are under the SIL Open Font License ([texts](app/src/main/assets/licenses)). Icons are Google's
+Material Symbols, Apache 2.0. The lists are published by CDSCO, Government of India.

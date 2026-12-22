@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // The text lives in view models as plain strings, which the older BasicTextField takes directly.
+
 package com.stripcheck.app.ui.components
 
 import androidx.annotation.DrawableRes

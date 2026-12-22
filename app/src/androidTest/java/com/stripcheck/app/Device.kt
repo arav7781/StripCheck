@@ -9,12 +9,14 @@ import android.os.ParcelFileDescriptor
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.ui.test.SemanticsNodeInteraction
 import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollToNodeAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.ComposeTestRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onFirst
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.core.content.ContextCompat
 import androidx.core.os.LocaleListCompat
 import androidx.test.core.app.ActivityScenario
@@ -66,18 +68,34 @@ class Device(val compose: ComposeTestRule) {
 
     fun see(id: Int, vararg args: Any) = see(text(id, *args))
 
+    /** Scrolls the page until [text] is on screen. Lists only hold the rows near the visible part. */
+    fun reveal(text: String): SemanticsNodeInteraction {
+        compose.waitUntil(10_000) {
+            runCatching { compose.onAllNodes(hasScrollToNodeAction()).onFirst().performScrollToNode(hasText(text, substring = true)) }.isSuccess
+        }
+        return see(text)
+    }
+
+    fun reveal(id: Int) = reveal(text(id))
+
+    /** Taps the button or row that says exactly [text], else the first one that contains it. */
     fun tap(text: String) {
-        see(text)
-        compose.onAllNodes(hasText(text, substring = true) and hasClickAction()).onFirst().performClick()
+        fun nodes(part: Boolean) = compose.onAllNodes(hasText(text, substring = part) and hasClickAction())
+        compose.waitUntil(10_000) { nodes(true).fetchSemanticsNodes().isNotEmpty() }
+        nodes(nodes(false).fetchSemanticsNodes().isEmpty()).onFirst().performClick()
         compose.waitForIdle()
     }
 
     fun tap(id: Int) = tap(text(id))
 
-    fun tapIcon(id: Int) {
+    fun seeIcon(id: Int): SemanticsNodeInteraction {
         val label = text(id)
         compose.waitUntil(10_000) { compose.onAllNodesWithContentDescription(label).fetchSemanticsNodes().isNotEmpty() }
-        compose.onAllNodesWithContentDescription(label).onFirst().performClick()
+        return compose.onAllNodesWithContentDescription(label).onFirst()
+    }
+
+    fun tapIcon(id: Int) {
+        seeIcon(id).performClick()
         compose.waitForIdle()
     }
 

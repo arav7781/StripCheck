@@ -1,7 +1,9 @@
 package com.stripcheck.app.ui.components
 
+import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
+import android.util.Log
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.keyframes
@@ -147,13 +149,16 @@ fun SourceLink(hit: AlertHit, modifier: Modifier = Modifier) {
     }
 }
 
-fun Context.openLink(url: String) {
-    runCatching { startActivity(Intent(Intent.ACTION_VIEW, url.toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
-}
+fun Context.openLink(url: String) = open(Intent(Intent.ACTION_VIEW, url.toUri()))
 
 /** Opens the dialler with the number filled in. The user presses call. */
-fun Context.dial(number: String) {
-    runCatching { startActivity(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)) }
+fun Context.dial(number: String) = open(Intent(Intent.ACTION_DIAL, "tel:$number".toUri()))
+
+private fun Context.open(intent: Intent) = try {
+    startActivity(intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
+} catch (e: ActivityNotFoundException) {
+    Log.w("StripCheck", "No app opens ${intent.data?.scheme} links")
+    Unit
 }
 
 const val IPC_HELPLINE = "18001803024"

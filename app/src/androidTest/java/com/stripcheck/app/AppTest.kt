@@ -7,7 +7,6 @@ import androidx.compose.ui.test.longClick
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.performImeAction
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performTextInput
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
@@ -77,9 +76,9 @@ class AppTest {
         searchHome("56002197")
         compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
         device.see(R.string.state_failed).assertIsDisplayed()
-        device.see(R.string.reason_dissolution)
-        device.see("October 2026")
-        device.see(R.string.keep_taking).performScrollTo().assertIsDisplayed()
+        device.reveal(R.string.reason_dissolution)
+        device.reveal("October 2026")
+        device.reveal(R.string.keep_taking).assertIsDisplayed()
     }
 
     @Test
@@ -90,7 +89,7 @@ class AppTest {
         compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
         device.see(R.string.state_not_listed).assertIsDisplayed()
         device.see(R.string.not_listed_explained)
-        device.see("Central laboratories: ")
+        device.reveal("Central laboratories: ")
         compose.onAllNodesWithText("safe", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
@@ -99,6 +98,7 @@ class AppTest {
         device.prepare()
         runBlocking { device.container.updates.startDemo() }
         device.launch()
+        device.reveal(R.string.all_alerts)
         device.tap(R.string.all_alerts)
         val started = System.currentTimeMillis()
         device.tap(R.string.load_new_alert)
@@ -123,10 +123,10 @@ class AppTest {
         device.launch()
         searchHome("56002197")
         compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
-        device.see(R.string.save_to_cabinet).performScrollTo()
+        device.reveal(R.string.save_to_cabinet)
         device.tap(R.string.save_to_cabinet)
         device.tap(R.string.relation_self)
-        device.see("Saved for Me")
+        device.reveal("Saved for Me")
         device.tapIcon(R.string.back)
         device.tap(R.string.tab_cabinet)
         device.see("56002197").performTouchInput { swipeLeft() }

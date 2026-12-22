@@ -1,3 +1,5 @@
+@file:Suppress("DEPRECATION") // BasicTextField with a plain string, see InputField.
+
 package com.stripcheck.app.ui.screens
 
 import android.Manifest
