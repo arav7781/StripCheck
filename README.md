@@ -108,7 +108,7 @@ same batch number, so "Failed" needs an exact batch **and** a name that agrees.
 | Assistant | Groq chat with tool calls over server-sent events, Whisper for voice notes, Android text-to-speech |
 | Data | Python, pdfplumber |
 
-`./gradlew testDebugUnitTest` runs the matcher, parser, streaming and safety tests. CI also runs the app on an Android 15 emulator.
+`./gradlew testDebugUnitTest` runs the matcher, parser, streaming and safety tests. CI also runs the app on an Android 13 emulator.
 
 A release is built by [`release.yml`](.github/workflows/release.yml) when a version tag is pushed. It builds the APK without a Groq
 key, tries that same file on an emulator, and only then publishes it.

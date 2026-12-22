@@ -115,6 +115,13 @@
 
     <!-- before you take it -->
     <string name="before_title">दवा लेने से पहले</string>
+    <string name="expired_title">एक्सपायरी तारीख निकल चुकी है</string>
+    <string name="expired_text">तारीख %1$s है। पत्ते पर देखें, फिर फार्मासिस्ट से नया पैक माँगें, ताकि आपकी दवा न छूटे।</string>
+    <string name="expires_soon_title">इसी महीने एक्सपायर हो रही है</string>
+    <string name="expires_soon_text">तारीख %1$s है। समय रहते फार्मासिस्ट से नया पैक माँगें।</string>
+    <string name="expires_later_text">इसे पत्ते पर छपी तारीख से मिला लें।</string>
+    <string name="twice_title">एक ही दवा दो बार?</string>
+    <string name="twice_text">%1$s: इन सब में %2$s है। आज ही डॉक्टर या फार्मासिस्ट से पूछें कि क्या यह सोच-समझकर लिखा गया है। डॉक्टर की लिखी दवा खुद से बंद न करें।</string>
     <string name="whole_title">इसे तोड़ें, पीसें या चबाएँ नहीं</string>
     <string name="whole_slow">यह दवा धीरे-धीरे निकलने के लिए बनी है। तोड़ने पर बहुत ज़्यादा दवा एक साथ निकल सकती है। कुछ ब्रांड अलग होते हैं, इसलिए फार्मासिस्ट से पूछें।</string>
     <string name="whole_coated">इसकी परत इसे पेट के एसिड से बचाती है। तोड़ने पर हो सकता है कि दवा ठीक से काम न करे।</string>

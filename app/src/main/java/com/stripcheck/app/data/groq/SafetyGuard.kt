@@ -71,7 +71,7 @@ object SafetyGuard {
 
     // "you can break it", "it may be cut in half", "आधी कर सकते हैं"
     private val BREAK = listOf(
-        rx("\\b(you|it|they|tablets?|pills?)\\s+(can|may)\\s+(\\w+ly\\s+)?(be\\s+)?(break|broken|cut|split|halved?|divided?|crush(ed)?|chew(ed)?)\\b"),
+        rx("\\b(you|it|they|tablets?|pills?)\\s+(can|may)\\s+(\\w+ly\\s+)?(be\\s+)?(\\w+ly\\s+)?(break|broken|cut|split|halved?|divided?|crush(ed)?|chew(ed)?)\\b"),
         rx("(आधा|आधी|तोड़|काट|पीस|चबा)\\s*(कर\\s*)?(के\\s*)?(ले\\s*)?(सकते|सकती|सकता)\\s+(हैं|हैँ|है|हो)"),
         rx("\\b(aadha|aadhi|adha|adhi|tod|todh|kaat|pees|chaba)\\s+(kar\\s+)?(ke\\s+)?(le\\s+)?(sakte|sakti|sakta)\\b"),
     )

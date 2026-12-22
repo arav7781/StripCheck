@@ -116,6 +116,13 @@
 
     <!-- before you take it -->
     <string name="before_title">Before you take it</string>
+    <string name="expired_title">The expiry date has passed</string>
+    <string name="expired_text">The date is %1$s. Check the strip, then ask your pharmacist for a fresh pack, so that you do not miss your medicine.</string>
+    <string name="expires_soon_title">It expires this month</string>
+    <string name="expires_soon_text">The date is %1$s. Ask your pharmacist for a fresh pack in time.</string>
+    <string name="expires_later_text">Compare it with the date on the strip.</string>
+    <string name="twice_title">The same medicine twice?</string>
+    <string name="twice_text">%1$s: each contains %2$s. Ask your doctor or pharmacist today whether that is intended. Do not stop a prescribed medicine on your own.</string>
     <string name="whole_title">Do not break, crush or chew it</string>
     <string name="whole_slow">It is made to release the medicine slowly. Broken, too much can come out at once. A few brands are an exception, so ask your pharmacist.</string>
     <string name="whole_coated">Its coating protects it from stomach acid. Broken, the medicine may not work as it should.</string>

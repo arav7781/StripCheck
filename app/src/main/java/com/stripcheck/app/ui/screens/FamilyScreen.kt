@@ -55,6 +55,8 @@ import com.stripcheck.app.R
 import com.stripcheck.app.data.alerts.state
 import com.stripcheck.app.data.db.Member
 import com.stripcheck.app.data.db.SavedMedicine
+import com.stripcheck.app.data.match.Repeat
+import com.stripcheck.app.data.match.SameMedicine
 import com.stripcheck.app.data.settings.Settings
 import com.stripcheck.app.nav.ResultRoute
 import com.stripcheck.app.nav.route
@@ -68,6 +70,7 @@ import com.stripcheck.app.ui.components.CareCard
 import com.stripcheck.app.ui.components.Dome
 import com.stripcheck.app.ui.components.EmptyState
 import com.stripcheck.app.ui.components.GlassButton
+import com.stripcheck.app.ui.components.Group
 import com.stripcheck.app.ui.components.InputField
 import com.stripcheck.app.ui.components.ListRow
 import com.stripcheck.app.ui.components.Page
@@ -208,6 +211,8 @@ fun FamilyScreen(app: AppContainer, show: Long, onShown: () -> Unit, onScan: () 
                 MedicineRow(medicine, { vm.delete(medicine) }, { onResult(medicine.route()) }, { held = medicine })
             }
         }
+        val twice = SameMedicine.find(person.medicines.map { it.label to "${it.product} ${it.brand}" })
+        if (twice.isNotEmpty()) item("twice-${person.member.id}") { TwiceCard(twice) }
         if (person.listed.isNotEmpty()) item("care") { CareCard() }
         item("watch") {
             AppCard(padding = 0.dp) {
@@ -229,6 +234,20 @@ fun FamilyScreen(app: AppContainer, show: Long, onShown: () -> Unit, onScan: () 
     AppSheet(held != null, { held = null }, item?.label.orEmpty()) {
         AppButton(stringResource(R.string.see_details), { held = null; item?.let { onResult(it.route()) } }, Modifier.fillMaxWidth())
         AppButton(stringResource(R.string.delete), { held = null; item?.let(vm::delete) }, Modifier.fillMaxWidth(), ButtonKind.DELETE, R.drawable.ln_trash)
+    }
+}
+
+/** The same ingredient under two names. It only sends the family to the doctor: sometimes both are meant. */
+@Composable
+private fun TwiceCard(twice: List<Repeat>) {
+    Group {
+        twice.forEachIndexed { i, repeat ->
+            if (i > 0) RowDivider()
+            ListRow(
+                stringResource(R.string.twice_title),
+                subtitle = stringResource(R.string.twice_text, repeat.names.joinToString(", "), repeat.ingredients), icon = R.drawable.ln_possible,
+            )
+        }
     }
 }
 

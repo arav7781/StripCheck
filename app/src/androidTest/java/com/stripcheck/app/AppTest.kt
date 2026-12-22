@@ -12,7 +12,9 @@ import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.test.swipeLeft
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.stripcheck.app.data.db.Member
+import com.stripcheck.app.data.db.SavedMedicine
 import com.stripcheck.app.data.groq.SafetyGuard
+import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.data.match.BatchQuery
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
@@ -126,6 +128,39 @@ class AppTest {
         assertEquals(1, alerts.searchNames("CarePanta D2").total)
         device.container.updates.startDemo() // takes the list out again
         assertEquals(0, alerts.searchNames("CarePanta D2").total)
+    }
+
+    @Test
+    fun saysWhatToCheckBeforeTakingIt() {
+        device.prepare()
+        runBlocking {
+            val cabinet = device.container.db.cabinet()
+            val me = cabinet.membersNow().first { it.relation == Member.SELF }.id
+            for ((brand, product, batch) in listOf(
+                Triple("Brand One", "Pantoprazole Gastro-resistant Tablets IP 40 mg", "ZZQX71093"),
+                Triple("Brand Two", "Pantoprazole and Domperidone Capsules", "ZZQX71094"),
+            )) cabinet.insert(
+                SavedMedicine(
+                    memberId = me, product = product, brand = brand, maker = "", batchRaw = batch, batchNorm = BatchNormalizer.norm(batch),
+                    batchSkeleton = BatchNormalizer.skeleton(batch), exp = "2025-01", photoPath = null, addedAt = 1, status = "NOT_LISTED",
+                    matchedRowId = null, lastCheckedMonth = null,
+                ),
+            )
+        }
+        for (language in listOf("hi", "en")) {
+            device.language(language)
+            if (language == "hi") device.launch()
+            device.tap(R.string.tab_family)
+            device.reveal(device.text(R.string.twice_title))
+            device.see("pantoprazole")
+            device.shot("$language-family-twice")
+        }
+        device.tap("ZZQX71093")
+        device.reveal(R.string.expired_title)
+        device.shot("before-expired")
+        device.reveal(R.string.whole_title)
+        device.reveal(device.text(R.string.strength_is, "40 mg"))
+        device.shot("before-strength")
     }
 
     @Test

@@ -49,6 +49,7 @@ import com.stripcheck.app.data.alerts.CheckResult
 import com.stripcheck.app.data.alerts.CheckedHit
 import com.stripcheck.app.data.alerts.Coverage
 import com.stripcheck.app.data.alerts.medicineName
+import com.stripcheck.app.data.alerts.parseMonth
 import com.stripcheck.app.data.alerts.query
 import com.stripcheck.app.data.db.AlertHit
 import com.stripcheck.app.data.db.Member
@@ -56,6 +57,7 @@ import com.stripcheck.app.data.db.SavedMedicine
 import com.stripcheck.app.data.match.BatchCompare
 import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.data.match.BatchQuery
+import com.stripcheck.app.data.match.Expiry
 import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.ResultState
 import com.stripcheck.app.data.match.TabletForm
@@ -127,6 +129,10 @@ class ResultViewModel(private val app: AppContainer, private val route: ResultRo
     var check by mutableStateOf<CheckResult?>(null)
         private set
 
+    /** The printed expiry month, when the camera, the user or the cabinet gave one. */
+    var exp by mutableStateOf(route.exp)
+        private set
+
     /** The listed batch that the user compared with the strip and found to be a different one. */
     var ruledOut by mutableStateOf<AlertHit?>(null)
         private set
@@ -143,7 +149,10 @@ class ResultViewModel(private val app: AppContainer, private val route: ResultRo
     init {
         viewModelScope.launch {
             // A notification only carries the batch. The cabinet knows the medicine.
-            if (route.savedId != 0L) cabinet.medicine(route.savedId)?.let { query = it.query() }
+            if (route.savedId != 0L) cabinet.medicine(route.savedId)?.let {
+                query = it.query()
+                exp = it.exp
+            }
             // Checks again when a new list arrives while this page is open.
             app.alerts.alerts.collect { look() }
         }
@@ -184,7 +193,7 @@ class ResultViewModel(private val app: AppContainer, private val route: ResultRo
                     brand = query.brand.ifBlank { hit?.row?.brand.orEmpty() },
                     maker = query.maker.ifBlank { hit?.row?.maker.orEmpty() },
                     batchRaw = query.batch, batchNorm = BatchNormalizer.norm(query.batch), batchSkeleton = BatchNormalizer.skeleton(query.batch),
-                    exp = route.exp.ifBlank { hit?.row?.exp.orEmpty() }, photoPath = route.photo?.let(app.photos::keep),
+                    exp = exp.ifBlank { hit?.row?.exp.orEmpty() }, photoPath = route.photo?.let(app.photos::keep),
                     addedAt = System.currentTimeMillis(), status = result.state.name, matchedRowId = result.top?.hit?.row?.id,
                     lastCheckedMonth = null,
                 ),
@@ -287,7 +296,13 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
             ResultState.NOT_LISTED -> "${check.query.product} ${check.query.brand}"
             else -> null
         }.orEmpty()
-        TabletForm.of(name)?.let { form -> item("before") { BeforeYouTakeIt(form, TabletForm.strength(name)) } }
+        val form = TabletForm.of(name)
+        val expires = when (state) {
+            ResultState.FAILED -> parseMonth(vm.exp.ifBlank { hit?.hit?.row?.exp.orEmpty() })
+            ResultState.NOT_LISTED -> parseMonth(vm.exp)
+            else -> null
+        }
+        if (form != null || expires != null) item("before") { BeforeYouTakeIt(expires, form, TabletForm.strength(name).takeIf { form != null }) }
         if (route.photo != null) item("photo") {
             AsyncImage(route.photo, stringResource(R.string.strip_photo), Modifier.fillMaxWidth().height(140.dp).clip(AppShapes.card), contentScale = ContentScale.Crop)
         }
@@ -356,21 +371,34 @@ private fun WhatFailed(hit: AlertHit, title: Int) {
     }
 }
 
-/** Whether to swallow it whole, and the strength to compare with the prescription. Never a dose. */
+/** The expiry month, whether to swallow it whole, and the strength to compare with the prescription. Never a dose. */
 @Composable
-private fun BeforeYouTakeIt(form: TabletForm, strength: String?) {
+private fun BeforeYouTakeIt(expires: YearMonth?, form: TabletForm?, strength: String?) {
     val context = words
-    val (title, text) = when (form) {
+    val advice = when (form) {
+        null -> null
         TabletForm.SLOW -> R.string.whole_title to R.string.whole_slow
         TabletForm.COATED -> R.string.whole_title to R.string.whole_coated
         TabletForm.CAPSULE -> R.string.capsule_title to R.string.capsule_text
         TabletForm.ASK -> R.string.half_title to R.string.half_text
     }
     Group(stringResource(R.string.before_title)) {
-        ListRow(
-            stringResource(title), subtitle = stringResource(text) + "\n" + stringResource(if (form == TabletForm.ASK) R.string.source_fda else R.string.source_nhs),
-            icon = R.drawable.ln_care, onClick = { context.openLink(form.source) }, end = R.drawable.ln_open,
-        )
+        if (expires != null) {
+            val month = context.month(expires.toString(), full = false)
+            when (Expiry.of(expires, YearMonth.now())) {
+                Expiry.PASSED -> ListRow(stringResource(R.string.expired_title), subtitle = stringResource(R.string.expired_text, month), icon = R.drawable.ln_calendar)
+                Expiry.THIS_MONTH -> ListRow(stringResource(R.string.expires_soon_title), subtitle = stringResource(R.string.expires_soon_text, month), icon = R.drawable.ln_calendar)
+                Expiry.LATER -> ListRow(stringResource(R.string.expires_on, month), subtitle = stringResource(R.string.expires_later_text), icon = R.drawable.ln_calendar)
+            }
+        }
+        if (form != null && advice != null) {
+            if (expires != null) RowDivider()
+            ListRow(
+                stringResource(advice.first),
+                subtitle = stringResource(advice.second) + "\n" + stringResource(if (form == TabletForm.ASK) R.string.source_fda else R.string.source_nhs),
+                icon = R.drawable.ln_care, onClick = { context.openLink(form.source) }, end = R.drawable.ln_open,
+            )
+        }
         if (strength != null) {
             RowDivider()
             ListRow(stringResource(R.string.strength_is, strength), subtitle = stringResource(R.string.strength_text), icon = R.drawable.ln_pen)
