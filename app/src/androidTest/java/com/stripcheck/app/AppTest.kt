@@ -15,10 +15,7 @@ import com.stripcheck.app.data.db.Member
 import com.stripcheck.app.data.groq.SafetyGuard
 import com.stripcheck.app.data.match.BatchQuery
 import kotlinx.coroutines.runBlocking
-import mockwebserver3.Dispatcher
 import mockwebserver3.MockResponse
-import mockwebserver3.MockWebServer
-import mockwebserver3.RecordedRequest
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
@@ -31,11 +28,11 @@ import org.junit.runner.RunWith
 class AppTest {
     @get:Rule val compose = createEmptyComposeRule()
     private val device = Device(compose)
-    private var server: MockWebServer? = null
+    private val groq = FakeGroq()
 
     @After
     fun close() {
-        server?.close()
+        groq.close()
         device.language("en")
         runBlocking { device.container.updates.stopDemo() }
     }
@@ -54,7 +51,7 @@ class AppTest {
         device.tap(R.string.continue_)
         device.see(R.string.ready_title)
         device.tap(R.string.start)
-        device.see(R.string.scan_card_title).assertIsDisplayed()
+        device.see(R.string.scan_strip).assertIsDisplayed()
     }
 
     @Test
@@ -64,9 +61,11 @@ class AppTest {
         searchHome("0T-252343")
         device.see("OT-252343")
         compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
-        device.see(R.string.state_possible).assertIsDisplayed()
-        device.see("OT-252343")
-        device.see("0T-252343")
+        device.see(R.string.state_possible_one).assertIsDisplayed()
+        // The strip says O, as the list does: now it is the listed batch.
+        device.reveal(R.string.which_one)
+        device.tap(device.text(R.string.char_letter, "O"))
+        device.see(R.string.state_failed).assertIsDisplayed()
     }
 
     @Test
@@ -88,33 +87,33 @@ class AppTest {
         searchHome("XYZ12345")
         compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
         device.see(R.string.state_not_listed).assertIsDisplayed()
-        device.see(R.string.not_listed_explained)
         device.reveal("Central laboratories: ")
+        device.reveal(R.string.not_listed_explained)
         compose.onAllNodesWithText("safe", substring = true, ignoreCase = true).assertCountEquals(0)
     }
 
     @Test
-    fun newAlertWarnsAboutMaasMedicine() {
+    fun newListWarnsAboutMomsMedicine() {
         device.prepare()
         runBlocking { device.container.updates.startDemo() }
         device.launch()
-        device.reveal(R.string.all_alerts)
-        device.tap(R.string.all_alerts)
+        device.tap(R.string.tab_alerts)
         val started = System.currentTimeMillis()
         device.tap(R.string.load_new_alert)
         compose.waitUntil(10_000) { device.notifications().isNotEmpty() }
         println("Notification after ${System.currentTimeMillis() - started} ms")
         val warning = device.notifications().single().notification
         val text = warning.extras.getString("android.text").orEmpty()
-        assertTrue(text, text.startsWith("Maa’s I-Sartan 40 batch is in CDSCO’s October 2026 state alert."))
+        assertTrue(text, text.startsWith("Mom’s I-Sartan 40 batch is in CDSCO’s October 2026 state alert."))
 
         // Tapping the notification opens the result.
         warning.contentIntent.send()
         device.see(R.string.state_failed).assertIsDisplayed()
         device.see("I-Sartan 40")
         device.tapIcon(R.string.back)
-        device.tapIcon(R.string.back)
-        device.see("Maa’s I-Sartan 40 batch is in CDSCO’s October 2026 state alert.").assertIsDisplayed()
+        device.see("Mom’s medicine is on this list").assertIsDisplayed()
+        device.tap(R.string.tab_home)
+        device.see("1 of Mom’s medicines is listed").assertIsDisplayed()
     }
 
     @Test
@@ -140,7 +139,7 @@ class AppTest {
         device.tap(R.string.relation_self)
         device.reveal("Saved for Me")
         device.tapIcon(R.string.back)
-        device.tap(R.string.tab_cabinet)
+        device.tap(R.string.tab_family)
         device.see("56002197").performTouchInput { swipeLeft() }
         device.tap(R.string.undo)
         device.see("56002197").performTouchInput { longClick() }
@@ -151,13 +150,13 @@ class AppTest {
 
     @Test
     fun chatStreamsAnswerWithTheAppsOwnResultCard() {
-        serve(
-            toolCall("search_batch", """{\"batch\":\"56002197\"}"""),
-            answer("This batch ", "failed the **dissolution** test.", " Keep taking prescribed medicine until a doctor or pharmacist advises otherwise."),
+        groq.serve(
+            groq.toolCall("search_batch", """{\"batch\":\"56002197\"}"""),
+            groq.answer("This batch ", "failed the **dissolution** test.", " Keep taking prescribed medicine until a doctor or pharmacist advises otherwise."),
         )
         device.prepare(key = "test-key")
         device.launch()
-        device.tap(R.string.tab_saathi)
+        device.tap(R.string.tab_ask)
         compose.onNodeWithContentDescription(device.text(R.string.composer_hint)).performTextInput("Check 56002197")
         device.tapIcon(R.string.send)
         device.see("failed the dissolution test").assertIsDisplayed()
@@ -167,10 +166,10 @@ class AppTest {
 
     @Test
     fun unsafeAnswerIsReplaced() {
-        serve(answer("Yes, this medicine ", "is safe to take."))
+        groq.serve(groq.answer("Yes, this medicine ", "is safe to take."))
         device.prepare(key = "test-key")
         device.launch()
-        device.tap(R.string.tab_saathi)
+        device.tap(R.string.tab_ask)
         compose.onNodeWithContentDescription(device.text(R.string.composer_hint)).performTextInput("Can I take it?")
         device.tapIcon(R.string.send)
         device.see(SafetyGuard.FALLBACK.take(40))
@@ -181,19 +180,19 @@ class AppTest {
     fun chatWithoutAServerSaysChecksStillWork() {
         device.prepare(key = "test-key") // nothing listens on the port
         device.launch()
-        device.tap(R.string.tab_saathi)
+        device.tap(R.string.tab_ask)
         device.tap(R.string.chip_dissolution)
         device.see(R.string.chat_offline).assertIsDisplayed()
         device.tap(R.string.check_offline)
-        device.see(R.string.scan_card_title)
+        device.see(R.string.scan_strip)
     }
 
     @Test
     fun chatWithoutAKeyOpensTheKeyForm() {
         device.prepare()
-        serve(MockResponse(code = 401))
+        groq.serve(MockResponse(code = 401))
         device.launch()
-        device.tap(R.string.tab_saathi)
+        device.tap(R.string.tab_ask)
         device.tap(R.string.chip_dissolution)
         device.tap(R.string.add_key)
         device.see(R.string.test_key)
@@ -205,21 +204,25 @@ class AppTest {
         runBlocking { device.container.updates.startDemo() }
         device.language("hi")
         device.launch()
-        device.see("स्ट्रिप स्कैन करें").assertIsDisplayed()
-        device.tap("दवा बॉक्स")
+        device.see("पत्ता स्कैन करें").assertIsDisplayed()
+        device.tap("परिवार")
         device.see("माँ")
-        device.tap("सेटिंग")
-        device.see("भाषा")
-        device.tap("साथी")
+        device.tap("अलर्ट")
+        device.see("सभी सूचियाँ")
+        device.tap("पूछें")
         device.see("किसी बैच के बारे में पूछें")
+        device.tapIcon(R.string.back)
+        device.tap("होम")
+        device.tapIcon(R.string.settings)
+        device.see("भाषा")
     }
 
     @Test
     fun rotationKeepsTheConversation() {
-        serve(answer("Dissolution means the tablet breaks up in the body."))
+        groq.serve(groq.answer("Dissolution means the tablet breaks up in the body."))
         device.prepare(key = "test-key")
         device.launch()
-        device.tap(R.string.tab_saathi)
+        device.tap(R.string.tab_ask)
         device.tap(R.string.chip_dissolution)
         device.see("Dissolution means the tablet")
         device.scenario.recreate()
@@ -242,29 +245,4 @@ class AppTest {
         assertTrue("median ${times[100]} ms", times[100] < 50)
         assertTrue(device.container.db.cabinet().membersNow().any { it.relation == Member.SELF })
     }
-
-    /** Answers chat requests in this order, and lists the models for the start-up check. */
-    private fun serve(vararg replies: MockResponse) {
-        val queue = ArrayDeque(replies.toList())
-        server = MockWebServer().apply {
-            dispatcher = object : Dispatcher() {
-                override fun dispatch(request: RecordedRequest): MockResponse =
-                    if (request.url.encodedPath.endsWith("/models")) MockResponse(body = """{"data":[]}""")
-                    else synchronized(queue) { queue.removeFirstOrNull() } ?: MockResponse(code = 500)
-            }
-            start(TestRunner.PORT)
-        }
-    }
-
-    private fun sse(vararg chunks: String) = MockResponse.Builder()
-        .addHeader("Content-Type", "text/event-stream")
-        .body(chunks.joinToString("") { "data: $it\n\n" } + "data: [DONE]\n\n").build()
-
-    private fun answer(vararg parts: String) =
-        sse(*parts.map { """{"choices":[{"delta":{"content":"$it"}}]}""" }.toTypedArray(), """{"choices":[{"delta":{},"finish_reason":"stop"}]}""")
-
-    private fun toolCall(name: String, arguments: String) = sse(
-        """{"choices":[{"delta":{"tool_calls":[{"index":0,"id":"call_1","type":"function","function":{"name":"$name","arguments":"$arguments"}}]}}]}""",
-        """{"choices":[{"delta":{},"finish_reason":"tool_calls"}]}""",
-    )
 }

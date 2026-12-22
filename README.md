@@ -2,13 +2,13 @@
 
 <p align="center">
   <a href="https://github.com/arav7781/StripCheck/actions/workflows/build.yml"><img src="https://github.com/arav7781/StripCheck/actions/workflows/build.yml/badge.svg" alt="Build status"></a>
-  <img src="https://img.shields.io/badge/Android-8.0%2B-0A7C6E" alt="Android 8.0 or newer">
-  <img src="https://img.shields.io/badge/Kotlin-Compose-0A7C6E" alt="Kotlin and Compose">
-  <img src="https://img.shields.io/badge/languages-English%20%7C%20Hindi-0A7C6E" alt="English and Hindi">
+  <img src="https://img.shields.io/badge/Android-8.0%2B-B8502F" alt="Android 8.0 or newer">
+  <img src="https://img.shields.io/badge/Kotlin-Compose-B8502F" alt="Kotlin and Compose">
+  <img src="https://img.shields.io/badge/languages-English%20%7C%20Hindi-B8502F" alt="English and Hindi">
 </p>
 
 Every month India's drug regulator, CDSCO, publishes the medicine batches that failed quality tests. In October 2026 the state
-laboratories' list alone had 287. It is a long table on a government website, and nobody checks it before taking a tablet.
+laboratories' list alone had 287. It is a long table on a government website, and few people check it before taking a tablet.
 
 **StripCheck is an Android app that does.** Scan the strip or type the batch number, and it tells you whether that batch is on any
 of the lists, what failed in plain words, and where CDSCO says so.
@@ -21,9 +21,9 @@ of the lists, what failed in plain words, and where CDSCO says so.
 
 - **Check a batch.** Reads QR, Data Matrix and Code 128 codes and printed text, or takes a typed number. Works without internet.
 - **Forgive misreads.** `0T-252343` still finds `OT-252343`, as a possible match to compare and never as a certain one.
-- **Family cabinet.** Save the medicines of Maa, Papa and yourself once.
+- **Family cabinet.** Save the medicines of Mom, Dad and yourself once.
 - **Watch.** Once a day the app looks for new lists and warns you when one contains a saved batch.
-- **Dawa Saathi.** A chat assistant in Hindi and English that takes text, a photo of a strip or bill, or a voice note.
+- **Batch Buddy.** A chat assistant in Hindi and English that takes text, a photo of a strip or bill, or a voice note.
 
 ## What it will not do
 
@@ -57,7 +57,7 @@ adb install -r app/build/outputs/apk/debug/app-debug.apk
 Batch checks need no key. For chat, paste a [Groq](https://console.groq.com) key in the app's Settings, or build it in. **A key
 built into an APK can be read out of it**, so never publish such a build.
 
-Try it: turn on Demo mode in Settings, then Home, All alerts, Load new alert. The real October 2026 state list arrives and the
+Try it: turn on Demo mode in Settings, then Alerts, Load new alert. The real October 2026 state list arrives and the
 phone warns about a saved medicine. There are [printable test cards](tools/demo_cards/demo_cards.pdf) and a
 [checklist](docs/TEST_CHECKLIST.md).
 
@@ -73,7 +73,7 @@ flowchart LR
   pipeline --> feed[feed/ on GitHub] --> watch[Daily watch] --> table
   table --> match --> result[Result with source]
   watch --> warn[Notification]
-  match --> chat[Dawa Saathi explains]
+  match --> chat[Batch Buddy explains]
 ```
 
 Matching runs in four steps: exact, look-alike characters (O and 0, I and 1), one slip, and cut-off numbers. Two makers can use the
@@ -90,5 +90,5 @@ same batch number, so "Failed" needs an exact batch **and** a name that agrees.
 
 ## Licences
 
-Inter and Noto Sans Devanagari are under the SIL Open Font License ([texts](app/src/main/assets/licenses)). Icons are Google's
-Material Symbols, Apache 2.0. The lists are published by CDSCO, Government of India.
+The fonts Newsreader, Inter, JetBrains Mono, Tiro Devanagari Hindi and Noto Sans Devanagari are under the SIL Open Font License
+([texts](app/src/main/assets/licenses)). The lists are published by CDSCO, Government of India.

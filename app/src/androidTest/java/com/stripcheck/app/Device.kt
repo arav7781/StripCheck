@@ -114,9 +114,11 @@ class Device(val compose: ComposeTestRule) {
     fun notifications() = app.getSystemService(NotificationManager::class.java).activeNotifications.toList()
 
     /** Saves the whole screen, system bars included. CI collects the folder. */
-    fun shot(name: String) {
-        compose.waitForIdle()
-        Thread.sleep(700)
+    fun shot(name: String, wait: Boolean = true) {
+        if (wait) {
+            compose.waitForIdle()
+            Thread.sleep(700)
+        }
         val folder = File(app.getExternalFilesDir(null), "shots").apply { mkdirs() }
         val image: Bitmap = instrumentation.uiAutomation.takeScreenshot() ?: return
         File(folder, "$name.png").outputStream().use { image.compress(Bitmap.CompressFormat.PNG, 100, it) }

@@ -1,17 +1,19 @@
 # StripCheck
 
 Android app that checks a medicine batch against CDSCO's monthly lists of drugs that failed quality tests (NSQ) or were
-found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripcheck.app`. The assistant is called Dawa Saathi.
+found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripcheck.app`. The assistant is called Batch Buddy, in both languages.
 
 ## Rules that always apply
 
 - **Safety wording.** The app and the chat never call a medicine "safe", never give doses and never tell anyone to stop a
-  medicine. A batch that is not found is "not on any CDSCO failure list we hold", because only sampled batches are tested.
+  medicine. A batch that is not found is "not on any list we searched", because only sampled batches are tested. The result
+  says which months were searched.
   Every warning says to keep taking prescribed medicine until a doctor or pharmacist advises otherwise. The not-listed state
   is blue with an info icon, never green and never a tick.
 - **Answers come from the alert table.** Every match shows the alert month, the failed test and the source link. The model
   only explains; it never supplies a batch result. `SafetyGuard` checks every answer in code.
-- **No emojis in the UI.** Icons are Material Symbols Rounded, as vector drawables (`ic_<name>` and `ic_<name>_fill`).
+- **No emojis in the UI.** Icons are line drawings on a 24 dp grid, as vector drawables (`ln_<name>`).
+- **One light theme.** Colours come from `Palette` and the glass from `Scene.kt`. Dark mode does not change the app.
 - **No API key in git.** The Groq key lives in `local.properties` or the `GROQ_API_KEY` environment variable. Turn on the
   commit check with `git config core.hooksPath tools/hooks`. An APK with a built-in key must not be shared publicly.
 - **Two languages.** Every string is in `values/strings.xml` and `values-hi/strings.xml`.
@@ -21,7 +23,7 @@ found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripch
 
 ```
 app/src/main/java/com/stripcheck/app/
-  data/match/      BatchNormalizer, NameSimilarity, BatchMatcher, FailureReason (plain Kotlin, no Android)
+  data/match/      BatchNormalizer, NameSimilarity, BatchMatcher, BatchCompare, FailureReason (plain Kotlin, no Android)
   data/db/         Room entities, DAOs, AppDatabase (opens assets/database/alerts.db)
   data/alerts/     AlertRepository, AlertUpdates, AlertWatch, the daily worker, DataSource (feed URL)
   data/groq/       GroqClient, SseParser, ToolRunner, ChatEngine, Prompts, SafetyGuard
@@ -30,7 +32,8 @@ app/src/main/java/com/stripcheck/app/
   voice/           VoiceRecorder, Transcriber, Speaker
   nav/             Routes
   ui/theme/        Color, Type, Shape, Motion (every curve and duration), Haptics
-  ui/components/   Glass bars, sheet, cards, buttons, result and chat parts
+  ui/components/   Scene (backdrops and glass), Page (header, tab bar), Mark (the logo, animated while busy), Foil (the drawn
+                   strip), cards, buttons, sheet, result and chat parts
   ui/screens/      One file per screen, with its view model
 tools/alert_pipeline/   CDSCO files to alerts.db and feed/
 tools/demo_cards/       Printable test cards

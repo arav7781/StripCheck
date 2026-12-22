@@ -62,12 +62,14 @@ class DemoVideo {
         rest(300)
     }
 
+    private fun tab(id: Int) = find(By.text(device.text(id))).click()
+
     @Test
     fun film() {
         device.prepare()
         kotlinx.coroutines.runBlocking { device.container.updates.startDemo() }
         device.app.startActivity(Intent(device.app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
-        find(text(R.string.scan_card_title))
+        find(text(R.string.scan_strip))
         rest(1500)
         marks.delete()
         start = SystemClock.elapsedRealtime()
@@ -85,16 +87,15 @@ class DemoVideo {
 
         search("0T-252343")
         mark("possible")
-        rest(2800)
+        rest(3000)
         backToSearch()
 
-        mark("cabinet")
-        find(By.text(device.text(R.string.tab_cabinet))).click()
-        rest(2200)
-        find(By.text(device.text(R.string.tab_home))).click()
-        rest(500)
-        find(text(R.string.all_alerts)).click()
-        rest(900)
+        mark("family")
+        tab(R.string.tab_family)
+        rest(2400)
+        mark("alerts")
+        tab(R.string.tab_alerts)
+        rest(1600)
         mark("load")
         find(text(R.string.load_new_alert)).click()
         val warning = find(By.pkg("com.android.systemui").textContains("I-Sartan"))

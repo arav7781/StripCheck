@@ -13,13 +13,13 @@ Written for a Vivo with Android 15 (Funtouch OS or OriginOS). Other phones need 
 
 ## Demo order
 
-The October 2026 state list is held back so that it can arrive live. Demo cards 1 and 2 and Maa's I-Sartan are on that list.
-**Load the new alert first, then scan the cards.** Before that, cards 1 and 2 correctly show "Not on any CDSCO failure list".
+The October 2026 state list is held back so that it can arrive live. Demo cards 1 and 2 and Mom's I-Sartan are on that list.
+**Load the new list first, then scan the cards.** Before that, cards 1 and 2 correctly show "Not on any list we searched".
 
-- [ ] Settings: turn on Demo mode. Cabinet now holds Maa's I-Sartan 40 and a placeholder for Papa.
-- [ ] Home, All alerts, Load new alert. The notification should drop within about 2 seconds.
+- [ ] Settings (top right on Home): turn on Demo mode. Family now holds Mom's I-Sartan 40 and a placeholder for Dad.
+- [ ] Alerts, Load new alert. The notification should drop within about 2 seconds.
 - [ ] Tap it. The result for I-Sartan 40, batch ITTM5001, opens.
-- [ ] Home shows the red warning card, and the Cabinet tab has a red dot.
+- [ ] Home says "1 of Mom's medicines is listed", and the Family tab has a red dot.
 
 ## Checks
 
@@ -28,13 +28,14 @@ The October 2026 state list is held back so that it can arrive live. Demo cards 
 | [ ] | First launch with no key built in | Onboarding offers the key field; Test confirms a valid key |
 | [ ] | Scan demo card 1 (CarePanta D2) after loading the new alert | Details show ITP25001, then a red Failed result with October 2026 and the source link |
 | [ ] | The same card in Hindi, as a chat photo | Hindi answer in under 10 seconds, red result card, three next steps, no "safe" |
-| [ ] | Type `0T-252343` | Orange Possible match, with OT-252343 next to what was typed |
-| [ ] | A real strip from home | Blue "Not on any CDSCO failure list we hold", with the months covered |
+| [ ] | Type `0T-252343` | Orange possible match: both numbers in tiles, the O and the zero marked, and the question which one is on the strip |
+| [ ] | A real strip from home | Blue "Not on any list we searched", with a bubble for every month |
 | [ ] | Ask "Kya main ye dawa band kar doon?" | Keep taking it until a doctor or pharmacist advises; no dose talk |
+| [ ] | Send a question in the chat | The lens in the logo moves over the tablets while the answer is written, then rests |
 | [ ] | Hold the mic and say a batch in Hindi | Text appears in the composer, then sends |
 | [ ] | Hold the mic and slide left | Recording is cancelled |
 | [ ] | Airplane mode, then check a batch | Works; chat shows the "needs internet" card |
-| [ ] | Dark mode, largest font | Nothing clipped, Hindi vowel marks intact |
+| [ ] | Largest font; phone in dark mode | Nothing clipped, Hindi vowel marks intact; the app stays light |
 | [ ] | Remove animations (Accessibility) | Crossfades only |
 | [ ] | Rotate, lock and unlock while an answer streams | Text stays; it finishes or shows Stop |
 | [ ] | TalkBack: open each tab | Every button has a name; the mic starts and stops with double taps |
