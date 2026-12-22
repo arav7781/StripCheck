@@ -36,7 +36,7 @@ Checking batches needs no account, no key and no internet. The chat, Batch Buddy
 
 <a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="720" alt="Three moments from the StripCheck launch film"></a>
 
-[Play the launch film](docs/stripcheck-launch.mp4): 67 seconds, with sound. The app screens are real, and so are the failed batches; makers'
+[Play the launch film](docs/stripcheck-launch.mp4): 69 seconds, with sound. The app screens are real, and so are the failed batches; makers'
 names are blurred. "Mom" is a demo profile, the three strips compared side by side are samples, and the voice is computer generated.
 
 ## What it does
