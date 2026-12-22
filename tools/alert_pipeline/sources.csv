@@ -1,0 +1,65 @@
+file,title,month,kind,url,ship,reported_total
+2024-12_central.json,"CDSCO NSQ Alert, central laboratories, December 2024",2024-12,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2024-12_state.json,"CDSCO State NSQ Alert, December 2024",2024-12,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-01_central.json,"CDSCO NSQ Alert, central laboratories, January 2025",2025-01,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-01_state.json,"CDSCO State NSQ Alert, January 2025",2025-01,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-02_central.json,"CDSCO NSQ Alert, central laboratories, February 2025",2025-02,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-02_state.json,"CDSCO State NSQ Alert, February 2025",2025-02,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-03_central.json,"CDSCO NSQ Alert, central laboratories, March 2025",2025-03,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-03_state.json,"CDSCO State NSQ Alert, March 2025",2025-03,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-04_central.json,"CDSCO NSQ Alert, central laboratories, April 2025",2025-04,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-04_state.json,"CDSCO State NSQ Alert, April 2025",2025-04,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-05_central.json,"CDSCO NSQ Alert, central laboratories, May 2025",2025-05,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-05_state.json,"CDSCO State NSQ Alert, May 2025",2025-05,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-06_central.json,"CDSCO NSQ Alert, central laboratories, June 2025",2025-06,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-06_spurious.json,"CDSCO list of spurious drugs, June 2025",2025-06,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-06_state.json,"CDSCO State NSQ Alert, June 2025",2025-06,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-07_central.json,"CDSCO NSQ Alert, central laboratories, July 2025",2025-07,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,46
+2025-07_spurious.json,"CDSCO list of spurious drugs, July 2025",2025-07,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-07_state.json,"CDSCO State NSQ Alert, July 2025",2025-07,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,97
+2025-08_central.json,"CDSCO NSQ Alert, central laboratories, August 2025",2025-08,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-08_spurious.json,"CDSCO list of spurious drugs, August 2025",2025-08,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-08_state.json,"CDSCO State NSQ Alert, August 2025",2025-08,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-09_central.json,"CDSCO NSQ Alert, central laboratories, September 2025",2025-09,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-09_spurious.json,"CDSCO list of spurious drugs, September 2025",2025-09,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-09_state.json,"CDSCO State NSQ Alert, September 2025",2025-09,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-10_central.json,"CDSCO NSQ Alert, central laboratories, October 2025",2025-10,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,63
+2025-10_spurious.json,"CDSCO list of spurious drugs, October 2025",2025-10,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-10_state.json,"CDSCO State NSQ Alert, October 2025",2025-10,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,148
+2025-11_central.json,"CDSCO NSQ Alert, central laboratories, November 2025",2025-11,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,64
+2025-11_spurious.json,"CDSCO list of spurious drugs, November 2025",2025-11,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-11_state.json,"CDSCO State NSQ Alert, November 2025",2025-11,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,141
+2025-12_central.json,"CDSCO NSQ Alert, central laboratories, December 2025",2025-12,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,74
+2025-12_spurious.json,"CDSCO list of spurious drugs, December 2025",2025-12,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2025-12_state.json,"CDSCO State NSQ Alert, December 2025",2025-12,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,93
+2026-01_central.json,"CDSCO NSQ Alert, central laboratories, January 2026",2026-01,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,68
+2026-01_spurious.json,"CDSCO list of spurious drugs, January 2026",2026-01,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-01_state.json,"CDSCO State NSQ Alert, January 2026",2026-01,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,147
+2026-02_central.json,"CDSCO NSQ Alert, central laboratories, February 2026",2026-02,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,60
+2026-02_spurious.json,"CDSCO list of spurious drugs, February 2026",2026-02,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-02_state.json,"CDSCO State NSQ Alert, February 2026",2026-02,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,134
+2026-03_central.json,"CDSCO NSQ Alert, central laboratories, March 2026",2026-03,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,48
+2026-03_spurious.json,"CDSCO list of spurious drugs, March 2026",2026-03,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-03_state.json,"CDSCO State NSQ Alert, March 2026",2026-03,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,141
+2026-04_central.json,"CDSCO NSQ Alert, central laboratories, April 2026",2026-04,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,42
+2026-04_spurious.json,"CDSCO list of spurious drugs, April 2026",2026-04,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-04_state.json,"CDSCO State NSQ Alert, April 2026",2026-04,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,78
+2026-05_central.json,"CDSCO NSQ Alert, central laboratories, May 2026",2026-05,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,46
+2026-05_spurious.json,"CDSCO list of spurious drugs, May 2026",2026-05,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-05_state.json,"CDSCO State NSQ Alert, May 2026",2026-05,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,111
+2026-06_central.json,"CDSCO NSQ Alert, central laboratories, June 2026",2026-06,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,27
+2026-06_state.json,"CDSCO State NSQ Alert, June 2026",2026-06,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,132
+2026-07_central.json,"CDSCO NSQ Alert, central laboratories, July 2026",2026-07,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,40
+2026-07_spurious.json,"CDSCO list of spurious drugs, July 2026",2026-07,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-07_state.json,"CDSCO State NSQ Alert, July 2026",2026-07,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,199
+2026-08_central.json,"CDSCO NSQ Alert, central laboratories, August 2026",2026-08,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,29
+2026-08_spurious.json,"CDSCO list of spurious drugs, August 2026",2026-08,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-08_state.json,"CDSCO State NSQ Alert, August 2026",2026-08,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,191
+2026-09_central.json,"CDSCO NSQ Alert, central laboratories, September 2026",2026-09,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,42
+2026-09_spurious.json,"CDSCO list of spurious drugs, September 2026",2026-09,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,
+2026-09_state.json,"CDSCO State NSQ Alert, September 2026",2026-09,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,288
+2026-10_central.json,"CDSCO NSQ Alert, central laboratories, October 2026",2026-10,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,bundle,37
+2026-10_state.json,"CDSCO State NSQ Alert, October 2026",2026-10,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,feed,287
+2026-11_central.json,"CDSCO NSQ Alert, central laboratories, November 2026",2026-11,central,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,feed,53
+2026-11_spurious.json,"CDSCO list of spurious drugs, November 2026",2026-11,spurious,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,feed,
+2026-11_state.json,"CDSCO State NSQ Alert, November 2026",2026-11,state,https://cdsco.gov.in/opencms/opencms/en/Notifications/nsq-drugs/,feed,

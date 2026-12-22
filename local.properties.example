@@ -1,0 +1,14 @@
+# Copy to local.properties, which git ignores.
+# sdk.dir=/Users/you/Library/Android/sdk
+
+# Optional. Without it the app asks for a key on first run. Never share an APK built with a key.
+GROQ_API_KEY=
+
+# Optional. Where the app looks for index.json and the monthly alert files.
+# FEED_URL=https://example.org/feed/
+
+# Optional, for a signed release build.
+# RELEASE_STORE_FILE=keys/release.jks
+# RELEASE_STORE_PASSWORD=
+# RELEASE_KEY_ALIAS=
+# RELEASE_KEY_PASSWORD=

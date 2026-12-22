@@ -1,0 +1,271 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- app and tabs -->
+    <string name="tab_home">होम</string>
+    <string name="tab_scan">स्कैन</string>
+    <string name="tab_saathi">साथी</string>
+    <string name="tab_cabinet">दवा बॉक्स</string>
+    <string name="tab_settings">सेटिंग</string>
+    <string name="tab_has_warning">चेतावनी है</string>
+    <string name="back">वापस</string>
+    <string name="close">बंद करें</string>
+    <string name="cancel">रद्द करें</string>
+    <string name="continue_">आगे बढ़ें</string>
+    <string name="done">हो गया</string>
+    <string name="save">सहेजें</string>
+    <string name="delete">हटाएँ</string>
+    <string name="undo">वापस लाएँ</string>
+    <string name="start">शुरू करें</string>
+    <string name="try_again">फिर कोशिश करें</string>
+    <string name="see_details">पूरी जानकारी देखें</string>
+    <string name="open_phone_settings">फ़ोन की सेटिंग खोलें</string>
+    <string name="medicine">दवा</string>
+
+    <!-- results -->
+    <string name="state_failed">यह बैच गुणवत्ता जाँच में फेल हुआ है</string>
+    <string name="state_spurious">यह बैच नकली दवा की सूची में है</string>
+    <string name="state_possible">मिलता-जुलता बैच मिला। कृपया मिलाकर देखें</string>
+    <string name="state_not_listed">हमारे पास मौजूद CDSCO की किसी फेल सूची में नहीं</string>
+    <string name="badge_failed">फेल</string>
+    <string name="badge_spurious">नकली</string>
+    <string name="badge_possible">मिलता-जुलता</string>
+    <string name="badge_not_listed">सूची में नहीं</string>
+    <string name="result_title">नतीजा</string>
+    <string name="batch_is">बैच %1$s</string>
+    <string name="batch_yours">आपने दिया</string>
+    <string name="batch_in_alert">सूची में छपा</string>
+    <string name="possible_explained">यह पक्का मेल नहीं है। बैच नंबर, नाम और कंपनी अपनी स्ट्रिप से मिलाएँ।</string>
+    <string name="not_listed_explained">जाँच के लिए कुछ ही बैच चुने जाते हैं। इसलिए इससे यह पता नहीं चलता कि दवा अच्छी है या खराब।</string>
+    <string name="months_covered">हमारे पास मौजूद सूचियाँ</string>
+    <string name="coverage_central">केंद्रीय लैब: %1$s</string>
+    <string name="coverage_state">राज्य लैब: %1$s</string>
+    <string name="month_range">%1$s से %2$s</string>
+    <string name="month_and_kind">%1$s, %2$s</string>
+    <string name="what_failed">क्या फेल हुआ</string>
+    <string name="what_alert_says">सूची में क्या लिखा है</string>
+    <string name="lab_words">लैब के शब्दों में: %1$s</string>
+    <string name="alert">सूची</string>
+    <string name="testing_lab">जाँच करने वाली लैब</string>
+    <string name="dates">पैक पर तारीखें</string>
+    <string name="made_on">बनी: %1$s</string>
+    <string name="expires_on">एक्सपायरी: %1$s</string>
+    <string name="source_is">स्रोत: CDSCO, %1$s</string>
+    <string name="open_source">CDSCO का स्रोत खोलें</string>
+    <string name="also_listed">इसी बैच नंबर से ये भी सूची में हैं</string>
+    <string name="next_steps">अब क्या करें</string>
+    <string name="keep_taking">डॉक्टर या फ़ार्मासिस्ट के कहने तक अपनी लिखी हुई दवा लेते रहें।</string>
+    <string name="step_compare">अपनी स्ट्रिप का बैच नंबर सूची के बैच नंबर से मिलाएँ।</string>
+    <string name="step_show">स्ट्रिप और यह सूचना अपने केमिस्ट या डॉक्टर को दिखाएँ और बदलने के बारे में पूछें।</string>
+    <string name="step_report">IPC हेल्पलाइन 1800 180 3024 पर इसकी जानकारी दें।</string>
+    <string name="call_helpline">IPC हेल्पलाइन पर कॉल करें</string>
+    <string name="helpline_number">1800 180 3024 (टोल फ़्री)</string>
+    <string name="ask_saathi">दवा साथी से पूछें</string>
+    <string name="save_to_cabinet">दवा बॉक्स में सहेजें</string>
+    <string name="saved_for">%1$s के लिए सहेजी गई। नई सूची में यह बैच आया तो आपको चेतावनी मिलेगी।</string>
+    <string name="save_for_whom">यह किसकी दवा है?</string>
+    <string name="someone_else">कोई और</string>
+    <string name="add_and_save">जोड़ें और सहेजें</string>
+    <string name="save_explained">StripCheck हर नई CDSCO सूची से सहेजे गए बैच मिलाता है और आपको चेतावनी देता है।</string>
+    <string name="read_aloud">पढ़कर सुनाएँ</string>
+    <string name="stop_reading">सुनाना रोकें</string>
+    <string name="spoken_medicine">%1$s, बैच %2$s</string>
+    <string name="spoken_source">CDSCO की सूची: %1$s</string>
+
+    <!-- failure reasons -->
+    <string name="reason_purported_spurious">इस बैच के नकली होने का शक है। लेबल वाली कंपनी कहती है कि यह उसने नहीं बनाया। जाँच चल रही है।</string>
+    <string name="reason_spurious">इसे नकली घोषित किया गया है।</string>
+    <string name="reason_sterility">कीटाणु-मुक्त होने की जाँच फेल हुई, यानी नमूने में कीटाणु हो सकते थे।</string>
+    <string name="reason_endotoxin">बैक्टीरिया के ज़हर की जाँच फेल हुई।</string>
+    <string name="reason_particles">दवा का घोल साफ़ नहीं था या उसमें कण थे।</string>
+    <string name="reason_identification">अंदर सही दवा है या नहीं, यह जाँच फेल हुई।</string>
+    <string name="reason_assay">अंदर दवा की मात्रा लेबल के मुताबिक नहीं थी।</string>
+    <string name="reason_dissolution">दवा ठीक से नहीं घुली, इसलिए शरीर तक कम दवा पहुँच सकती है।</string>
+    <string name="reason_disintegration">गोली तय समय में नहीं टूटी।</string>
+    <string name="reason_impurities">अनचाहे रसायन तय सीमा से ज़्यादा थे।</string>
+    <string name="reason_uniformity">हर गोली या पैक में मात्रा एक जैसी नहीं थी।</string>
+    <string name="reason_acidity">अम्लता (pH) तय सीमा से बाहर थी।</string>
+    <string name="reason_microbial">तय सीमा से ज़्यादा कीटाणु मिले।</string>
+    <string name="reason_appearance">दवा वैसी नहीं दिखी जैसी दिखनी चाहिए।</string>
+    <string name="reason_mislabelled">लेबल गलत या अधूरा था।</string>
+    <string name="reason_unknown">नमूना लैब की जाँच में फेल हुआ। लैब के शब्द नीचे हैं।</string>
+
+    <!-- home -->
+    <string name="search_label">बैच या दवा खोजें</string>
+    <string name="search_hint">बैच नंबर या दवा का नाम</string>
+    <string name="clear_search">खोज मिटाएँ</string>
+    <string name="scan_card_title">स्ट्रिप स्कैन करें</string>
+    <string name="scan_card_text">QR कोड या छपे बैच नंबर पर कैमरा रखें</string>
+    <string name="latest_alert">सबसे नई सूची</string>
+    <string name="all_alerts">सभी सूचियाँ</string>
+    <string name="rows_count">सूची में %1$d दवाएँ</string>
+    <string name="sampling_note">CDSCO कुछ ही बैच जाँचता है। सूची में न होने का मतलब यह नहीं कि बैच जाँच में पास हुआ है।</string>
+    <string name="batch_results">बैच नंबर</string>
+    <string name="name_results">नाम से मिले फेल बैच: %1$d</string>
+    <string name="showing_first">सबसे नए %1$d दिखाए गए हैं। खोज में और शब्द जोड़ें।</string>
+    <string name="no_name_found">“%1$s” हमारे पास मौजूद CDSCO की किसी फेल सूची में नहीं है। कुछ ही बैच जाँचे जाते हैं।</string>
+
+    <!-- lists -->
+    <string name="alerts_title">CDSCO की सूचियाँ</string>
+    <string name="kind_central">केंद्रीय लैब</string>
+    <string name="kind_state">राज्य लैब</string>
+    <string name="kind_spurious">नकली दवाएँ</string>
+    <string name="load_new_alert">नई सूची लाएँ</string>
+    <string name="load_note">नई सूची दिन में एक बार अपने आप भी देखी जाती है।</string>
+    <string name="load_demo_note">डेमो मोड: रोककर रखी गई अक्टूबर 2026 की असली राज्य सूची लाता है।</string>
+    <string name="load_failed">नई सूची तक नहीं पहुँच पाए। इंटरनेट देखें और फिर कोशिश करें।</string>
+    <string name="load_nothing_new">सभी जारी सूचियाँ आपके पास पहले से हैं।</string>
+    <string name="loaded_list">जुड़ी: %1$s, %2$s, %3$d दवाएँ।</string>
+    <string name="loaded_no_warnings">आपका सहेजा हुआ कोई बैच इसमें नहीं है।</string>
+    <string name="list_note">CDSCO की जारी सूची से लिया गया।</string>
+    <string name="search_list">इस सूची में खोजें</string>
+    <string name="no_row_found">इस सूची में ऐसा कुछ नहीं मिला।</string>
+
+    <!-- scan -->
+    <string name="mode_barcode">बारकोड</string>
+    <string name="mode_text">छपा हुआ</string>
+    <string name="torch_on">टॉर्च जलाएँ</string>
+    <string name="torch_off">टॉर्च बंद करें</string>
+    <string name="type_instead">खुद लिखें</string>
+    <string name="from_gallery">गैलरी से चुनें</string>
+    <string name="take_photo">फ़ोटो लें</string>
+    <string name="scan_hint_code">स्ट्रिप के QR कोड या बारकोड पर कैमरा रखें</string>
+    <string name="scan_hint_text">छपे बैच नंबर पर कैमरा रखें और फ़ोटो लें</string>
+    <string name="scan_hint_text_found">बैच नंबर मिल गया। अब फ़ोटो लें।</string>
+    <string name="photo_failed">यह फ़ोटो पढ़ी नहीं जा सकी। कृपया दूसरी लें।</string>
+    <string name="reading_strip">स्ट्रिप पढ़ी जा रही है</string>
+    <string name="strip_photo">स्ट्रिप की फ़ोटो</string>
+    <string name="camera_title">कैमरा इस्तेमाल करें</string>
+    <string name="camera_reason">स्ट्रिप का बैच नंबर पढ़ने के लिए StripCheck को कैमरा चाहिए।</string>
+    <string name="allow_camera">कैमरा चालू करें</string>
+    <string name="confirm_details">क्या यह सही है?</string>
+    <string name="confirm_hint">अपनी स्ट्रिप से मिलाएँ और जो गलत हो उसे ठीक करें।</string>
+    <string name="confirm_many">कई दवाएँ पढ़ी गईं। हर बैच नंबर मिला लें।</string>
+    <string name="no_batch_read">बैच नंबर नहीं पढ़ा जा सका। कृपया स्ट्रिप देखकर लिखें।</string>
+    <string name="type_details">जानकारी लिखें</string>
+    <string name="type_details_hint">बैच नंबर स्ट्रिप पर छपा होता है, अक्सर “B.No.” के बाद।</string>
+    <string name="check_against_strip">कृपया इसे स्ट्रिप से मिलाएँ</string>
+    <string name="check_batch">बैच जाँचें</string>
+    <string name="check_batches">सभी बैच जाँचें</string>
+    <string name="bill_results">नतीजे</string>
+    <string name="field_batch">बैच नंबर</string>
+    <string name="field_brand">ब्रांड का नाम</string>
+    <string name="field_generic">दवा</string>
+    <string name="field_strength">पावर</string>
+    <string name="field_maker">बनाने वाली कंपनी</string>
+    <string name="field_exp">एक्सपायरी</string>
+    <string name="hint_batch">जैसे ITP25001</string>
+    <string name="hint_brand">पता हो तो लिखें</string>
+    <string name="hint_generic">जैसे Pantoprazole</string>
+    <string name="hint_strength">जैसे 40 mg</string>
+    <string name="hint_maker">पता हो तो लिखें</string>
+    <string name="hint_exp">MM/YYYY</string>
+
+    <!-- chat -->
+    <string name="saathi">दवा साथी</string>
+    <string name="saathi_hello">किसी बैच के बारे में पूछें</string>
+    <string name="saathi_intro">लिखें, बोलें या फ़ोटो भेजें। जवाब CDSCO की सूचियों से आते हैं और स्रोत दिखाते हैं।</string>
+    <string name="saathi_typing">दवा साथी लिख रहा है</string>
+    <string name="chip_batch">बैच नंबर जाँचें</string>
+    <string name="chip_batch_draft">"यह बैच नंबर जाँचें: "</string>
+    <string name="chip_photo">स्ट्रिप की फ़ोटो भेजें</string>
+    <string name="chip_dissolution">डिसॉल्यूशन फेल होने का क्या मतलब है?</string>
+    <string name="chip_telmisartan">क्या इस साल कोई टेल्मिसार्टन फेल हुई है?</string>
+    <string name="check_this">कृपया यह दवा जाँचें:\n%1$s</string>
+    <string name="checking_alerts">CDSCO की सूचियाँ देखी जा रही हैं</string>
+    <string name="composer_hint">दवा साथी से पूछें</string>
+    <string name="attach_photo">फ़ोटो जोड़ें</string>
+    <string name="send">भेजें</string>
+    <string name="stop_answer">जवाब रोकें</string>
+    <string name="new_chat">नई बातचीत शुरू करें</string>
+    <string name="hold_to_talk">बोलने के लिए दबाए रखें</string>
+    <string name="finish_recording">रिकॉर्डिंग पूरी करें</string>
+    <string name="slide_to_cancel">रद्द करने को बाएँ खिसकाएँ</string>
+    <string name="listening">सुन रहे हैं</string>
+    <string name="writing_voice">आपकी बात लिखी जा रही है</string>
+    <string name="voice_failed">कुछ सुनाई नहीं दिया। बोलते समय माइक दबाए रखें।</string>
+    <string name="mic_title">माइक इस्तेमाल करें</string>
+    <string name="mic_reason">बोलकर पूछने के लिए, बटन दबाए रखने तक StripCheck को माइक चाहिए।</string>
+    <string name="chat_offline">बातचीत के लिए इंटरनेट चाहिए। बैच की जाँच बिना इंटरनेट भी होती है।</string>
+    <string name="chat_no_key">बातचीत के लिए सही Groq key चाहिए।</string>
+    <string name="chat_busy">अभी बहुत सवाल आ रहे हैं। थोड़ा रुककर कोशिश करें।</string>
+    <string name="chat_server">जवाब नहीं आ सका।</string>
+    <string name="add_key">Key जोड़ें</string>
+    <string name="check_offline">बिना इंटरनेट बैच जाँचें</string>
+
+    <!-- cabinet -->
+    <string name="relation_self">मैं</string>
+    <string name="relation_mother">माँ</string>
+    <string name="relation_father">पापा</string>
+    <string name="relation_other">परिवार</string>
+    <string name="cabinet_empty">अभी कोई दवा सहेजी नहीं है</string>
+    <string name="cabinet_empty_text">स्ट्रिप जाँचें और सहेजें। नई सूची में उसका बैच आया तो आपको चेतावनी मिलेगी।</string>
+    <string name="cabinet_watched">हर नई CDSCO सूची इन बैचों से मिलाई जाती है।</string>
+    <string name="add_person">व्यक्ति जोड़ें</string>
+    <string name="add_medicine">दवा जोड़ें</string>
+    <string name="edit_person">%1$s को बदलें</string>
+    <string name="edit_name">नाम बदलें</string>
+    <string name="remove_person">इस व्यक्ति को हटाएँ</string>
+    <string name="field_name">नाम</string>
+    <string name="hint_name">जैसे दादी</string>
+    <string name="deleted">%1$s हटाई गई</string>
+
+    <!-- warnings -->
+    <string name="channel_name">बैच की चेतावनी</string>
+    <string name="channel_description">जब नई CDSCO सूची में आपके दवा बॉक्स की कोई दवा आए</string>
+    <string name="warning_title">दवा के बैच की चेतावनी</string>
+    <string name="list_central">%1$s की केंद्रीय</string>
+    <string name="list_state">%1$s की राज्य</string>
+    <string name="list_spurious">%1$s की नकली दवाओं की</string>
+    <string name="warning_other">%1$s की दवा %2$s का बैच CDSCO की %3$s सूची में है। क्या फेल हुआ, देखने के लिए टैप करें।</string>
+    <string name="warning_other_maybe">%1$s की दवा %2$s शायद CDSCO की %3$s सूची में है। बैच नंबर मिलाने के लिए टैप करें।</string>
+    <string name="warning_yours">आपकी दवा %1$s का बैच CDSCO की %2$s सूची में है। क्या फेल हुआ, देखने के लिए टैप करें।</string>
+    <string name="warning_yours_maybe">आपकी दवा %1$s शायद CDSCO की %2$s सूची में है। बैच नंबर मिलाने के लिए टैप करें।</string>
+    <string name="notify_title">बैच की चेतावनी पाएँ</string>
+    <string name="notify_reason">StripCheck तभी सूचना भेजता है जब नई सूची में आपकी सहेजी दवा आए।</string>
+
+    <!-- settings -->
+    <string name="language">भाषा</string>
+    <string name="language_en">English</string>
+    <string name="language_hi">हिन्दी</string>
+    <string name="groq_key">Groq key</string>
+    <string name="key_missing">नहीं डाली गई। बातचीत और फ़ोटो पढ़ने के लिए चाहिए।</string>
+    <string name="key_present">डाली गई है</string>
+    <string name="key_note">सवाल, आवाज़ और स्ट्रिप की फ़ोटो जवाब के लिए Groq को भेजी जाती हैं। बैच की जाँच इसी फ़ोन पर होती है।</string>
+    <string name="paste_key">अपनी Groq API key डालें</string>
+    <string name="paste">चिपकाएँ</string>
+    <string name="test_key">जाँचें</string>
+    <string name="key_works">Key सही है और सहेज ली गई है।</string>
+    <string name="key_refused">Groq ने यह key नहीं मानी।</string>
+    <string name="key_unreachable">Key जाँचने के लिए Groq तक नहीं पहुँच पाए।</string>
+    <string name="save_anyway">बिना जाँचे सहेजें</string>
+    <string name="clear_key">Key हटाएँ</string>
+    <string name="haptics">कंपन</string>
+    <string name="about_data">जानकारी कहाँ से आती है</string>
+    <string name="about_data_text">StripCheck में भारत की दवा नियामक संस्था CDSCO की हर महीने जारी होने वाली फेल दवाओं की सूचियाँ हैं।</string>
+    <string name="help">मदद</string>
+    <string name="emergency_note">दवा के बाद तबीयत खराब है? अभी डॉक्टर से मिलें। आपात स्थिति में 112 पर कॉल करें।</string>
+    <string name="demo_mode">डेमो मोड</string>
+    <string name="demo_note">दो नमूना दवाएँ जोड़ता है और अक्टूबर 2026 की राज्य सूची रोककर रखता है, ताकि “नई सूची लाएँ” से उसका आना दिखे।</string>
+    <string name="version">StripCheck %1$s</string>
+    <string name="not_official">यह एक स्वतंत्र ऐप है। CDSCO या IPC ने इसे न बनाया है, न मंज़ूरी दी है।</string>
+
+    <!-- onboarding -->
+    <string name="welcome_title">अपनी दवा की स्ट्रिप जाँचें</string>
+    <string name="welcome_text">देखें कि कोई बैच भारत की फेल दवाओं की सूची में है या नहीं।</string>
+    <string name="welcome_check">बैच नंबर स्कैन करें या लिखें</string>
+    <string name="welcome_ask">दवा साथी से हिंदी या अंग्रेज़ी में पूछें</string>
+    <string name="welcome_watch">परिवार की दवाएँ सहेजें और चेतावनी पाएँ</string>
+    <string name="limits_title">“सूची में नहीं” होने से दवा सुरक्षित साबित नहीं होती</string>
+    <string name="limits_text">इसका मतलब सिर्फ़ इतना है कि बैच हमारी सूचियों में नहीं मिला।</string>
+    <string name="limits_sampled">कुछ ही बैचों की जाँच होती है</string>
+    <string name="limits_offline">बैच की जाँच बिना इंटरनेट होती है</string>
+    <string name="ready_title">समय पर चेतावनी पाएँ</string>
+    <string name="ready_text">नई सूची में आपकी सहेजी दवा आए तो फ़ोन आपको बताएगा।</string>
+    <string name="allow_notifications">सूचनाएँ चालू करें</string>
+    <string name="key_onboarding">दवा साथी के लिए Groq key चाहिए। इसे बाद में सेटिंग में भी डाल सकते हैं।</string>
+
+    <plurals name="loaded_warnings">
+        <item quantity="one">आपकी %1$d सहेजी दवा इसमें है।</item>
+        <item quantity="other">आपकी %1$d सहेजी दवाएँ इसमें हैं।</item>
+    </plurals>
+</resources>

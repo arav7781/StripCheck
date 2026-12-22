@@ -1,0 +1,26 @@
+# Secrets
+local.properties
+.env
+keys/
+*.jks
+*.keystore
+
+# Build output
+.gradle/
+.kotlin/
+build/
+captures/
+*.apk
+*.aab
+
+# IDE and OS
+.idea/
+*.iml
+.DS_Store
+
+# Pipeline scratch
+tools/alert_pipeline/work/
+tools/alert_pipeline/llm_cache.json
+__pycache__/
+.pytest_cache/
+.venv/

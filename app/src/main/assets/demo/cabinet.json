@@ -1,0 +1,28 @@
+{
+  "members": [
+    {
+      "relation": "mother",
+      "medicines": [
+        {
+          "product": "Telmisartan 40 mg and Metoprolol Succinate 50 mg Tablets IP",
+          "brand": "I-Sartan 40",
+          "maker": "Inducare Pharmaceuticals And Research Foundation",
+          "batch": "ITTM5001",
+          "exp": "2028-05"
+        }
+      ]
+    },
+    {
+      "relation": "father",
+      "medicines": [
+        {
+          "product": "Paracetamol Tablets IP 650 mg",
+          "brand": "",
+          "maker": "",
+          "batch": "HOMESTRIP-77413",
+          "exp": "2027-08"
+        }
+      ]
+    }
+  ]
+}
