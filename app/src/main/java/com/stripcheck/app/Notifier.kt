@@ -19,7 +19,7 @@ import com.stripcheck.app.data.db.Member
 import com.stripcheck.app.data.match.ResultState
 import com.stripcheck.app.ui.relationName
 
-/** Posts "Maa's I-Sartan 40 batch is in CDSCO's October 2026 state alert". */
+/** Posts "Mom's I-Sartan 40 batch is in CDSCO's October 2026 state alert". */
 class Notifier(private val app: Context) {
     fun createChannel() {
         val words = ContextCompat.getContextForLanguage(app)
@@ -42,14 +42,15 @@ class Notifier(private val app: Context) {
             app, warning.medicine.id.toInt(), link, PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
         )
         val notification = NotificationCompat.Builder(app, CHANNEL)
-            .setSmallIcon(R.drawable.ic_medication_fill)
-            .setColor(app.getColor(R.color.brand))
+            .setSmallIcon(R.drawable.notification)
+            .setColor(app.getColor(R.color.crimson))
             .setContentTitle(words.getString(R.string.warning_title))
             .setContentText(text)
             .setStyle(NotificationCompat.BigTextStyle().bigText(text + "\n" + words.getString(R.string.keep_taking)))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setCategory(NotificationCompat.CATEGORY_STATUS)
             .setContentIntent(open)
+            .addAction(0, words.getString(R.string.see_result), open)
             .setAutoCancel(true)
             .build()
         @Suppress("MissingPermission") // checked in allowed()

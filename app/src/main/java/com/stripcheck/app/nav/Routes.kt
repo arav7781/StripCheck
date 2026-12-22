@@ -8,21 +8,21 @@ import kotlinx.serialization.Serializable
 
 // One nested graph per tab, so each tab keeps its place.
 @Serializable data object HomeTab
-@Serializable data object ScanTab
-@Serializable data object ChatTab
-@Serializable data object CabinetTab
-@Serializable data object SettingsTab
+@Serializable data object FamilyTab
+@Serializable data object AlertsTab
 
 @Serializable data object Home
+@Serializable data object Family
+@Serializable data object Alerts
+
+// Pages that open on top of any tab and cover the tab bar.
 @Serializable data object Scan
 @Serializable data object Chat
-@Serializable data object Cabinet
-@Serializable data object SettingsPage
-
-// Pages that open on top of any tab.
-@Serializable data object Alerts
-@Serializable data class AlertPage(val id: Long)
 @Serializable data object ChatCamera
+@Serializable data class AlertPage(val id: Long)
+
+/** With [key], the page opens at the field for the Groq key. */
+@Serializable data class SettingsPage(val key: Boolean = false)
 
 /** [savedId] is the cabinet entry this result belongs to, or 0. */
 @Serializable

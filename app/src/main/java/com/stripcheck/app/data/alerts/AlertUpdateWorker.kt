@@ -26,12 +26,19 @@ class AlertUpdateWorker(context: Context, params: WorkerParameters) : CoroutineW
     }
 
     companion object {
-        fun schedule(context: Context) {
+        private const val NAME = "alert-watch"
+
+        /** Starts or stops the daily look for new lists. */
+        fun schedule(context: Context, on: Boolean) {
+            val work = WorkManager.getInstance(context)
+            if (!on) {
+                work.cancelUniqueWork(NAME)
+                return
+            }
             val request = PeriodicWorkRequestBuilder<AlertUpdateWorker>(24, TimeUnit.HOURS)
                 .setConstraints(Constraints.Builder().setRequiredNetworkType(NetworkType.CONNECTED).build())
                 .build()
-            WorkManager.getInstance(context)
-                .enqueueUniquePeriodicWork("alert-watch", ExistingPeriodicWorkPolicy.KEEP, request)
+            work.enqueueUniquePeriodicWork(NAME, ExistingPeriodicWorkPolicy.KEEP, request)
         }
     }
 }

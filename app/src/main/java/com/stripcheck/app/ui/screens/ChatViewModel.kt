@@ -83,9 +83,9 @@ class ChatViewModel(private val app: AppContainer) : ViewModel() {
 
     init {
         viewModelScope.launch {
-            app.askSaathi.collect { query ->
+            app.askBuddy.collect { query ->
                 if (query != null) {
-                    app.askSaathi.value = null
+                    app.askBuddy.value = null
                     askAbout(listOf(query), null)
                 }
             }

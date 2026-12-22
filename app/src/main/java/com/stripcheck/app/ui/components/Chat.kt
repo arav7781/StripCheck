@@ -13,9 +13,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -37,9 +35,6 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.stringResource
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -50,13 +45,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
-import com.stripcheck.app.R
 import com.stripcheck.app.ui.theme.AppShapes
 import com.stripcheck.app.ui.theme.LocalReducedMotion
 import com.stripcheck.app.ui.theme.Motion
+import com.stripcheck.app.ui.theme.Palette
 import com.stripcheck.app.ui.theme.body
 import com.stripcheck.app.ui.theme.forText
-import com.stripcheck.app.ui.theme.secondaryText
+import com.stripcheck.app.ui.theme.link
 
 /** A new message fades in, rises and grows into place. [play] is false for messages that were seen before. */
 @Composable
@@ -77,34 +72,11 @@ fun Modifier.appear(play: Boolean): Modifier {
 
 @Composable
 fun ChatBubble(text: String, modifier: Modifier = Modifier) {
-    val colors = MaterialTheme.colorScheme
     Row(modifier.fillMaxWidth().padding(start = 48.dp), Arrangement.End) {
         Text(
-            text, Modifier.clip(AppShapes.bubble).background(colors.primary).padding(horizontal = 16.dp, vertical = 10.dp),
-            colors.onPrimary, style = MaterialTheme.typography.body.forText(text),
+            text, Modifier.clip(AppShapes.question).background(Palette.ink).padding(horizontal = 18.dp, vertical = 12.dp),
+            Palette.paper, style = MaterialTheme.typography.body.forText(text),
         )
-    }
-}
-
-@Composable
-fun TypingDots(modifier: Modifier = Modifier) {
-    val color = MaterialTheme.colorScheme.secondaryText
-    val reduced = LocalReducedMotion.current
-    val label = stringResource(R.string.saathi_typing)
-    val loop = rememberInfiniteTransition(label = "typing")
-    val time by loop.animateFloat(0f, 1f, infiniteRepeatable(tween(Motion.TYPING_MS, easing = LinearEasing)), label = "typing")
-    Row(modifier.padding(vertical = 10.dp).clearAndSetSemantics { contentDescription = label }, Arrangement.spacedBy(5.dp)) {
-        repeat(3) { dot ->
-            Box(
-                Modifier.size(7.dp).graphicsLayer {
-                    val at = (time - dot * Motion.TYPING_STAGGER_MS / Motion.TYPING_MS.toFloat() + 1f) % 1f
-                    // Up and down during the first half of the loop, then rest.
-                    val lift = if (at < 0.5f) kotlin.math.sin(at * 2 * Math.PI).toFloat() else 0f
-                    alpha = 0.3f + 0.7f * lift
-                    translationY = if (reduced) 0f else -3.dp.toPx() * lift
-                }.clip(CircleShape).background(color),
-            )
-        }
     }
 }
 
@@ -137,7 +109,7 @@ private class Arrivals(var seen: Int) {
 @Composable
 fun AnswerText(text: String, streaming: Boolean, modifier: Modifier = Modifier) {
     val ink = MaterialTheme.colorScheme.onSurface
-    val accent = MaterialTheme.colorScheme.primary
+    val accent = MaterialTheme.colorScheme.link
     val answer = remember(text, accent) { markdown(text, accent) }
     val arrivals = remember { Arrivals(if (streaming) 0 else answer.length) }
     var now by remember { mutableLongStateOf(0L) }

@@ -15,8 +15,11 @@ import com.stripcheck.app.data.alerts.monthLabel
 import com.stripcheck.app.data.alerts.parseMonth
 import com.stripcheck.app.data.db.AlertHit
 import com.stripcheck.app.data.db.Member
+import com.stripcheck.app.data.match.BatchCompare
 import com.stripcheck.app.data.match.FailureReason
+import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.ResultState
+import com.stripcheck.app.ui.components.Tint
 import com.stripcheck.app.ui.theme.failed
 import com.stripcheck.app.ui.theme.notListed
 import com.stripcheck.app.ui.theme.possible
@@ -42,9 +45,9 @@ fun stateShort(state: ResultState) = when (state) {
 }
 
 fun stateIcon(state: ResultState) = when (state) {
-    ResultState.FAILED, ResultState.SPURIOUS -> R.drawable.ic_error_fill
-    ResultState.POSSIBLE -> R.drawable.ic_help_fill
-    ResultState.NOT_LISTED -> R.drawable.ic_info_fill
+    ResultState.FAILED, ResultState.SPURIOUS -> R.drawable.ln_failed
+    ResultState.POSSIBLE -> R.drawable.ln_possible
+    ResultState.NOT_LISTED -> R.drawable.ln_info
 }
 
 @Composable
@@ -62,11 +65,57 @@ fun kindName(kind: String) = when (kind) {
     else -> R.string.kind_central
 }
 
+fun stateTint(state: ResultState) = when (state) {
+    ResultState.FAILED, ResultState.SPURIOUS -> Tint.FAILED
+    ResultState.POSSIBLE -> Tint.POSSIBLE
+    ResultState.NOT_LISTED -> Tint.NOT_LISTED
+}
+
+/** What the result page says in large letters. For a possible match it names what to compare. */
+@StringRes
+fun verdict(check: CheckResult): Int {
+    val hit = check.top
+    return when {
+        check.state != ResultState.POSSIBLE || hit == null -> stateTitle(check.state)
+        hit.kind == MatchKind.EXACT -> R.string.state_possible_name
+        BatchCompare.onlySwap(check.query.batch, hit.hit.row.batchRaw) != null -> R.string.state_possible_one
+        else -> R.string.state_possible
+    }
+}
+
+/** "Letter O", "Zero", "Digit 5". */
+fun Context.characterName(c: Char): String = when {
+    c == '0' -> getString(R.string.char_zero)
+    c == '1' -> getString(R.string.char_one)
+    c.isDigit() -> getString(R.string.char_digit, c.toString())
+    else -> getString(R.string.char_letter, c.uppercase())
+}
+
 /** "October 2026", or the text itself when it is not a month. */
 fun Context.month(text: String, full: Boolean = true) = parseMonth(text)?.let { monthLabel(it, language, full) } ?: text
 
 /** "October 2026, state laboratories". */
 fun Context.listName(hit: AlertHit) = getString(R.string.month_and_kind, month(hit.month), getString(kindName(hit.kind)))
+
+/** "State laboratories’ list, October 2026". */
+fun Context.listTitle(month: String, kind: String): String = getString(
+    when (kind) {
+        "state" -> R.string.list_title_state
+        "spurious" -> R.string.list_title_spurious
+        else -> R.string.list_title_central
+    },
+    month(month),
+)
+
+/** "October 2026 state list". */
+fun Context.listShort(month: String, kind: String): String = getString(
+    when (kind) {
+        "state" -> R.string.list_short_state
+        "spurious" -> R.string.list_short_spurious
+        else -> R.string.list_short_central
+    },
+    month(month),
+)
 
 /** Which months the app holds. Goes with every "not listed" answer. */
 fun Context.coverageText(coverage: Coverage): String {
@@ -104,7 +153,7 @@ fun Context.reasons(hit: AlertHit): List<String> {
     return found.map { getString(reasonText(it)) }.ifEmpty { listOf(getString(R.string.reason_unknown)) }
 }
 
-/** The family member's name, or the relation in the app's language ("Maa", "Papa", "Me"). */
+/** The family member's name, or the relation in the app's language ("Mom", "Dad", "Me"). */
 fun relationName(words: Context, relation: String, name: String): String = name.ifBlank {
     words.getString(
         when (relation) {
@@ -121,7 +170,7 @@ fun Context.memberName(member: Member) = relationName(this, member.relation, mem
 /** The whole result as sentences, for "Read aloud". */
 fun Context.spokenResult(check: CheckResult): String {
     val hit = check.top?.hit
-    val lines = mutableListOf(getString(stateTitle(check.state)))
+    val lines = mutableListOf(getString(verdict(check)))
     if (hit == null) {
         lines += getString(R.string.not_listed_explained)
         lines += coverageText(check.coverage)
@@ -134,6 +183,20 @@ fun Context.spokenResult(check: CheckResult): String {
         lines += getString(R.string.step_show)
     }
     return lines.joinToString(". ") { it.trimEnd('.', '।') } + "."
+}
+
+/** The result as a message, for sharing. */
+fun Context.sharedResult(check: CheckResult): String {
+    val hit = check.top?.hit ?: return listOf(
+        "StripCheck", getString(stateTitle(check.state)), getString(R.string.batch_is, check.query.batch), "",
+        getString(R.string.not_listed_explained), coverageText(check.coverage),
+    ).joinToString("\n")
+    return listOf(
+        "StripCheck", getString(verdict(check)), "",
+        hit.medicineName, getString(R.string.batch_is, hit.row.batchRaw), hit.row.maker,
+        *reasons(hit).toTypedArray(), getString(R.string.lab_words, hit.row.result), "",
+        listTitle(hit.month, hit.kind), hit.sourceUrl, "", getString(R.string.keep_taking),
+    ).joinToString("\n")
 }
 
 val words: Context

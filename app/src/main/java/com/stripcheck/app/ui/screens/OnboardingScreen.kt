@@ -34,12 +34,16 @@ import com.stripcheck.app.AppContainer
 import com.stripcheck.app.R
 import com.stripcheck.app.ui.components.AppButton
 import com.stripcheck.app.ui.components.AppCard
+import com.stripcheck.app.ui.components.Backdrop
 import com.stripcheck.app.ui.components.ButtonKind
 import com.stripcheck.app.ui.components.IconDisc
 import com.stripcheck.app.ui.components.ListRow
+import com.stripcheck.app.ui.components.Mark
 import com.stripcheck.app.ui.components.RowDivider
+import com.stripcheck.app.ui.components.Scene
 import com.stripcheck.app.ui.theme.AppShapes
 import com.stripcheck.app.ui.theme.LocalReducedMotion
+import com.stripcheck.app.ui.theme.Palette
 import com.stripcheck.app.ui.theme.Space
 import com.stripcheck.app.ui.theme.body
 import com.stripcheck.app.ui.theme.largeTitle
@@ -58,9 +62,8 @@ fun OnboardingScreen(app: AppContainer, onDone: () -> Unit) {
     fun go(page: Int) = scope.launch { if (reduced) pager.scrollToPage(page) else pager.animateScrollToPage(page) }
     BackHandler(pager.currentPage > 0) { go(pager.currentPage - 1) }
 
-    Column(
-        Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding().imePadding(),
-        horizontalAlignment = Alignment.CenterHorizontally,
+    Scene(Backdrop.HOME) { Column(
+        Modifier.fillMaxSize().statusBarsPadding().navigationBarsPadding().imePadding(), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         HorizontalPager(pager, Modifier.weight(1f)) { page ->
             Column(
@@ -69,32 +72,35 @@ fun OnboardingScreen(app: AppContainer, onDone: () -> Unit) {
             ) {
                 when (page) {
                     0 -> {
-                        Heading(R.drawable.ic_medication_fill, R.string.welcome_title, R.string.welcome_text)
+                        Mark(size = 84.dp, busy = pager.currentPage == 0)
+                        Heading(R.string.welcome_title, R.string.welcome_text)
                         AppCard(padding = 0.dp) {
-                            ListRow(stringResource(R.string.welcome_check), icon = R.drawable.ic_qr_code_scanner)
-                            RowDivider(48.dp)
-                            ListRow(stringResource(R.string.welcome_ask), icon = R.drawable.ic_chat_bubble)
-                            RowDivider(48.dp)
-                            ListRow(stringResource(R.string.welcome_watch), icon = R.drawable.ic_notifications_active)
+                            ListRow(stringResource(R.string.welcome_check), icon = R.drawable.ln_scan)
+                            RowDivider()
+                            ListRow(stringResource(R.string.welcome_ask), icon = R.drawable.ln_chat)
+                            RowDivider()
+                            ListRow(stringResource(R.string.welcome_watch), icon = R.drawable.ln_bell)
                         }
                         LanguagePicker(Modifier.fillMaxWidth())
                     }
                     1 -> {
-                        Heading(R.drawable.ic_info_fill, R.string.limits_title, R.string.limits_text, blue = true)
+                        IconDisc(R.drawable.ln_info, MaterialTheme.colorScheme.notListed, size = 72.dp)
+                        Heading(R.string.limits_title, R.string.limits_text)
                         AppCard(padding = 0.dp) {
-                            ListRow(stringResource(R.string.limits_sampled), icon = R.drawable.ic_science)
-                            RowDivider(48.dp)
-                            ListRow(stringResource(R.string.keep_taking), icon = R.drawable.ic_medication)
-                            RowDivider(48.dp)
-                            ListRow(stringResource(R.string.limits_offline), icon = R.drawable.ic_wifi_off)
+                            ListRow(stringResource(R.string.limits_sampled), icon = R.drawable.ln_flask)
+                            RowDivider()
+                            ListRow(stringResource(R.string.keep_taking), icon = R.drawable.ln_care)
+                            RowDivider()
+                            ListRow(stringResource(R.string.limits_offline), icon = R.drawable.ln_offline)
                         }
                     }
                     else -> {
-                        Heading(R.drawable.ic_notifications_active_fill, R.string.ready_title, R.string.ready_text)
-                        AppButton(stringResource(R.string.allow_notifications), { notify {} }, Modifier.fillMaxWidth(), ButtonKind.TINTED, R.drawable.ic_notifications)
-                        if (!app.keys.hasBuiltInKey) AppCard {
-                            Text(stringResource(R.string.key_onboarding), Modifier.padding(bottom = 12.dp), style = MaterialTheme.typography.subhead)
-                            KeyForm(app, onDone)
+                        IconDisc(R.drawable.ln_bell, Palette.turmeric, size = 72.dp, tint = Palette.ink)
+                        Heading(R.string.ready_title, R.string.ready_text)
+                        AppButton(stringResource(R.string.allow_notifications), { notify {} }, Modifier.fillMaxWidth(), ButtonKind.GLASS, R.drawable.ln_bell)
+                        if (!app.keys.hasBuiltInKey) {
+                            Text(stringResource(R.string.key_onboarding), Modifier.padding(horizontal = 6.dp), style = MaterialTheme.typography.subhead)
+                            AppCard { KeyForm(app) }
                         }
                     }
                 }
@@ -102,7 +108,7 @@ fun OnboardingScreen(app: AppContainer, onDone: () -> Unit) {
         }
         Row(Modifier.padding(12.dp).clearAndSetSemantics {}, Arrangement.spacedBy(8.dp)) {
             repeat(3) {
-                Box(Modifier.size(8.dp).clip(AppShapes.pill).background(if (it == pager.currentPage) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.separator))
+                Box(Modifier.size(8.dp).clip(AppShapes.pill).background(if (it == pager.currentPage) Palette.ink else MaterialTheme.colorScheme.separator))
             }
         }
         val last = pager.currentPage == 2
@@ -110,12 +116,11 @@ fun OnboardingScreen(app: AppContainer, onDone: () -> Unit) {
             stringResource(if (last) R.string.start else R.string.continue_), { if (last) onDone() else go(pager.currentPage + 1) },
             Modifier.padding(horizontal = 24.dp).padding(bottom = Space.screen).widthIn(max = 560.dp).fillMaxWidth(),
         )
-    }
+    } }
 }
 
 @Composable
-private fun Heading(icon: Int, title: Int, text: Int, blue: Boolean = false) {
-    IconDisc(icon, if (blue) MaterialTheme.colorScheme.notListed else MaterialTheme.colorScheme.primary, size = 72.dp)
+private fun Heading(title: Int, text: Int) {
     Text(stringResource(title), Modifier.semantics { heading() }, style = MaterialTheme.typography.largeTitle)
     Text(stringResource(text), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.body)
 }

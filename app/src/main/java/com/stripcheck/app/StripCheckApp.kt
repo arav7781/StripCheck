@@ -19,6 +19,6 @@ class StripCheckApp : Application() {
         }
         container.scope.launch { container.photos.checkVisionModel() }
         container.scope.launch { container.notifier.createChannel() }
-        AlertUpdateWorker.schedule(this)
+        container.scope.launch { AlertUpdateWorker.schedule(this@StripCheckApp, container.settings.current().watch) }
     }
 }

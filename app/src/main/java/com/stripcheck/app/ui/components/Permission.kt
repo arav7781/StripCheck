@@ -55,7 +55,7 @@ fun rememberPermission(permission: String, @StringRes title: Int, @StringRes rea
     }
     AppSheet(explain, { explain = false }, stringResource(title)) {
         Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
-            IconDisc(icon, MaterialTheme.colorScheme.primary)
+            IconDisc(icon, MaterialTheme.colorScheme.primary, tint = MaterialTheme.colorScheme.onPrimary)
             Text(stringResource(reason), Modifier.weight(1f), style = MaterialTheme.typography.body)
         }
         AppButton(

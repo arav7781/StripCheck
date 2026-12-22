@@ -58,7 +58,7 @@ import com.stripcheck.app.ui.theme.LocalReducedMotion
 import com.stripcheck.app.ui.theme.Motion
 import com.stripcheck.app.ui.theme.Space
 import com.stripcheck.app.ui.theme.separator
-import com.stripcheck.app.ui.theme.title2
+import com.stripcheck.app.ui.theme.serif
 import kotlinx.coroutines.launch
 
 /** A bottom sheet with the app's own motion. Material's sheet has a fixed one. */
@@ -95,7 +95,7 @@ fun AppSheet(open: Boolean, onClose: () -> Unit, title: String, content: @Compos
                 else scope.launch { Animatable(pulled).animateTo(0f, Motion.default()) { pulled = value } }
             },
         )
-        Box(Modifier.fillMaxSize()) {
+        NoScene { Box(Modifier.fillMaxSize()) {
             Box(
                 Modifier.fillMaxSize().drawBehind { drawRect(black, alpha = Motion.SCRIM_ALPHA * scrim.value) }
                     .pointerInput(Unit) { detectTapGestures { onClose() } },
@@ -116,9 +116,9 @@ fun AppSheet(open: Boolean, onClose: () -> Unit, title: String, content: @Compos
                 Box(pull.fillMaxWidth().padding(start = Space.screen + 4.dp, end = 4.dp)) {
                     Text(
                         title, Modifier.align(Alignment.CenterStart).padding(end = 52.dp).semantics { heading() },
-                        style = MaterialTheme.typography.title2,
+                        style = MaterialTheme.typography.serif,
                     )
-                    IconButton(R.drawable.ic_close, stringResource(R.string.close), onClose, Modifier.align(Alignment.CenterEnd))
+                    IconButton(R.drawable.ln_close, stringResource(R.string.close), onClose, Modifier.align(Alignment.CenterEnd))
                 }
                 Column(
                     Modifier.fillMaxWidth().verticalScroll(rememberScrollState())
@@ -127,7 +127,7 @@ fun AppSheet(open: Boolean, onClose: () -> Unit, title: String, content: @Compos
                     Arrangement.spacedBy(Space.betweenCards), content = content,
                 )
             }
-        }
+        } }
     }
 }
 

@@ -4,6 +4,7 @@ import android.Manifest
 import android.net.Uri
 import android.util.Size
 import android.view.ViewGroup
+import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -17,6 +18,7 @@ import androidx.camera.mlkit.vision.MlKitAnalyzer
 import androidx.camera.view.CameraController
 import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
+import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.RepeatMode
@@ -27,20 +29,19 @@ import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -51,31 +52,37 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
+import androidx.compose.ui.geometry.RoundRect
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.StrokeCap
-import androidx.compose.ui.graphics.StrokeJoin
+import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.LiveRegionMode
-import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
 import androidx.core.net.toUri
+import androidx.core.view.WindowCompat
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.viewModelScope
@@ -91,31 +98,41 @@ import com.stripcheck.app.ml.CodeParser
 import com.stripcheck.app.ml.StripFields
 import com.stripcheck.app.ml.StripParser
 import com.stripcheck.app.nav.ResultRoute
+import com.stripcheck.app.nav.product
 import com.stripcheck.app.nav.query
 import com.stripcheck.app.nav.route
 import com.stripcheck.app.ui.components.AppButton
+import com.stripcheck.app.ui.components.AppIcon
 import com.stripcheck.app.ui.components.AppSheet
+import com.stripcheck.app.ui.components.Backdrop
 import com.stripcheck.app.ui.components.ButtonKind
-import com.stripcheck.app.ui.components.EmptyState
-import com.stripcheck.app.ui.components.IconButton
-import com.stripcheck.app.ui.components.LocalBottomSpace
-import com.stripcheck.app.ui.components.PillButton
+import com.stripcheck.app.ui.components.GlassButton
+import com.stripcheck.app.ui.components.IconDisc
+import com.stripcheck.app.ui.components.Mark
+import com.stripcheck.app.ui.components.PageBar
 import com.stripcheck.app.ui.components.ResultCard
-import com.stripcheck.app.ui.components.SegmentedControl
+import com.stripcheck.app.ui.components.Scene
+import com.stripcheck.app.ui.components.clay
+import com.stripcheck.app.ui.components.darkGlass
 import com.stripcheck.app.ui.components.pressable
 import com.stripcheck.app.ui.components.rememberLast
 import com.stripcheck.app.ui.components.rememberPermission
 import com.stripcheck.app.ui.components.shimmer
+import com.stripcheck.app.ui.components.systemBottom
 import com.stripcheck.app.ui.theme.AppShapes
 import com.stripcheck.app.ui.theme.LocalHaptics
 import com.stripcheck.app.ui.theme.LocalReducedMotion
 import com.stripcheck.app.ui.theme.Motion
+import com.stripcheck.app.ui.theme.Palette
 import com.stripcheck.app.ui.theme.Space
+import com.stripcheck.app.ui.theme.batchStyle
+import com.stripcheck.app.ui.theme.body
+import com.stripcheck.app.ui.theme.footnote
 import com.stripcheck.app.ui.theme.headline
-import com.stripcheck.app.ui.theme.subhead
+import com.stripcheck.app.ui.theme.serif
+import java.io.File
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import java.io.File
 
 class ScanViewModel(private val app: AppContainer) : ViewModel() {
     val capture = StripCapture(app.photos, viewModelScope)
@@ -134,11 +151,11 @@ class ScanViewModel(private val app: AppContainer) : ViewModel() {
 }
 
 @Composable
-fun ScanScreen(app: AppContainer, onResult: (ResultRoute) -> Unit) {
+fun ScanScreen(app: AppContainer, onBack: () -> Unit, onResult: (ResultRoute) -> Unit) {
     val vm = viewModel { ScanViewModel(app) }
     val capture = vm.capture
-    Scanner(app, capture)
-    ConfirmSheet(capture.confirm, capture::close) { items ->
+    Scanner(app, capture, onBack)
+    DetailsOverlay(capture.confirm, capture::close) { items ->
         val photo = capture.confirm?.photo
         capture.close()
         if (items.size == 1) onResult(items[0].route(photo)) else vm.checkAll(items)
@@ -149,46 +166,54 @@ fun ScanScreen(app: AppContainer, onResult: (ResultRoute) -> Unit) {
     }
 }
 
-private enum class ScanMode { CODE, TEXT }
+/** What the camera sees right now. [seen] counts the pictures in a row that said the same. */
+private data class Sighting(val fields: StripFields, val box: Rect, val isCode: Boolean, val seen: Int)
+
+/** Printed text jumps about between pictures. It counts once two in a row agree. */
+private const val SURE = 2
 
 /** The live camera with everything on top of it. The chat opens the same view to photograph a strip. */
 @Composable
-fun Scanner(app: AppContainer, capture: StripCapture, onBack: (() -> Unit)? = null) {
-    var mode by rememberSaveable { mutableStateOf(ScanMode.CODE) }
+fun Scanner(app: AppContainer, capture: StripCapture, onBack: () -> Unit) {
     var torch by remember { mutableStateOf(false) }
-    val camera = rememberPermission(Manifest.permission.CAMERA, R.string.camera_title, R.string.camera_reason, R.drawable.ic_photo_camera)
+    val camera = rememberPermission(Manifest.permission.CAMERA, R.string.camera_title, R.string.camera_reason, R.drawable.ln_camera)
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { it?.let(capture::read) }
     val pick = { gallery.launch(PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly)) }
     val controller = rememberCamera(camera.granted)
     val haptics = LocalHaptics.current
-    var found by remember { mutableStateOf<Pair<StripFields, Rect>?>(null) }
+    var sighting by remember { mutableStateOf<Sighting?>(null) }
+    val found = sighting?.takeIf { it.isCode || it.seen >= SURE }
     LaunchedEffect(torch, camera.granted) { if (camera.granted) controller.enableTorch(torch) }
     // After the user closes the details, the same code may still be in view. Leave it alone for a moment.
     var justClosed by remember { mutableStateOf("") }
-    LaunchedEffect(mode, capture.busy) {
+    LaunchedEffect(capture.busy) {
         if (!capture.busy) {
-            justClosed = found?.first?.raw.orEmpty()
-            found = null
+            justClosed = sighting?.fields?.raw.orEmpty()
+            sighting = null
             delay(3000)
             justClosed = ""
         }
     }
+    LightStatusIcons(capture.confirm == null)
 
-    LiveReader(app, controller, mode, active = camera.granted && !capture.busy) { fields, box ->
-        if (fields.raw.isNotEmpty() && fields.raw == justClosed) return@LiveReader
-        val before = found?.first?.batch
-        if (found == null || before != fields.batch) haptics.confirm()
-        found = fields to box
+    LiveReader(app, controller, active = camera.granted && !capture.busy) { fields, box, isCode ->
+        val before = sighting
+        if (isCode && fields.raw.isNotEmpty() && fields.raw == justClosed) return@LiveReader
+        // A code says more than print, so print next to it does not replace it.
+        if (!isCode && before?.isCode == true) return@LiveReader
+        val same = before != null && before.isCode == isCode && BatchNormalizer.norm(before.fields.batch) == BatchNormalizer.norm(fields.batch)
+        val now = Sighting(fields, box, isCode, if (same) before.seen + 1 else 1)
+        if (if (isCode) !same else now.seen == SURE) haptics.confirm()
+        sighting = now
     }
-    // A code opens the details by itself, once the brackets have closed on it. Printed text still needs the photo.
-    LaunchedEffect(found?.first?.raw, mode) {
-        val fields = found?.first ?: return@LaunchedEffect
-        if (mode != ScanMode.CODE) return@LaunchedEffect
+    // A code opens the details by itself, once the frame has closed on it. Print waits for the button.
+    LaunchedEffect(found?.takeIf { it.isCode }?.fields?.raw) {
+        val code = found?.takeIf { it.isCode } ?: return@LaunchedEffect
         delay(Motion.BRACKET_SNAP_MS + 200L)
-        capture.code(fields)
+        capture.code(code.fields)
     }
 
-    Box(Modifier.fillMaxSize().background(Color.Black)) {
+    Scene(Backdrop.SCAN) {
         if (camera.granted) {
             AndroidView(
                 { context ->
@@ -201,62 +226,93 @@ fun Scanner(app: AppContainer, capture: StripCapture, onBack: (() -> Unit)? = nu
                 },
                 Modifier.fillMaxSize(),
             )
-            Brackets(found?.second)
+            Lens(found?.box)
         }
-        Column(
-            Modifier.fillMaxSize().statusBarsPadding().padding(bottom = LocalBottomSpace.current).padding(horizontal = Space.screen, vertical = 8.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(8.dp), Alignment.CenterVertically) {
-                if (onBack != null) IconButton(R.drawable.ic_arrow_back, stringResource(R.string.back), onBack, tint = Color.White)
-                SegmentedControl(
-                    listOf(ScanMode.CODE to stringResource(R.string.mode_barcode), ScanMode.TEXT to stringResource(R.string.mode_text)),
-                    mode, { mode = it }, Modifier.weight(1f),
-                )
-                IconButton(
-                    if (torch) R.drawable.ic_flashlight_on_fill else R.drawable.ic_flashlight_off,
-                    stringResource(if (torch) R.string.torch_off else R.string.torch_on), { torch = !torch }, tint = Color.White, enabled = camera.granted,
+        Column(Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize()) {
+            PageBar("", onBack, dark = true, live = camera.granted) {
+                GlassButton(
+                    R.drawable.ln_torch, stringResource(if (torch) R.string.torch_off else R.string.torch_on), { torch = !torch },
+                    dark = true, live = camera.granted, tint = if (torch) Palette.lamp else Color.White, enabled = camera.granted,
                 )
             }
-            Box(Modifier.weight(1f).fillMaxWidth(), Alignment.Center) {
-                if (!camera.granted) Column(Modifier.clip(AppShapes.card).background(MaterialTheme.colorScheme.surface).verticalScroll(rememberScrollState())) {
-                    EmptyState(R.drawable.ic_photo_camera, stringResource(R.string.camera_title), stringResource(R.string.camera_reason)) {
-                        AppButton(stringResource(R.string.allow_camera), { camera.ask {} })
-                    }
+            Text(
+                stringResource(R.string.scan_title), Modifier.padding(horizontal = Space.screen, vertical = 8.dp).semantics { heading() },
+                Palette.paper, style = MaterialTheme.typography.serif,
+            )
+            Box(Modifier.weight(1f).fillMaxWidth().padding(horizontal = Space.screen, vertical = 12.dp), Alignment.Center) {
+                if (!camera.granted) Column(
+                    Modifier.fillMaxWidth().darkGlass().verticalScroll(rememberScrollState()).padding(22.dp), Arrangement.spacedBy(12.dp), Alignment.CenterHorizontally,
+                ) {
+                    AppIcon(R.drawable.ln_camera, null, size = 34.dp, tint = Palette.paper)
+                    Text(stringResource(R.string.camera_reason), color = Palette.paper, style = MaterialTheme.typography.body, textAlign = TextAlign.Center)
+                    AppButton(stringResource(R.string.allow_camera), { camera.ask {} }, Modifier.fillMaxWidth())
                 }
             }
-            val hint = stringResource(
-                when {
-                    capture.failed -> R.string.photo_failed
-                    mode == ScanMode.CODE -> R.string.scan_hint_code
-                    found != null -> R.string.scan_hint_text_found
-                    else -> R.string.scan_hint_text
-                },
-            )
-            Text(
-                hint,
-                Modifier.semantics { liveRegion = LiveRegionMode.Polite }.clip(AppShapes.field).background(Color.Black.copy(alpha = 0.55f)).padding(horizontal = 14.dp, vertical = 8.dp),
-                Color.White, style = MaterialTheme.typography.subhead, textAlign = TextAlign.Center,
-            )
-            Row(Modifier.fillMaxWidth().widthIn(max = 480.dp).padding(vertical = 12.dp), Arrangement.SpaceEvenly, Alignment.CenterVertically) {
-                IconButton(R.drawable.ic_image, stringResource(R.string.from_gallery), pick, tint = Color.White)
-                Shutter(camera.granted && !capture.busy) { controller.photo(app, capture) }
-                Box(Modifier.size(Space.touch))
-            }
-            PillButton(stringResource(R.string.type_instead), capture::type, kind = ButtonKind.FILLED, icon = R.drawable.ic_keyboard)
+            ScanPanel(found, capture, camera.granted, pick) { if (found != null) capture.code(found.fields) else controller.photo(app, capture) }
         }
-        capture.reading?.let { Reading(it, Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.7f)), capture::close) }
+        capture.reading?.let { Reading(it, Modifier.fillMaxSize().background(Palette.night.copy(alpha = 0.88f)), capture::close) }
     }
 }
 
+/** What was read, and the three ways to go on: a photo from the gallery, the camera, or typing. */
 @Composable
-private fun Shutter(enabled: Boolean, onClick: () -> Unit) {
-    val label = stringResource(R.string.take_photo)
-    val alpha = if (enabled) 1f else 0.4f
-    Box(
-        Modifier.size(76.dp).pressable(enabled, onClick = onClick).semantics { contentDescription = label }
-            .border(4.dp, Color.White.copy(alpha = alpha), CircleShape).padding(8.dp).background(Color.White.copy(alpha = alpha), CircleShape),
-    )
+private fun ColumnScope.ScanPanel(found: Sighting?, capture: StripCapture, live: Boolean, onGallery: () -> Unit, onMain: () -> Unit) {
+    val small = MaterialTheme.typography.footnote.copy(fontWeight = FontWeight.SemiBold)
+    val side = @Composable { icon: Int, text: Int, onClick: () -> Unit ->
+        Column(
+            Modifier.weight(1f).heightIn(min = Space.touch).pressable(onClick = onClick), Arrangement.spacedBy(5.dp, Alignment.CenterVertically), Alignment.CenterHorizontally,
+        ) {
+            AppIcon(icon, null, size = 24.dp, tint = Palette.paper)
+            Text(stringResource(text), color = Palette.paper, style = small, textAlign = TextAlign.Center)
+        }
+    }
+    Column(
+        Modifier.padding(horizontal = Space.screen).padding(bottom = systemBottom() + 16.dp).fillMaxWidth().darkGlass(live = live).padding(18.dp),
+        Arrangement.spacedBy(16.dp),
+    ) {
+        val status = when {
+            capture.failed -> R.string.photo_failed
+            found != null -> R.string.batch_read
+            live -> R.string.scan_looking
+            else -> R.string.scan_without_camera
+        }
+        Row(Modifier.fillMaxWidth().semantics(mergeDescendants = true) { liveRegion = LiveRegionMode.Polite }, Arrangement.spacedBy(12.dp), Alignment.CenterVertically) {
+            if (found != null) IconDisc(R.drawable.ln_check, Palette.turmeric, size = 42.dp, tint = Palette.ink)
+            else Mark(size = 42.dp, busy = live && !capture.busy, lens = Palette.paper)
+            Column(Modifier.weight(1f)) {
+                if (found != null) Text(found.fields.batch.ifBlank { found.fields.product }, color = Palette.paper, style = batchStyle(19), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(stringResource(status), color = Palette.nightText, style = MaterialTheme.typography.footnote)
+            }
+        }
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            side(R.drawable.ln_gallery, R.string.gallery, onGallery)
+            val enabled = found != null || (live && !capture.busy)
+            Box(Modifier.size(78.dp).pressable(enabled, onClick = onMain).graphicsLayer { alpha = if (enabled) 1f else 0.45f }.clay(), Alignment.Center) {
+                AppIcon(
+                    if (found != null) R.drawable.ln_arrow else R.drawable.ln_camera, stringResource(if (found != null) R.string.use_reading else R.string.take_photo),
+                    size = 28.dp, tint = Palette.ink,
+                )
+            }
+            side(R.drawable.ln_keyboard, R.string.type_instead, capture::type)
+        }
+        Text(stringResource(R.string.scan_reads), Modifier.fillMaxWidth(), Palette.nightText, style = MaterialTheme.typography.footnote, textAlign = TextAlign.Center)
+    }
+}
+
+/** White clock and icons over the camera, dark ones again when the page closes. */
+@Composable
+private fun LightStatusIcons(on: Boolean) {
+    val view = LocalView.current
+    val window = LocalActivity.current?.window ?: return
+    DisposableEffect(window, on) {
+        val bars = WindowCompat.getInsetsController(window, view)
+        bars.isAppearanceLightStatusBars = !on
+        bars.isAppearanceLightNavigationBars = !on
+        onDispose {
+            bars.isAppearanceLightStatusBars = true
+            bars.isAppearanceLightNavigationBars = true
+        }
+    }
 }
 
 /** The photo with a light sweeping over it, until its details are ready. */
@@ -264,8 +320,9 @@ private fun Shutter(enabled: Boolean, onClick: () -> Unit) {
 private fun Reading(photo: Uri, modifier: Modifier, onCancel: () -> Unit) {
     Column(modifier, Arrangement.spacedBy(16.dp, Alignment.CenterVertically), Alignment.CenterHorizontally) {
         AsyncImage(photo, null, Modifier.size(260.dp).clip(AppShapes.card).shimmer(), contentScale = ContentScale.Crop)
-        Text(stringResource(R.string.reading_strip), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Color.White, style = MaterialTheme.typography.headline)
-        PillButton(stringResource(R.string.cancel), onCancel)
+        Mark(size = 56.dp, busy = true, lens = Palette.paper)
+        Text(stringResource(R.string.reading_strip), Modifier.semantics { liveRegion = LiveRegionMode.Polite }, Palette.paper, style = MaterialTheme.typography.headline)
+        AppButton(stringResource(R.string.cancel), onCancel, Modifier.widthIn(min = 160.dp), ButtonKind.GLASS)
     }
 }
 
@@ -301,19 +358,20 @@ private fun LifecycleCameraController.photo(app: AppContainer, capture: StripCap
     )
 }
 
-/** Reads codes or print from the live preview. Boxes come back in the preview's own pixels. */
+/** Reads codes and print from the live preview. Boxes come back in the preview's own pixels. */
 @Composable
-private fun LiveReader(app: AppContainer, camera: LifecycleCameraController, mode: ScanMode, active: Boolean, onFound: (StripFields, Rect) -> Unit) {
+private fun LiveReader(app: AppContainer, camera: LifecycleCameraController, active: Boolean, onFound: (StripFields, Rect, Boolean) -> Unit) {
     val context = LocalContext.current
     val report by rememberUpdatedState(onFound)
-    DisposableEffect(camera, mode, active) {
+    DisposableEffect(camera, active) {
         if (active) {
             val codes = app.photos.codes.scanner
             val print = app.photos.print.latin
             val main = ContextCompat.getMainExecutor(context)
-            val analyzer = MlKitAnalyzer(listOf(if (mode == ScanMode.CODE) codes else print), ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED, main) { result ->
-                if (mode == ScanMode.CODE) result.getValue(codes)?.let(::firstCode)?.let { report(it.first, it.second) }
-                else result.getValue(print)?.let(::batchLine)?.let { report(it.first, it.second) }
+            val analyzer = MlKitAnalyzer(listOf(codes, print), ImageAnalysis.COORDINATE_SYSTEM_VIEW_REFERENCED, main) { result ->
+                val code = result.getValue(codes)?.let(::firstCode)
+                if (code != null) report(code.first, code.second, true)
+                else result.getValue(print)?.let(::batchLine)?.let { report(it.first, it.second, false) }
             }
             camera.setImageAnalysisAnalyzer(main, analyzer)
         }
@@ -336,35 +394,39 @@ private fun batchLine(text: ReadText): Pair<StripFields, Rect>? {
 
 private fun android.graphics.Rect.toCompose() = Rect(left.toFloat(), top.toFloat(), right.toFloat(), bottom.toFloat())
 
-/** Four corners that breathe while searching and close on the code when it is found. */
+/** The glass to hold the batch number in. It breathes while searching and closes on what was read. */
 @Composable
-private fun Brackets(target: Rect?) = BoxWithConstraints(Modifier.fillMaxSize()) {
+private fun Lens(target: Rect?) = BoxWithConstraints(Modifier.fillMaxSize()) {
     val density = LocalDensity.current
     val width = constraints.maxWidth.toFloat()
     val height = constraints.maxHeight.toFloat()
-    val side = minOf(width * 0.72f, height * 0.4f)
-    val idle = Rect(Offset(width / 2, height * 0.42f), side / 2)
-    val gap = with(density) { 10.dp.toPx() }
+    val idle = with(density) {
+        val half = Offset(minOf(width * 0.41f, 200.dp.toPx()), 52.dp.toPx())
+        val center = Offset(width / 2, height * 0.44f)
+        Rect(center - half, center + half)
+    }
+    val gap = with(density) { 12.dp.toPx() }
     val frame = remember { Animatable(idle, Rect.VectorConverter) }
     val reduced = LocalReducedMotion.current
     LaunchedEffect(target, idle) { frame.animateTo(target?.inflate(gap) ?: idle, tween(Motion.BRACKET_SNAP_MS, easing = Motion.ios)) }
-    val loop = rememberInfiniteTransition(label = "brackets")
+    val loop = rememberInfiniteTransition(label = "lens")
     val pulse by loop.animateFloat(
-        1f, Motion.BRACKET_SCALE, infiniteRepeatable(tween(Motion.BRACKET_PULSE_MS / 2, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "brackets",
+        1f, Motion.BRACKET_SCALE, infiniteRepeatable(tween(Motion.BRACKET_PULSE_MS / 2, easing = FastOutSlowInEasing), RepeatMode.Reverse), label = "lens",
     )
-    val color = if (target == null) Color.White else MaterialTheme.colorScheme.primary
+    val edge by animateColorAsState(if (target == null) Color.White else Palette.clay, label = "edge")
     Canvas(Modifier.fillMaxSize()) {
         val scale = if (target == null && !reduced) pulse else 1f
         val center = frame.value.center
         val half = Offset(frame.value.width, frame.value.height) * (scale / 2)
-        val r = Rect(center - half, center + half)
-        val arm = minOf(28.dp.toPx(), r.width / 3, r.height / 3)
-        val path = Path().apply {
-            moveTo(r.left, r.top + arm); lineTo(r.left, r.top); lineTo(r.left + arm, r.top)
-            moveTo(r.right - arm, r.top); lineTo(r.right, r.top); lineTo(r.right, r.top + arm)
-            moveTo(r.right, r.bottom - arm); lineTo(r.right, r.bottom); lineTo(r.right - arm, r.bottom)
-            moveTo(r.left + arm, r.bottom); lineTo(r.left, r.bottom); lineTo(r.left, r.bottom - arm)
+        val box = Rect(center - half, center + half)
+        val round = CornerRadius(minOf(box.height / 2, 40.dp.toPx()))
+        val hole = Path().apply {
+            fillType = PathFillType.EvenOdd
+            addRect(Rect(Offset.Zero, size))
+            addRoundRect(RoundRect(box, round))
         }
-        drawPath(path, color, style = Stroke(4.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round))
+        drawPath(hole, Palette.night.copy(alpha = 0.55f))
+        drawRoundRect(Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.18f), Color.Transparent), box.top, box.bottom), box.topLeft, box.size, round)
+        drawRoundRect(edge, box.topLeft, box.size, round, Stroke(3.5.dp.toPx()))
     }
 }

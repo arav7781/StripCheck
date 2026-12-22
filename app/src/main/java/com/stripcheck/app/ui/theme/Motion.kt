@@ -42,8 +42,11 @@ object Motion {
     const val MESSAGE_RISE_DP = 8
     const val MESSAGE_SCALE = 0.96f
 
-    const val TYPING_MS = 1200
-    const val TYPING_STAGGER_MS = 150
+    // The lens of the logo while an answer is on its way.
+    const val LENS_MOVE_MS = 420
+    const val LENS_REST_MS = 240L
+    const val LENS_HOME_MS = 520
+
     const val STREAM_BATCH_MS = 33L
     const val STREAM_FADE_MS = 120
     const val CARET_MS = 530

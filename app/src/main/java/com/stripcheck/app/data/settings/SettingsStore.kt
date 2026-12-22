@@ -14,6 +14,8 @@ private val Context.store by preferencesDataStore("settings")
 data class Settings(
     val onboarded: Boolean = false,
     val haptics: Boolean = true,
+    /** Look for new lists once a day. */
+    val watch: Boolean = true,
     val demoMode: Boolean = false,
     val demoMedicines: Set<Long> = emptySet(),
     val demoMembers: Set<Long> = emptySet(),
@@ -25,6 +27,7 @@ class SettingsStore(private val context: Context) {
         Settings(
             onboarded = p[ONBOARDED] ?: false,
             haptics = p[HAPTICS] ?: true,
+            watch = p[WATCH] ?: true,
             demoMode = p[DEMO] ?: false,
             demoMedicines = p[DEMO_MEDICINES].orEmpty().map(String::toLong).toSet(),
             demoMembers = p[DEMO_MEMBERS].orEmpty().map(String::toLong).toSet(),
@@ -36,6 +39,8 @@ class SettingsStore(private val context: Context) {
     suspend fun setOnboarded(done: Boolean) = put { it[ONBOARDED] = done }
 
     suspend fun setHaptics(on: Boolean) = put { it[HAPTICS] = on }
+
+    suspend fun setWatch(on: Boolean) = put { it[WATCH] = on }
 
     suspend fun setDemo(on: Boolean, medicines: Set<Long>, members: Set<Long>) = put {
         it[DEMO] = on
@@ -50,6 +55,7 @@ class SettingsStore(private val context: Context) {
     private companion object {
         val ONBOARDED = booleanPreferencesKey("onboarded")
         val HAPTICS = booleanPreferencesKey("haptics")
+        val WATCH = booleanPreferencesKey("daily_watch")
         val DEMO = booleanPreferencesKey("demo_mode")
         val DEMO_MEDICINES = stringSetPreferencesKey("demo_medicines")
         val DEMO_MEMBERS = stringSetPreferencesKey("demo_members")

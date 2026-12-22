@@ -3,7 +3,9 @@ package com.stripcheck.app
 import android.Manifest
 import android.app.LocaleManager
 import android.app.NotificationManager
+import android.content.ComponentName
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.Bitmap
 import android.os.Build
 import android.os.LocaleList
@@ -43,6 +45,12 @@ class Device(val compose: ComposeTestRule) {
         for (permission in listOfNotNull(Manifest.permission.CAMERA, Manifest.permission.RECORD_AUDIO, if (Build.VERSION.SDK_INT >= 33) Manifest.permission.POST_NOTIFICATIONS else null)) {
             instrumentation.uiAutomation.grantRuntimePermission(app.packageName, permission)
         }
+        // On the first launch after an install, AppCompat copies its own (empty) language setting over the system's.
+        // Marking that as done keeps a language that a test sets before the first launch.
+        app.packageManager.setComponentEnabledSetting(
+            ComponentName(app, "androidx.appcompat.app.AppLocalesMetadataHolderService"),
+            PackageManager.COMPONENT_ENABLED_STATE_ENABLED, PackageManager.DONT_KILL_APP,
+        )
         container.alerts.ensureSeeded()
         container.updates.stopDemo()
         val cabinet = container.db.cabinet()

@@ -1,35 +1,53 @@
 package com.stripcheck.app.ui.theme
 
 import androidx.compose.material3.ColorScheme
-import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
-private val LightSecondary = Color(0x993C3C43)
-private val DarkSecondary = Color(0x99EBEBF5)
+/** The colours of the design, by name. */
+object Palette {
+    val ivory = Color(0xFFF6F0E4)
+    val ink = Color(0xFF1F1B16)
+    val clay = Color(0xFFD97757)
+    val turmeric = Color(0xFFF0B44A)
+    val leaf = Color(0xFF2C7262)
+    val crimson = Color(0xFFA3142E)
+    val blue = Color(0xFF1F5FA8)
+    val bark = Color(0xFF574E43)
 
-val LightColors = lightColorScheme(
-    primary = Color(0xFF0A7C6E), onPrimary = Color.White,
-    primaryContainer = Color(0x1F0A7C6E), onPrimaryContainer = Color(0xFF0A7C6E),
-    secondary = Color(0xFF007AFF), onSecondary = Color.White,
-    tertiary = Color(0xFFFF9500), onTertiary = Color.Black,
-    error = Color(0xFFFF3B30), onError = Color.White,
-    background = Color(0xFFF2F2F7), onBackground = Color.Black,
-    surface = Color.White, onSurface = Color.Black, onSurfaceVariant = LightSecondary,
-    surfaceContainerHigh = Color.White, surfaceContainerHighest = Color(0xFFE5E5EA),
-    outline = LightSecondary, outlineVariant = Color(0xFFC6C6C8), scrim = Color.Black,
-)
+    /** Text and icons on ink. */
+    val paper = Color(0xFFFBF8F2)
 
-val DarkColors = darkColorScheme(
-    primary = Color(0xFF30C2AE), onPrimary = Color.Black,
-    primaryContainer = Color(0x3330C2AE), onPrimaryContainer = Color(0xFF30C2AE),
-    secondary = Color(0xFF0A84FF), onSecondary = Color.White,
-    tertiary = Color(0xFFFF9F0A), onTertiary = Color.Black,
-    error = Color(0xFFFF453A), onError = Color.White,
-    background = Color.Black, onBackground = Color.White,
-    surface = Color(0xFF1C1C1E), onSurface = Color.White, onSurfaceVariant = DarkSecondary,
-    surfaceContainerHigh = Color(0xFF2C2C2E), surfaceContainerHighest = Color(0xFF3A3A3C),
-    outline = DarkSecondary, outlineVariant = Color(0xFF38383A), scrim = Color.Black,
+    /** The one highlighted thing on ink. */
+    val lamp = Color(0xFFF8C868)
+
+    /** Links. Clay itself is too light to read as text. */
+    val rust = Color(0xFF8A3B1F)
+    val hint = Color(0xFF6B6155)
+
+    /** Glass where there is nothing to blur, and its edge. */
+    val glass = Color(0xFFFDFAF4)
+    val glassEdge = Color(0xFFE3D8C6)
+    val switchOff = Color(0xFFBDB2A2)
+    val shade = Color(0xFF543016)
+    val paleBlue = Color(0xFFD5E5F6)
+    val deepBlue = Color(0xFF143F70)
+
+    /** Behind the camera. */
+    val night = Color(0xFF2B2119)
+    val nightText = Color(0xFFEDE5D8)
+}
+
+val AppColors = lightColorScheme(
+    primary = Palette.clay, onPrimary = Palette.ink,
+    primaryContainer = Palette.clay.copy(alpha = 0.26f), onPrimaryContainer = Palette.ink,
+    secondary = Palette.blue, onSecondary = Color.White,
+    tertiary = Palette.turmeric, onTertiary = Palette.ink,
+    error = Palette.crimson, onError = Color.White,
+    background = Palette.ivory, onBackground = Palette.ink,
+    surface = Palette.glass, onSurface = Palette.ink, onSurfaceVariant = Palette.bark,
+    surfaceContainerHigh = Color.White, surfaceContainerHighest = Palette.glassEdge,
+    outline = Palette.bark, outlineVariant = Palette.shade.copy(alpha = 0.16f), scrim = Palette.ink,
 )
 
 /** Failed or spurious batch. */
@@ -43,9 +61,4 @@ val ColorScheme.notListed get() = secondary
 
 val ColorScheme.secondaryText get() = onSurfaceVariant
 val ColorScheme.separator get() = outlineVariant
-
-/** Input fields and cards that sit on a card. */
-val ColorScheme.raised get() = surfaceContainerHigh
-
-/** Tracks of switches and segmented controls. */
-val ColorScheme.track get() = surfaceContainerHighest
+val ColorScheme.link get() = Palette.rust

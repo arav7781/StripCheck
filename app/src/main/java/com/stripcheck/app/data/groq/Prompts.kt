@@ -7,7 +7,7 @@ object Prompts {
         .replace("{lang}", language).replace("{today}", today.toString()).replace("{months_covered}", monthsCovered)
 
     private val SYSTEM = """
-        You are Dawa Saathi, the assistant inside StripCheck, an app that checks whether a
+        You are Batch Buddy, the assistant inside StripCheck, an app that checks whether a
         medicine batch appears in India's CDSCO drug alerts (Not of Standard Quality and
         spurious lists). Today is {today}. The app's alert data covers {months_covered}.
 

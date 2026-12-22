@@ -6,6 +6,7 @@ import android.net.ConnectivityManager
 import android.net.NetworkCapabilities
 import androidx.core.content.ContextCompat
 import com.stripcheck.app.data.alerts.AlertRepository
+import com.stripcheck.app.data.alerts.AlertUpdateWorker
 import com.stripcheck.app.data.alerts.AlertUpdates
 import com.stripcheck.app.data.alerts.AlertWatch
 import com.stripcheck.app.data.alerts.CheckResult
@@ -25,6 +26,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.launch
 import okhttp3.OkHttpClient
 import java.util.concurrent.Executor
 import java.util.concurrent.TimeUnit
@@ -55,8 +57,16 @@ class AppContainer(private val app: Application) {
     val words: Context get() = ContextCompat.getContextForLanguage(app)
     val mainExecutor: Executor get() = ContextCompat.getMainExecutor(app)
 
-    /** A checked medicine that the Result screen passed to the chat ("Ask Dawa Saathi"). */
-    val askSaathi = MutableStateFlow<BatchQuery?>(null)
+    /** Turns the daily look for new lists on or off. */
+    fun setWatch(on: Boolean) {
+        scope.launch {
+            settings.setWatch(on)
+            AlertUpdateWorker.schedule(app, on)
+        }
+    }
+
+    /** A checked medicine that the Result screen passed to the chat ("Ask Batch Buddy"). */
+    val askBuddy = MutableStateFlow<BatchQuery?>(null)
 
     private val http = OkHttpClient.Builder().callTimeout(60, TimeUnit.SECONDS).build()
     private val network = app.getSystemService(ConnectivityManager::class.java)
