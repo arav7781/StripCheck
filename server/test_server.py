@@ -2,12 +2,14 @@ import asyncio
 import base64
 import json
 
+import httpx
 import pytest
 from fastapi.testclient import TestClient
+from groq import AsyncGroq
 
 import agents
 import graph
-from app import MAX_BODY, PER_MINUTE, Limits, app
+from app import MAX_BODY, PER_MINUTE, Limits, app, caller
 
 PHOTO = base64.b64encode(b"\xff\xd8\xff\xe0 a strip").decode()
 WORDS = "Main BP ki goli aadhi todkar leti hoon"
@@ -107,6 +109,21 @@ def test_logs_do_not_hold_what_was_said(ask, caplog):
     assert "listener failed" in caplog.text and "goli" not in caplog.text
 
 
+def test_a_busy_model_is_replaced_at_once():
+    asked = []
+
+    def groq(request):
+        body = json.loads(request.content)
+        asked.append((body["model"], body["reasoning_effort"]))
+        if body["model"] == agents.CHAT:
+            return httpx.Response(429, headers={"retry-after": "7"}, json={"error": {"message": "busy"}})
+        return httpx.Response(200, json={"choices": [{"index": 0, "finish_reason": "stop", "message": {"role": "assistant", "content": "{}"}}]})
+
+    client = AsyncGroq(api_key="test", http_client=httpx.AsyncClient(transport=httpx.MockTransport(groq)))
+    assert asyncio.run(agents.groq_ask(client)(agents.CHAT, "hello")) == "{}"
+    assert asked == [(agents.CHAT, "low"), (agents.SPARE, "low")]
+
+
 def test_an_agent_is_heard_as_soon_as_it_is_done():
     async def slow_reader(model, content):
         if model == agents.VISION:
@@ -150,7 +167,11 @@ def test_limits(ask):
     assert limits.allow("a")
 
 
-def test_page_and_health(ask, monkeypatch):
+def test_a_made_up_address_does_not_count():
+    assert caller("8.8.8.8") == caller("1.1.1.1, 8.8.8.8") == caller("1.1.1.1, 8.8.8.8, 10.0.3.7") == "8.8.8.8"
+    assert caller("") == caller("nonsense") == caller("8.8.8.8, nonsense") == "unknown"
+
+
+def test_health(ask, monkeypatch):
     monkeypatch.delenv("GROQ_API_KEY", raising=False)
     assert ask.client.get("/health").json() == {"ready": False}
-    assert "StripCheck" in ask.client.get("/").text

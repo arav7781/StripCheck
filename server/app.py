@@ -7,12 +7,12 @@ import os
 import time
 from collections import Counter
 from contextlib import asynccontextmanager
-from pathlib import Path
+from ipaddress import ip_address
 from typing import Annotated, Literal
 
 from fastapi import Depends, FastAPI, HTTPException, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import FileResponse, JSONResponse, StreamingResponse
+from fastapi.responses import JSONResponse, StreamingResponse
 from groq import AsyncGroq, GroqError
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -71,20 +71,30 @@ async def unclear(_: Request, problem: RequestValidationError):
     return JSONResponse({"detail": [{"field": ".".join(map(str, e["loc"])), "problem": e["type"]} for e in problem.errors()]}, 422)
 
 
+def caller(forwarded: str) -> str:
+    """The last public address: Hugging Face adds it. Everything before it can be made up by the caller."""
+    for part in reversed(forwarded.split(",")):
+        try:
+            if ip_address(part.strip()).is_global:
+                return part.strip()
+        except ValueError:
+            break
+    return "unknown"
+
+
 async def fair_use(request: Request):
     size = request.headers.get("content-length", "")
     if not size.isdigit():
         raise HTTPException(411)
     if int(size) > MAX_BODY:
         raise HTTPException(413)
-    caller = request.headers.get("x-forwarded-for", request.client.host if request.client else "").split(",")[0].strip()
-    if not request.app.state.limits.allow(caller):
+    if not request.app.state.limits.allow(caller(request.headers.get("x-forwarded-for", ""))):
         raise HTTPException(429, "Too many requests")
 
 
 @app.get("/", include_in_schema=False)
-async def page():
-    return FileResponse(Path(__file__).with_name("page.html"))
+async def about():
+    return {"name": "StripCheck agents", "about": "The backend of the StripCheck Android app. It has no pages of its own.", "docs": "/docs"}
 
 
 @app.get("/health")

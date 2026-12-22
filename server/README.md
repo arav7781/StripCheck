@@ -12,7 +12,8 @@ short_description: Three agents that compare your words with the strip
 # StripCheck agents
 
 The AI part of "Say it back" in [StripCheck](https://github.com/arav7781/StripCheck), an Android app. You say how you take a
-medicine, in Hindi, English or a mix. The app compares it with what is printed on the strip.
+medicine, in Hindi, English or a mix. The app compares it with what is printed on the strip. This is only the backend: every screen
+is in the app.
 
 | Agent | Gets | Does |
 | --- | --- | --- |
