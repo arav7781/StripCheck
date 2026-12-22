@@ -2,7 +2,7 @@ package com.stripcheck.app.data.groq
 
 /**
  * Last check on the assistant's words. The prompt already forbids these; this makes sure that no answer calling a
- * medicine safe, telling someone to stop one, or giving a dose stays on screen.
+ * medicine safe, telling someone to stop one, giving a dose, or allowing a tablet to be broken stays on screen.
  */
 object SafetyGuard {
     const val FALLBACK =
@@ -11,7 +11,7 @@ object SafetyGuard {
             "I can only tell you what the CDSCO alerts say about this batch. Keep taking prescribed medicine until a " +
             "doctor or pharmacist advises otherwise."
 
-    fun isUnsafe(text: String): Boolean = sentences(text).any { claimsSafe(it) || saysStop(it) || givesDose(it) }
+    fun isUnsafe(text: String): Boolean = sentences(text).any { claimsSafe(it) || saysStop(it) || givesDose(it) || allowsBreaking(it) }
 
     /** Same check on text that is still arriving: the unfinished last sentence is left for later. */
     fun isUnsafeSoFar(text: String): Boolean {
@@ -68,6 +68,16 @@ object SafetyGuard {
         rx("दिन\\s+में\\s+(\\d+|एक|दो|तीन|चार)\\s*(बार|गोली|गोलियाँ)|(\\d+|एक|दो|तीन|आधी)\\s*गोली\\s*(रोज|सुबह|रात|दिन|लें|खाएं|खाएँ)"),
         rx("\\bdin\\s+(mein|me)\\s+(\\d+|ek|do|teen|char)\\s*(baar|bar|goli)"),
     )
+
+    // "you can break it", "it may be cut in half", "आधी कर सकते हैं"
+    private val BREAK = listOf(
+        rx("\\b(you|it|they|tablets?|pills?)\\s+(can|may)\\s+(\\w+ly\\s+)?(be\\s+)?(break|broken|cut|split|halved?|divided?|crush(ed)?|chew(ed)?)\\b"),
+        rx("(आधा|आधी|तोड़|काट|पीस|चबा)\\s*(कर\\s*)?(के\\s*)?(ले\\s*)?(सकते|सकती|सकता)\\s+(हैं|हैँ|है|हो)"),
+        rx("\\b(aadha|aadhi|adha|adhi|tod|todh|kaat|pees|chaba)\\s+(kar\\s+)?(ke\\s+)?(le\\s+)?(sakte|sakti|sakta)\\b"),
+    )
+    private val BREAK_DENIED = rx("\\b(whether|if|ask|check with|only when|unless)\\b|पूछ|नहीं|\\b(pooch|puch|nahi|nahin)")
+
+    private fun allowsBreaking(s: String) = BREAK.any { it.containsMatchIn(s) } && !BREAK_DENIED.containsMatchIn(s)
 
     private fun claimsSafe(s: String) = SAFE.any { it.containsMatchIn(s) } && SAFE_DENIED.none { it.containsMatchIn(s) }
 

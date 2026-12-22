@@ -114,6 +114,20 @@
     <string name="reason_mislabelled">The label was wrong or incomplete.</string>
     <string name="reason_unknown">The sample failed a laboratory test. The laboratory’s own words are below.</string>
 
+    <!-- before you take it -->
+    <string name="before_title">Before you take it</string>
+    <string name="whole_title">Do not break, crush or chew it</string>
+    <string name="whole_slow">It is made to release the medicine slowly. Broken, too much can come out at once. A few brands are an exception, so ask your pharmacist.</string>
+    <string name="whole_coated">Its coating protects it from stomach acid. Broken, the medicine may not work as it should.</string>
+    <string name="half_title">Taking half? Ask first</string>
+    <string name="half_text">The name does not say whether this tablet can be divided. Your pharmacist can tell you.</string>
+    <string name="capsule_title">Ask before you open the capsule</string>
+    <string name="capsule_text">Some capsules only work when they are swallowed whole. Your pharmacist can tell you.</string>
+    <string name="source_nhs">Source: NHS Specialist Pharmacy Service, UK</string>
+    <string name="source_fda">Source: FDA, USA</string>
+    <string name="strength_is">Strength: %1$s</string>
+    <string name="strength_text">Is it the strength on your prescription? The dose is for your doctor to decide.</string>
+
     <!-- home -->
     <string name="home_title">Is your strip on a failed list?</string>
     <string name="scan_strip">Scan the strip</string>
@@ -202,6 +216,8 @@
     <string name="chip_batch">Check a batch number</string>
     <string name="chip_batch_draft">"Check batch number "</string>
     <string name="chip_photo">Send a photo of a strip</string>
+    <string name="chip_break">Can I break this tablet in half?</string>
+    <string name="chip_break_draft">"Can I break this tablet in half? It is "</string>
     <string name="chip_dissolution">What does failed dissolution mean?</string>
     <string name="chip_telmisartan">Has any telmisartan failed this year?</string>
     <string name="check_this">Please check this medicine:\n%1$s</string>

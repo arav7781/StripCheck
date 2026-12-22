@@ -58,6 +58,7 @@ import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.data.match.BatchQuery
 import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.ResultState
+import com.stripcheck.app.data.match.TabletForm
 import com.stripcheck.app.nav.ResultRoute
 import com.stripcheck.app.ui.characterName
 import com.stripcheck.app.ui.components.AppButton
@@ -280,6 +281,13 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
             }
         }
         item("care") { CareCard() }
+        // The list's own name for a batch that is on it, otherwise what the strip or the user said.
+        val name = when (state) {
+            ResultState.FAILED -> hit?.hit?.row?.let { "${it.product} ${it.brand.orEmpty()}" }
+            ResultState.NOT_LISTED -> "${check.query.product} ${check.query.brand}"
+            else -> null
+        }.orEmpty()
+        TabletForm.of(name)?.let { form -> item("before") { BeforeYouTakeIt(form, TabletForm.strength(name)) } }
         if (route.photo != null) item("photo") {
             AsyncImage(route.photo, stringResource(R.string.strip_photo), Modifier.fillMaxWidth().height(140.dp).clip(AppShapes.card), contentScale = ContentScale.Crop)
         }
@@ -345,6 +353,28 @@ private fun WhatFailed(hit: AlertHit, title: Int) {
             MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote,
             maxLines = if (open) Int.MAX_VALUE else 3, overflow = TextOverflow.Ellipsis, onTextLayout = { if (!open) long = it.hasVisualOverflow },
         )
+    }
+}
+
+/** Whether to swallow it whole, and the strength to compare with the prescription. Never a dose. */
+@Composable
+private fun BeforeYouTakeIt(form: TabletForm, strength: String?) {
+    val context = words
+    val (title, text) = when (form) {
+        TabletForm.SLOW -> R.string.whole_title to R.string.whole_slow
+        TabletForm.COATED -> R.string.whole_title to R.string.whole_coated
+        TabletForm.CAPSULE -> R.string.capsule_title to R.string.capsule_text
+        TabletForm.ASK -> R.string.half_title to R.string.half_text
+    }
+    Group(stringResource(R.string.before_title)) {
+        ListRow(
+            stringResource(title), subtitle = stringResource(text) + "\n" + stringResource(if (form == TabletForm.ASK) R.string.source_fda else R.string.source_nhs),
+            icon = R.drawable.ln_care, onClick = { context.openLink(form.source) }, end = R.drawable.ln_open,
+        )
+        if (strength != null) {
+            RowDivider()
+            ListRow(stringResource(R.string.strength_is, strength), subtitle = stringResource(R.string.strength_text), icon = R.drawable.ln_pen)
+        }
     }
 }
 

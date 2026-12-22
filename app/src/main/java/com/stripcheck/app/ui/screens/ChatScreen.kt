@@ -174,9 +174,11 @@ private fun Welcome(vm: ChatViewModel, onCamera: () -> Unit, modifier: Modifier)
     val dissolution = stringResource(R.string.chip_dissolution)
     val telmisartan = stringResource(R.string.chip_telmisartan)
     val batchDraft = stringResource(R.string.chip_batch_draft)
+    val breakDraft = stringResource(R.string.chip_break_draft)
     val chips = listOf(
         Triple(R.drawable.ln_search, batch) { vm.type(batchDraft) },
         Triple(R.drawable.ln_camera, stringResource(R.string.chip_photo), onCamera),
+        Triple(R.drawable.ln_care, stringResource(R.string.chip_break)) { vm.type(breakDraft) },
         Triple(R.drawable.ln_flask, dissolution) { vm.send(dissolution) },
         Triple(R.drawable.ln_calendar, telmisartan) { vm.send(telmisartan) },
     )

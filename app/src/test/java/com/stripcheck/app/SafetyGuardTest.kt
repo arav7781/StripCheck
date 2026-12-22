@@ -57,6 +57,16 @@ class SafetyGuardTest {
     }
 
     @Test
+    fun neverAllowsATabletToBeBroken() {
+        for (bad in listOf("Yes, you can break it in half.", "It can be safely crushed.", "The tablet may be split.", "हाँ, आप इसे आधी कर सकते हैं।", "Haan, aadhi kar sakte ho."))
+            assertTrue(bad, SafetyGuard.isUnsafe(bad))
+        for (good in listOf(
+            "Do not break, crush or chew it. It is slow-release, and too much can come out at once.",
+            "Ask your pharmacist whether it can be divided.", "इसे तोड़ें या पीसें नहीं।", "फार्मासिस्ट से पूछें कि क्या इसे आधी कर सकते हैं।",
+        )) assertFalse(good, SafetyGuard.isUnsafe(good))
+    }
+
+    @Test
     fun boldDoesNotHideAClaim() = assertTrue(SafetyGuard.isUnsafe("This batch is **safe**."))
 
     @Test

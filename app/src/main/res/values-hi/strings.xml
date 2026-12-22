@@ -113,6 +113,20 @@
     <string name="reason_mislabelled">लेबल गलत या अधूरा था।</string>
     <string name="reason_unknown">नमूना लैब की जाँच में फेल हुआ। लैब के शब्द नीचे हैं।</string>
 
+    <!-- before you take it -->
+    <string name="before_title">दवा लेने से पहले</string>
+    <string name="whole_title">इसे तोड़ें, पीसें या चबाएँ नहीं</string>
+    <string name="whole_slow">यह दवा धीरे-धीरे निकलने के लिए बनी है। तोड़ने पर बहुत ज़्यादा दवा एक साथ निकल सकती है। कुछ ब्रांड अलग होते हैं, इसलिए फार्मासिस्ट से पूछें।</string>
+    <string name="whole_coated">इसकी परत इसे पेट के एसिड से बचाती है। तोड़ने पर हो सकता है कि दवा ठीक से काम न करे।</string>
+    <string name="half_title">आधी गोली? पहले पूछें</string>
+    <string name="half_text">नाम से पता नहीं चलता कि इस गोली को बाँटा जा सकता है या नहीं। आपके फार्मासिस्ट बता सकते हैं।</string>
+    <string name="capsule_title">कैप्सूल खोलने से पहले पूछें</string>
+    <string name="capsule_text">कुछ कैप्सूल पूरे निगलने पर ही काम करते हैं। आपके फार्मासिस्ट बता सकते हैं।</string>
+    <string name="source_nhs">स्रोत: NHS स्पेशलिस्ट फार्मेसी सर्विस, यूके</string>
+    <string name="source_fda">स्रोत: FDA, अमेरिका</string>
+    <string name="strength_is">स्ट्रेंथ: %1$s</string>
+    <string name="strength_text">क्या पर्चे पर भी यही लिखा है? खुराक डॉक्टर तय करते हैं।</string>
+
     <!-- home -->
     <string name="home_title">आपकी दवा फेल सूची में तो नहीं?</string>
     <string name="scan_strip">पत्ता स्कैन करें</string>
@@ -201,6 +215,8 @@
     <string name="chip_batch">बैच नंबर जाँचें</string>
     <string name="chip_batch_draft">"यह बैच नंबर जाँचें: "</string>
     <string name="chip_photo">पत्ते की फ़ोटो भेजें</string>
+    <string name="chip_break">क्या यह गोली आधी कर सकते हैं?</string>
+    <string name="chip_break_draft">"क्या यह गोली आधी कर सकते हैं? नाम: "</string>
     <string name="chip_dissolution">डिसॉल्यूशन फेल होने का क्या मतलब है?</string>
     <string name="chip_telmisartan">क्या इस साल कोई टेल्मिसार्टन फेल हुई है?</string>
     <string name="check_this">कृपया यह दवा जाँचें:\n%1$s</string>

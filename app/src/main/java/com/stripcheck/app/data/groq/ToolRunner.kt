@@ -6,6 +6,7 @@ import com.stripcheck.app.data.db.AlertHit
 import com.stripcheck.app.data.match.BatchQuery
 import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.ResultState
+import com.stripcheck.app.data.match.TabletForm
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -43,6 +44,10 @@ class ToolRunner(private val alerts: AlertLookup) {
                 val found = alerts.names(text, arg("from_month").takeIf(month::matches), arg("to_month").takeIf(month::matches))
                 ToolOutput(describe(found).toString())
             }
+            TABLET_FORM -> {
+                if (arg("medicine").isEmpty()) return problem("medicine is required. Ask for the name printed on the strip.")
+                ToolOutput(describeForm(arg("medicine")).toString())
+            }
             else -> problem("Unknown tool ${call.name}")
         }
     }
@@ -52,6 +57,25 @@ class ToolRunner(private val alerts: AlertLookup) {
     companion object {
         const val SEARCH_BATCH = "search_batch"
         const val SEARCH_ALERTS = "search_alerts"
+        const val TABLET_FORM = "tablet_form"
+
+        /** A fixed rule on the printed name. It never answers that a tablet may be broken. */
+        fun describeForm(name: String): JsonObject = buildJsonObject {
+            val form = TabletForm.of(name)
+            put("medicine", name)
+            put(
+                "advice",
+                when (form) {
+                    TabletForm.SLOW -> "Do not break, crush or chew it. It is slow-release, and too much can come out at once. A few brands are an exception: ask the pharmacist."
+                    TabletForm.COATED -> "Do not break, crush or chew it. Its coating protects it from stomach acid, and without it the medicine may not work as it should."
+                    TabletForm.CAPSULE -> "Ask the pharmacist before opening the capsule."
+                    TabletForm.ASK -> "The name does not say whether it can be divided. Ask the pharmacist before breaking it."
+                    null -> "The name does not show that this is a tablet or capsule. Ask for the full name printed on the strip."
+                },
+            )
+            put("strength_printed", TabletForm.strength(name))
+            put("source_url", form?.source)
+        }
 
         fun describe(result: CheckResult): JsonObject = buildJsonObject {
             put("batch_searched", result.query.batch)
@@ -116,7 +140,13 @@ class ToolRunner(private val alerts: AlertLookup) {
                   "maker": {"type": "string"},
                   "from_month": {"type": "string", "description": "YYYY-MM"},
                   "to_month": {"type": "string", "description": "YYYY-MM"}
-                }}}}
+                }}}},
+              {"type": "function", "function": {
+                "name": "tablet_form",
+                "description": "Says whether a tablet or capsule must be swallowed whole, from its printed name. Use it for every question about breaking, halving, crushing, chewing or opening a medicine.",
+                "parameters": {"type": "object", "properties": {
+                  "medicine": {"type": "string", "description": "The full name as printed, with words such as SR, prolonged-release or gastro-resistant"}
+                }, "required": ["medicine"]}}}
             ]
             """,
         ).jsonArray
