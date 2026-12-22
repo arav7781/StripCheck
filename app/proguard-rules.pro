@@ -9,3 +9,5 @@
 # Referenced by security-crypto's Tink, not present at run time.
 -dontwarn com.google.errorprone.annotations.**
 -dontwarn javax.annotation.**
+# ML Kit makes its parts by class name. R8 now drops a constructor that no rule names, and then the app stops at its first start.
+-keep class * implements com.google.firebase.components.ComponentRegistrar { <init>(); }

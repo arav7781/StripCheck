@@ -64,7 +64,7 @@ jobs:
           target: google_apis
           emulator-build: 13610412
           profile: pixel_7
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back emulated
           # The lists come from the public repository, so fetching them is only tried when publishing.
           script: python3 tools/ci/try_release.py dist try-out ${{ github.ref_type == 'tag' && '--feed' || '' }}
       - uses: actions/upload-artifact@v5
