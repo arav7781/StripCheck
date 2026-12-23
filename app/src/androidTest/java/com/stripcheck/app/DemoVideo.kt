@@ -130,34 +130,43 @@ class DemoVideo {
         open()
         startFilming()
 
-        mark("home")
+        picture("home")
         rest(1200)
         find(text(R.string.say_title)).click()
         find(text(R.string.say_heading))
-        mark("page")
-        rest(2500)
-        find(By.desc(device.text(R.string.say_words))).text = "मैं BP की गोली आधी तोड़ कर लेती हूँ."
-        mark("heard")
-        rest(2200)
-        phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.3f, 1200)
-        find(By.desc(device.text(R.string.say_strip))).text = "Nifedipine Prolonged-release Tablets IP 30 mg"
-        mark("strip")
-        rest(2200)
+        rest(500)
+        picture("page")
+        fill(0, "मैं BP की गोली आधी तोड़ कर लेती हूँ.")
+        picture("heard")
+        fill(1, "Nifedipine Prolonged-release Tablets IP 30 mg")
+        picture("strip")
         find(text(R.string.say_compare)).click()
-        mark("asked")
+        repeat(5) { picture("asked-$it"); SystemClock.sleep(150) }
         find(text(R.string.clash_title))
-        mark("clash")
-        rest(3500)
+        rest(700)
+        picture("clash")
         phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 1f, 1200)
-        mark("agents")
-        rest(3500)
+        rest(700)
+        picture("agents")
         find(text(R.string.say_again)).click()
         find(text(R.string.say_heading))
-        rest(800)
-        find(By.desc(device.text(R.string.say_start))).click()
-        mark("mic")
-        rest(4000)
-        mark("end")
         rest(500)
+        find(By.desc(device.text(R.string.say_start))).click()
+        repeat(4) { rest(400); picture("mic-$it") }
+        mark("end")
+    }
+
+    /** The label has the same words as the field, so the fields are found by what they are. */
+    private fun fill(field: Int, words: String) {
+        find(By.clazz("android.widget.EditText"))
+        phone.findObjects(By.clazz("android.widget.EditText"))[field].text = words
+        find(By.textContains(words))
+        rest(500)
+    }
+
+    /** A sharp picture of this moment, next to the film. */
+    private fun picture(name: String) {
+        mark(name)
+        phone.takeScreenshot(File(marks.parentFile, "$name.png"))
     }
 }

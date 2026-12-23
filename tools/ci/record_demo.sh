@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Films one walk of DemoVideo on the running emulator. Leaves demo-1.mp4, demo-2.mp4 and marks.txt in device-out.
+# Films one walk of DemoVideo on the running emulator. Leaves demo-1.mp4, demo-2.mp4, marks.txt and the walk's pictures in device-out.
 # Usage: record_demo.sh [how much slower] [film|sayItBack]
 set -uo pipefail
 out=device-out
@@ -35,6 +35,7 @@ wait $test
 adb shell pkill -INT screenrecord; sleep 1; adb shell pkill -INT screenrecord
 wait $film
 adb pull /sdcard/demo-1.mp4 "$out"; adb pull /sdcard/demo-2.mp4 "$out"; adb pull "$files/marks.txt" "$out"
+for picture in $(adb shell ls "$files" | tr -d '\r' | grep png); do adb pull "$files/$picture" "$out"; done
 adb logcat -d -s StripCheck AndroidRuntime TestRunner > "$out/logcat.txt"
 cat "$out/result.txt"
 grep -q '^OK (' "$out/result.txt"
