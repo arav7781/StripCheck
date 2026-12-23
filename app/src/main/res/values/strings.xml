@@ -77,7 +77,6 @@
     <string name="step_show">Show the strip and this alert to your chemist or doctor and ask about a replacement.</string>
     <string name="show_doctor">Show a doctor or pharmacist</string>
     <string name="show_doctor_title">For the doctor or pharmacist</string>
-    <string name="ask_replacement">Please compare the strip with these details and advise about a replacement.</string>
     <string name="call_helpline">Report it to the IPC helpline</string>
     <string name="helpline_number">1800 180 3024 (toll free)</string>
     <string name="share_result">Share this result</string>
@@ -410,4 +409,49 @@
     <string name="agent_doubts_none">Found none.</string>
     <string name="agent_rules">Fixed rules</string>
     <string name="agent_rules_task">Only they give a warning. The AI can only make the app ask you a question.</string>
+
+    <!-- The page for the pharmacist, and the pulse on it -->
+    <string name="note_make">Make a page for my pharmacist</string>
+    <string name="note_row">The batch, how you take it and your pulse on one page.</string>
+    <string name="note_page">My page</string>
+    <string name="note_said">How I take it</string>
+    <string name="note_pulse">My pulse</string>
+    <string name="note_questions">My questions</string>
+    <string name="note_share">Share this page</string>
+    <string name="note_private">StripCheck does not save this page. It is gone when you leave it.</string>
+    <string name="note_add_said">Add how you take it</string>
+    <string name="note_add_batch">Add the batch number</string>
+    <string name="note_add_batch_text">Scan the strip. The app looks it up in the official lists.</string>
+    <string name="q_replace">Can you replace this strip?</string>
+    <string name="q_how">How should I take this medicine?</string>
+    <string name="q_form">Does it come in a form that is easier to take?</string>
+    <string name="q_break">May this tablet be divided?</string>
+    <string name="q_crush">May it be crushed or mixed into water?</string>
+    <string name="q_chew">May it be chewed?</string>
+    <string name="q_open">May the capsule be opened?</string>
+    <string name="q_strength">Is this the strength on my prescription?</string>
+    <string name="q_pulse">Can this medicine change my pulse?</string>
+    <string name="q_others">Does it go with my other medicines?</string>
+    <string name="pulse_title">Your pulse</string>
+    <string name="pulse_add">Add my pulse</string>
+    <string name="pulse_remove">Take the pulse off the page</string>
+    <string name="pulse_unit">beats a minute</string>
+    <string name="pulse_source">Phone camera, %1$s. An estimate, not a medical test.</string>
+    <string name="pulse_heading">Half a minute, one fingertip</string>
+    <string name="pulse_how">Sit still for a few minutes first. Then lay a fingertip lightly over the back camera and the flash, and do not move. If the flash feels too warm, take the finger away.</string>
+    <string name="pulse_private">The camera only looks at how red your fingertip is. No picture is kept or sent.</string>
+    <string name="pulse_urgent">Feeling faint, short of breath, or pain in the chest? Do not measure. Call 112 now.</string>
+    <string name="pulse_start">Start measuring</string>
+    <string name="pulse_cover">Lay a fingertip over the back camera and the flash</string>
+    <string name="pulse_still">Now keep still</string>
+    <string name="pulse_seconds">%1$d s</string>
+    <string name="pulse_done">Your pulse, as the camera sees it</string>
+    <string name="pulse_done_text">This is an estimate, not a medical test. Your pharmacist or doctor can tell you what it means for you.</string>
+    <string name="pulse_unclear">The camera could not read it clearly</string>
+    <string name="pulse_unclear_text">That happens, for example with cold fingers. Warm your hands, rest the hand on a table, press lightly and try again. Or ask your pharmacist to measure it.</string>
+    <string name="pulse_no_camera">The camera did not start</string>
+    <string name="pulse_no_camera_text">Another app may be using it. Close that app and try again.</string>
+    <string name="pulse_again">Measure again</string>
+    <string name="pulse_keep">Put it on my page</string>
+    <string name="pulse_camera_reason">StripCheck needs the camera and the flash to see your pulse in your fingertip.</string>
 </resources>

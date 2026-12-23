@@ -5,8 +5,11 @@ import com.stripcheck.app.data.sayback.Agents
 import com.stripcheck.app.data.sayback.Finding
 import com.stripcheck.app.data.sayback.Habit
 import com.stripcheck.app.data.sayback.Notes
+import com.stripcheck.app.data.sayback.Question
 import com.stripcheck.app.data.sayback.Said
 import com.stripcheck.app.data.sayback.SayBack
+import com.stripcheck.app.data.sayback.questions
+import com.stripcheck.app.nav.SayBackPage
 import java.io.IOException
 import kotlinx.coroutines.flow.toList
 import kotlinx.coroutines.runBlocking
@@ -111,6 +114,19 @@ class SayBackTest {
         assertNull(strength("40mg at night", "Telmisartan Tablets IP 40 mg"))
         assertNull(strength("two tablets", "Telmisartan Tablets IP 40 mg"))
         assertNull(strength("10 mg", "Pantoprazole 40 mg and Domperidone 30 mg Capsules"))
+    }
+
+    @Test
+    fun choosesWhatToAskThePharmacist() {
+        fun questions(text: String, name: String) = SayBack.compare(text, SayBack.heard(text), SayBack.print(name)).questions()
+        assertEquals(listOf(Question.HOW, Question.FORM), questions("I take half a tablet and crush it", "Diclofenac Tablets 100 mg SR"))
+        assertEquals(listOf(Question.BREAK), questions("I take half", "Telmisartan Tablets IP 40 mg"))
+        assertEquals(listOf(Question.OPEN), questions("I open the capsule", "Omeprazole Gastro-resistant Capsules IP 20 mg"))
+        assertEquals(listOf(Question.STRENGTH), questions("I take the 80 mg one", "Telmisartan Tablets IP 40 mg"))
+        assertEquals(emptyList<Question>(), questions("I swallow it with water", "Telmisartan Tablets IP 40 mg"))
+        val page = SayBackPage("Diclofenac SR", batch = "AB1").note("I take half", "SR", listOf(Question.HOW, Question.FORM))
+        assertEquals(listOf(Question.HOW, Question.FORM), page.questions())
+        assertEquals(emptyList<Question>(), SayBackPage("Dolo").note().questions())
     }
 
     @Test

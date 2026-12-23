@@ -45,6 +45,7 @@ import com.stripcheck.app.nav.FamilyTab
 import com.stripcheck.app.nav.Home
 import com.stripcheck.app.nav.HomeTab
 import com.stripcheck.app.nav.ResultRoute
+import com.stripcheck.app.nav.NotePage
 import com.stripcheck.app.nav.SayBackPage
 import com.stripcheck.app.nav.Scan
 import com.stripcheck.app.nav.SettingsPage
@@ -57,6 +58,7 @@ import com.stripcheck.app.ui.screens.ChatScreen
 import com.stripcheck.app.ui.screens.ChatViewModel
 import com.stripcheck.app.ui.screens.FamilyScreen
 import com.stripcheck.app.ui.screens.HomeScreen
+import com.stripcheck.app.ui.screens.NoteScreen
 import com.stripcheck.app.ui.screens.OnboardingScreen
 import com.stripcheck.app.ui.screens.ResultScreen
 import com.stripcheck.app.ui.screens.SayBackScreen
@@ -124,6 +126,7 @@ private fun Pages(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
     val scan: () -> Unit = { nav.navigate(Scan) { popUpTo<Scan> { inclusive = true } } }
     val ask: () -> Unit = { nav.navigate(Chat) { popUpTo<Chat> { inclusive = true } } }
     val sayBack: (SayBackPage) -> Unit = { nav.navigate(it) }
+    val note: (NotePage) -> Unit = { nav.navigate(it) }
     val alert: (Long) -> Unit = { nav.navigate(AlertPage(it)) }
     val tabs = @Composable { selected: Int ->
         TabBar(
@@ -171,12 +174,13 @@ private fun Pages(app: AppContainer, link: MutableStateFlow<ResultRoute?>) {
                 Scanner(app, chat.capture, back)
             }
             composable<ResultRoute> { page ->
-                ResultScreen(app, page.toRoute(), back, scan, sayBack) { query ->
+                ResultScreen(app, page.toRoute(), back, scan, sayBack, note) { query ->
                     app.askBuddy.value = query
                     ask()
                 }
             }
-            composable<SayBackPage> { page -> SayBackScreen(app, page.toRoute(), back, scan) }
+            composable<SayBackPage> { page -> SayBackScreen(app, page.toRoute(), back, scan, note) }
+            composable<NotePage> { page -> NoteScreen(app, page.toRoute(), back, scan, sayBack) }
             composable<AlertPage> { page -> AlertScreen(app, page.toRoute<AlertPage>().id, back, result) }
             composable<SettingsPage> { page -> SettingsScreen(app, page.toRoute<SettingsPage>().key, back) { nav.switchTo(AlertsTab) } }
         }

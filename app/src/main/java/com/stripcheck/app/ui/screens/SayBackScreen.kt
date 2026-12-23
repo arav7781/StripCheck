@@ -47,6 +47,8 @@ import com.stripcheck.app.data.sayback.Notes
 import com.stripcheck.app.data.sayback.Print
 import com.stripcheck.app.data.sayback.Said
 import com.stripcheck.app.data.sayback.SayBack
+import com.stripcheck.app.data.sayback.questions
+import com.stripcheck.app.nav.NotePage
 import com.stripcheck.app.nav.SayBackPage
 import com.stripcheck.app.ui.components.AppButton
 import com.stripcheck.app.ui.components.AppIcon
@@ -228,12 +230,15 @@ class SayBackViewModel(private val app: AppContainer, private val route: SayBack
         step = Step.TELL
     }
 
+    /** What was said, and what to ask about it, for the page that the pharmacist sees. */
+    fun note() = route.copy(name = name.trim()).note(spoken.trim(), findings.firstNotNullOfOrNull { (it as? Finding.Clash)?.mark }.orEmpty(), findings.questions())
+
     override fun onCleared() = dictation.cancel()
 }
 
 /** "Say it back": the person says how they take a medicine, and the app compares that with the print on the strip. */
 @Composable
-fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onScan: () -> Unit) {
+fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onScan: () -> Unit, onNote: (NotePage) -> Unit) {
     val vm = viewModel(key = route.toString()) { SayBackViewModel(app, route) }
     val speaking by app.speaker.speaking.collectAsStateWithLifecycle()
     val saved by vm.saved.collectAsStateWithLifecycle()
@@ -259,7 +264,10 @@ fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onS
         },
         foot = {
             if (telling) AppButton(stringResource(R.string.say_compare), { if (allowed == null && app.isOnline()) asking = true else vm.compare() }, Modifier.fillMaxWidth(), enabled = vm.spoken.isNotBlank() && vm.name.isNotBlank())
-            else if (done) AppButton(stringResource(R.string.say_again), vm::again, Modifier.fillMaxWidth(), ButtonKind.GLASS, R.drawable.ln_mic)
+            else if (done) {
+                AppButton(stringResource(R.string.note_make), { onNote(vm.note()) }, Modifier.fillMaxWidth(), icon = R.drawable.ln_note)
+                AppButton(stringResource(R.string.say_again), vm::again, Modifier.fillMaxWidth(), ButtonKind.GLASS, R.drawable.ln_mic)
+            }
         },
     ) {
         if (telling) {

@@ -16,6 +16,7 @@ import com.stripcheck.app.data.db.SavedMedicine
 import com.stripcheck.app.data.groq.SafetyGuard
 import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.data.match.BatchQuery
+import com.stripcheck.app.ml.PulseSource
 import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import org.junit.After
@@ -218,6 +219,96 @@ class AppTest {
         device.see(R.string.say_none_title).assertIsDisplayed()
         device.shot("sayback-none")
         compose.onAllNodesWithText(device.text(R.string.clash_title)).assertCountEquals(0)
+    }
+
+    /** From "Add my pulse" to the number on the page. */
+    private fun addPulse(name: String) {
+        device.tap(R.string.pulse_add)
+        device.see(R.string.pulse_heading)
+        device.shot("$name-pulse-how")
+        device.tap(R.string.pulse_start)
+        device.see(R.string.pulse_cover)
+        device.see(R.string.pulse_still)
+        Thread.sleep(1800)
+        device.shot("$name-pulse-reading", wait = false)
+        device.see(R.string.pulse_done, wait = 20_000)
+        device.see("74")
+        device.shot("$name-pulse")
+        device.tap(R.string.pulse_keep)
+        device.see(R.string.note_pulse)
+    }
+
+    @Test
+    fun pageForThePharmacistHoldsBatchAndPulse() {
+        AppContainer.pulseSource = { FakeFinger(74.0) }
+        device.prepare()
+        device.launch()
+        searchHome("56002197")
+        compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
+        device.see(R.string.state_failed)
+        device.tap(R.string.show_doctor)
+        device.see(R.string.show_doctor_title).assertIsDisplayed()
+        device.see("56002197")
+        device.see(R.string.state_failed)
+        device.shot("page-failed")
+        addPulse("en")
+        device.reveal(R.string.q_replace)
+        device.see(R.string.q_pulse)
+        device.shot("page-failed-pulse")
+        device.reveal(R.string.pulse_remove)
+        device.tap(R.string.pulse_remove)
+        device.see(R.string.pulse_add) // the button at the bottom is back
+        compose.onAllNodesWithText(device.text(R.string.q_pulse)).assertCountEquals(0)
+    }
+
+    @Test
+    fun pageForThePharmacistHoldsWhatWasSaid() {
+        AppContainer.pulseSource = { FakeFinger(74.0) }
+        device.prepare()
+        for (language in listOf("hi", "en")) {
+            device.language(language)
+            if (language == "hi") device.launch()
+            sayBack(if (language == "hi") "मैं रात को आधी गोली लेती हूँ" else "I break it in half every night", "Nifedipine Prolonged-release Tablets IP 30 mg")
+            device.see(R.string.clash_title)
+            device.tap(R.string.note_make)
+            device.see(R.string.note_said).assertIsDisplayed()
+            device.see(R.string.clash_title)
+            device.see(R.string.q_how)
+            device.shot("$language-page")
+            if (language == "hi") addPulse("hi")
+            device.reveal(R.string.note_private)
+            device.shot("$language-page-end")
+            repeat(3) { device.tapIcon(R.string.back) }
+        }
+    }
+
+    @Test
+    fun unclearPulseGivesNoNumber() {
+        AppContainer.pulseSource = { FakeFinger(null) }
+        device.prepare()
+        device.launch()
+        searchHome("XYZ12345")
+        compose.onNodeWithContentDescription(device.text(R.string.search_label)).performImeAction()
+        device.reveal(R.string.note_make)
+        device.tap(R.string.note_make)
+        device.see(R.string.state_not_listed).assertIsDisplayed()
+        device.shot("page-not-listed")
+        device.tap(R.string.pulse_add)
+        device.tap(R.string.pulse_start)
+        device.see(R.string.pulse_unclear, wait = 20_000).assertIsDisplayed()
+        device.shot("pulse-unclear")
+        compose.onAllNodesWithText(device.text(R.string.pulse_keep)).assertCountEquals(0)
+        AppContainer.pulseSource = { NoCamera }
+        device.tap(R.string.pulse_again)
+        device.see(R.string.pulse_no_camera).assertIsDisplayed()
+        device.shot("pulse-no-camera")
+        device.tapIcon(R.string.back)
+        device.see(R.string.note_questions)
+    }
+
+    private object NoCamera : PulseSource {
+        override fun start(onPicture: (t: Double, r: Double, g: Double, b: Double) -> Unit, onFail: () -> Unit) = onFail()
+        override fun stop() = Unit
     }
 
     @Test

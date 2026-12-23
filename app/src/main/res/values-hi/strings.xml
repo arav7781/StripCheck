@@ -76,7 +76,6 @@
     <string name="step_show">पत्ता और यह सूची अपने डॉक्टर या फार्मासिस्ट को दिखाएँ और दवा बदलने के बारे में पूछें।</string>
     <string name="show_doctor">डॉक्टर या फार्मासिस्ट को दिखाएँ</string>
     <string name="show_doctor_title">डॉक्टर या फार्मासिस्ट के लिए</string>
-    <string name="ask_replacement">कृपया पत्ते को इस जानकारी से मिलाएँ और दवा बदलने के बारे में सलाह दें।</string>
     <string name="call_helpline">IPC हेल्पलाइन को बताएँ</string>
     <string name="helpline_number">1800 180 3024 (टोल फ्री)</string>
     <string name="share_result">यह नतीजा भेजें</string>
@@ -409,4 +408,49 @@
     <string name="agent_doubts_none">ऐसा कोई मतलब नहीं मिला।</string>
     <string name="agent_rules">पक्के नियम</string>
     <string name="agent_rules_task">चेतावनी सिर्फ़ यही देते हैं। AI सिर्फ़ आपसे सवाल पुछवा सकता है।</string>
+
+    <!-- The page for the pharmacist, and the pulse on it -->
+    <string name="note_make">फार्मासिस्ट के लिए पेज बनाएँ</string>
+    <string name="note_row">बैच, दवा लेने का तरीका और नब्ज़, सब एक पेज पर।</string>
+    <string name="note_page">मेरा पेज</string>
+    <string name="note_said">मेरे लेने का तरीका</string>
+    <string name="note_pulse">मेरी नब्ज़</string>
+    <string name="note_questions">मेरे सवाल</string>
+    <string name="note_share">यह पेज भेजें</string>
+    <string name="note_private">StripCheck यह पेज सेव नहीं करता। इसे बंद करते ही यह मिट जाता है।</string>
+    <string name="note_add_said">लेने का तरीका जोड़ें</string>
+    <string name="note_add_batch">बैच नंबर जोड़ें</string>
+    <string name="note_add_batch_text">पत्ता स्कैन करें। ऐप उसे सरकारी सूचियों में ढूँढेगा।</string>
+    <string name="q_replace">क्या आप यह पत्ता बदल सकते हैं?</string>
+    <string name="q_how">यह दवा कैसे लेनी चाहिए?</string>
+    <string name="q_form">क्या यह ऐसे रूप में आती है जिसे लेना आसान हो?</string>
+    <string name="q_break">क्या इस गोली को बाँटा जा सकता है?</string>
+    <string name="q_crush">क्या इसे पीसा या पानी में घोला जा सकता है?</string>
+    <string name="q_chew">क्या इसे चबाया जा सकता है?</string>
+    <string name="q_open">क्या इस कैप्सूल को खोला जा सकता है?</string>
+    <string name="q_strength">क्या पर्चे पर यही स्ट्रेंथ लिखी है?</string>
+    <string name="q_pulse">क्या इस दवा से नब्ज़ पर असर पड़ सकता है?</string>
+    <string name="q_others">क्या इसे मेरी बाकी दवाओं के साथ लिया जा सकता है?</string>
+    <string name="pulse_title">आपकी नब्ज़</string>
+    <string name="pulse_add">मेरी नब्ज़ जोड़ें</string>
+    <string name="pulse_remove">नब्ज़ को पेज से हटाएँ</string>
+    <string name="pulse_unit">धड़कन प्रति मिनट</string>
+    <string name="pulse_source">फ़ोन के कैमरे से, %1$s। यह अंदाज़ा है, मेडिकल जाँच नहीं।</string>
+    <string name="pulse_heading">आधा मिनट, एक उँगली</string>
+    <string name="pulse_how">पहले कुछ मिनट शांत बैठें। फिर उँगली का सिरा पीछे के कैमरे और फ़्लैश पर हल्के से रखें और हिलें नहीं। फ़्लैश ज़्यादा गर्म लगे, तो उँगली हटा लें।</string>
+    <string name="pulse_private">कैमरा सिर्फ़ यह देखता है कि उँगली कितनी लाल है। कोई तस्वीर न रखी जाती है, न भेजी जाती है।</string>
+    <string name="pulse_urgent">बेहोशी जैसा लग रहा है, साँस फूल रही है या सीने में दर्द है? नापें नहीं। अभी 112 पर कॉल करें।</string>
+    <string name="pulse_start">नापना शुरू करें</string>
+    <string name="pulse_cover">पीछे के कैमरे और फ़्लैश पर उँगली रखें</string>
+    <string name="pulse_still">अब हिलें नहीं</string>
+    <string name="pulse_seconds">%1$d से॰</string>
+    <string name="pulse_done">कैमरे के हिसाब से आपकी नब्ज़</string>
+    <string name="pulse_done_text">यह अंदाज़ा है, मेडिकल जाँच नहीं। इसका आपके लिए क्या मतलब है, यह आपके फार्मासिस्ट या डॉक्टर बता सकते हैं।</string>
+    <string name="pulse_unclear">कैमरा इसे साफ़ नहीं पढ़ पाया</string>
+    <string name="pulse_unclear_text">ऐसा हो जाता है, जैसे ठंडी उँगलियों में। हाथ गर्म करें, उन्हें मेज़ पर टिकाएँ, हल्के से दबाएँ और फिर से नापें। या फार्मासिस्ट से नापने को कहें।</string>
+    <string name="pulse_no_camera">कैमरा शुरू नहीं हुआ</string>
+    <string name="pulse_no_camera_text">हो सकता है कोई दूसरा ऐप इसे इस्तेमाल कर रहा हो। उसे बंद करके फिर से कोशिश करें।</string>
+    <string name="pulse_again">फिर से नापें</string>
+    <string name="pulse_keep">मेरे पेज पर लगाएँ</string>
+    <string name="pulse_camera_reason">उँगली में नब्ज़ देखने के लिए StripCheck को कैमरा और फ़्लैश चाहिए।</string>
 </resources>

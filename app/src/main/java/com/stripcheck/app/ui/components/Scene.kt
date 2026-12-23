@@ -303,6 +303,10 @@ fun Modifier.tint(tint: Tint, shape: Shape = AppShapes.panel): Modifier = dropSh
     glow(22.dp, 0.2f)
 }.border(1.5.dp, ColourEdge, shape)
 
+/** A sheet of paper lying on the page. */
+fun Modifier.paper(shape: Shape = AppShapes.field): Modifier =
+    dropShadow(shape, TintShadow).clip(shape).drawBehind { drawRect(Palette.paper) }.border(1.dp, Palette.glassEdge, shape)
+
 /** A shallow hollow for text fields and tracks. */
 fun Modifier.well(shape: Shape = AppShapes.field): Modifier = clip(shape).drawBehind {
     drawRect(Color.White.copy(alpha = 0.86f))

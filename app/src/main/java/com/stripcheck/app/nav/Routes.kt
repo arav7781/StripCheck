@@ -3,6 +3,7 @@ package com.stripcheck.app.nav
 import com.stripcheck.app.data.db.AlertHit
 import com.stripcheck.app.data.db.SavedMedicine
 import com.stripcheck.app.data.match.BatchQuery
+import com.stripcheck.app.data.sayback.Question
 import com.stripcheck.app.ml.StripFields
 import kotlinx.serialization.Serializable
 
@@ -24,8 +25,31 @@ import kotlinx.serialization.Serializable
 /** With [key], the page opens at the field for the Groq key. */
 @Serializable data class SettingsPage(val key: Boolean = false)
 
-/** "Say it back". [name] is the printed name when it is known, [photo] the picture of the strip. */
-@Serializable data class SayBackPage(val name: String = "", val photo: String? = null)
+/**
+ * "Say it back". [name] is the printed name when it is known, [photo] the picture of the strip. The rest is the batch that was checked,
+ * if there was one. [compared] means that the user held a close batch from the list against the strip, and it was another one.
+ */
+@Serializable
+data class SayBackPage(
+    val name: String = "", val photo: String? = null, val batch: String = "", val product: String = "", val brand: String = "", val maker: String = "",
+    val compared: Boolean = false,
+) {
+    fun note(said: String = "", mark: String = "", questions: List<Question> = emptyList()) =
+        NotePage(name, batch, product, brand, maker, compared, said, mark, questions.joinToString(",") { it.name })
+}
+
+/**
+ * The page to show a pharmacist: the batch, how the user takes the medicine in their own words ([said]), the print that does not go
+ * with it ([mark]), and what to ask.
+ */
+@Serializable
+data class NotePage(
+    val name: String = "", val batch: String = "", val product: String = "", val brand: String = "", val maker: String = "",
+    val compared: Boolean = false, val said: String = "", val mark: String = "", val ask: String = "",
+) {
+    fun query() = BatchQuery(batch, product, brand, maker)
+    fun questions() = Question.entries.filter { it.name in ask.split(",") }
+}
 
 /** [savedId] is the cabinet entry this result belongs to, or 0. */
 @Serializable

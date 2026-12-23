@@ -23,6 +23,12 @@ data class CheckedHit(val hit: AlertHit, val kind: MatchKind, val score: Double,
 
 data class CheckResult(val query: BatchQuery, val state: ResultState, val hits: List<CheckedHit>, val coverage: Coverage) {
     val top get() = hits.firstOrNull()
+
+    /** After the user held a close batch against the strip and it was another one, only the very same number counts. */
+    fun sameNumberOnly(): CheckResult {
+        val same = hits.filter { it.kind == MatchKind.EXACT }
+        return if (same.isEmpty()) copy(state = ResultState.NOT_LISTED, hits = same) else copy(hits = same)
+    }
 }
 
 data class NameSearch(val hits: List<AlertHit>, val total: Int, val coverage: Coverage)

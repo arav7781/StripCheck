@@ -26,8 +26,8 @@ android {
         applicationId = "com.stripcheck.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 3
-        versionName = "1.0-beta.3"
+        versionCode = 4
+        versionName = "1.0-beta.4"
         testInstrumentationRunner = "com.stripcheck.app.TestRunner"
 
         // A key built into an APK can be read out of it. Leave it empty for any build you share.

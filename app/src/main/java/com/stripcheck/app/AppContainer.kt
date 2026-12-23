@@ -17,10 +17,13 @@ import com.stripcheck.app.data.groq.AlertLookup
 import com.stripcheck.app.data.groq.GroqClient
 import com.stripcheck.app.data.groq.ToolRunner
 import com.stripcheck.app.data.match.BatchQuery
+import com.stripcheck.app.data.pulse.Pulse
 import com.stripcheck.app.data.sayback.Agents
 import com.stripcheck.app.data.settings.KeyStore
 import com.stripcheck.app.data.settings.SettingsStore
 import com.stripcheck.app.ml.PhotoReader
+import com.stripcheck.app.ml.PulseCamera
+import com.stripcheck.app.ml.PulseSource
 import com.stripcheck.app.voice.Speaker
 import com.stripcheck.app.voice.Transcriber
 import kotlinx.coroutines.CoroutineScope
@@ -70,6 +73,9 @@ class AppContainer(private val app: Application) {
     /** A checked medicine that the Result screen passed to the chat ("Ask Batch Buddy"). */
     val askBuddy = MutableStateFlow<BatchQuery?>(null)
 
+    /** The last pulse, for the page that is shown to the pharmacist. It is only kept in memory. */
+    val pulse = MutableStateFlow<Pulse?>(null)
+
     private val http = OkHttpClient.Builder().callTimeout(60, TimeUnit.SECONDS).build()
     private val network = app.getSystemService(ConnectivityManager::class.java)
 
@@ -80,5 +86,8 @@ class AppContainer(private val app: Application) {
         /** Tests point these at a local server before the app starts. */
         var groqUrl = "https://api.groq.com/openai/v1"
         var agentsUrl = BuildConfig.AGENTS_URL
+
+        /** An emulator has no flash and nobody's finger, so the tests bring one. */
+        var pulseSource: (Context) -> PulseSource = { PulseCamera(it) }
     }
 }

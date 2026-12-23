@@ -22,6 +22,24 @@ sealed interface Finding {
     data class OtherStrength(val said: String, val printed: String) : Finding
 }
 
+/** What to ask the pharmacist. The questions are fixed text, and the findings choose among them. */
+enum class Question { REPLACE, HOW, FORM, BREAK, CRUSH, CHEW, OPEN, STRENGTH, PULSE, OTHERS }
+
+fun List<Finding>.questions(): List<Question> = flatMap { finding ->
+    when (finding) {
+        is Finding.Clash -> listOf(Question.HOW, Question.FORM)
+        is Finding.AskFirst -> listOf(
+            when (finding.said.habit) {
+                Habit.BREAK -> Question.BREAK
+                Habit.CRUSH -> Question.CRUSH
+                Habit.CHEW -> Question.CHEW
+                Habit.OPEN -> Question.OPEN
+            },
+        )
+        is Finding.OtherStrength -> listOf(Question.STRENGTH)
+    }
+}.distinct()
+
 /**
  * Compares how someone says they take a medicine with what is printed on it. These are fixed rules: the AI agents can add a
  * habit or a doubt, and both only lead to a question. They can neither give a warning nor take one back.

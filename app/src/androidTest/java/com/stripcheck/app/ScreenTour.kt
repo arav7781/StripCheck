@@ -130,6 +130,18 @@ class ScreenTour {
             device.shot("${look.name}-result-$state")
             device.reveal(if (state == "not-listed") R.string.ask_buddy else R.string.testing_lab)
             device.shot("${look.name}-result-$state-end")
+            if (state == "not-listed" || state == "failed") {
+                if (state == "failed") device.tap(R.string.show_doctor) else {
+                    device.reveal(R.string.note_make)
+                    device.tap(R.string.note_make)
+                }
+                device.see(R.string.show_doctor_title)
+                device.shot("${look.name}-page-$state")
+                device.tap(R.string.pulse_add)
+                device.see(R.string.pulse_heading)
+                device.shot("${look.name}-page-$state-pulse")
+                repeat(2) { device.tapIcon(R.string.back) }
+            }
             device.tapIcon(R.string.back)
             device.tapIcon(R.string.clear_search)
         }

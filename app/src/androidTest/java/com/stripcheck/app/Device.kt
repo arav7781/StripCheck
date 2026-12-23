@@ -61,6 +61,7 @@ class Device(val compose: ComposeTestRule) {
         cabinet.membersNow().filter { it.relation != Member.SELF }.forEach { cabinet.deleteMember(it) }
         container.settings.setOnboarded(onboarded)
         container.settings.setAgents(agents)
+        container.pulse.value = null
         if (key.isEmpty()) container.keys.clear() else container.keys.save(key)
         app.getSystemService(NotificationManager::class.java).cancelAll()
     }

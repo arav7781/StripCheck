@@ -6,7 +6,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -63,6 +62,7 @@ import com.stripcheck.app.data.match.Expiry
 import com.stripcheck.app.data.match.MatchKind
 import com.stripcheck.app.data.match.ResultState
 import com.stripcheck.app.data.match.TabletForm
+import com.stripcheck.app.nav.NotePage
 import com.stripcheck.app.nav.ResultRoute
 import com.stripcheck.app.nav.SayBackPage
 import com.stripcheck.app.ui.characterName
@@ -113,7 +113,6 @@ import com.stripcheck.app.ui.theme.footnote
 import com.stripcheck.app.ui.theme.headline
 import com.stripcheck.app.ui.theme.notListed
 import com.stripcheck.app.ui.theme.secondaryText
-import com.stripcheck.app.ui.theme.serif
 import com.stripcheck.app.ui.theme.subhead
 import com.stripcheck.app.ui.theme.verdict
 import com.stripcheck.app.ui.verdict
@@ -163,9 +162,7 @@ class ResultViewModel(private val app: AppContainer, private val route: ResultRo
 
     private suspend fun look() {
         val result = app.alerts.check(query)
-        // After the user compared, only the very same batch counts.
-        val exact = if (ruledOut == null) result.hits else result.hits.filter { it.kind == MatchKind.EXACT }
-        check = if (exact.isEmpty()) result.copy(state = ResultState.NOT_LISTED, hits = emptyList()) else result.copy(hits = exact)
+        check = if (ruledOut == null) result else result.sameNumberOnly()
     }
 
     /** The strip says what the list says: check that batch number. */
@@ -213,7 +210,7 @@ class ResultViewModel(private val app: AppContainer, private val route: ResultRo
 }
 
 @Composable
-fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onScan: () -> Unit, onSayBack: (SayBackPage) -> Unit, onAsk: (BatchQuery) -> Unit) {
+fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onScan: () -> Unit, onSayBack: (SayBackPage) -> Unit, onNote: (NotePage) -> Unit, onAsk: (BatchQuery) -> Unit) {
     val vm = viewModel(key = route.toString()) { ResultViewModel(app, route) }
     val check = vm.check
     val context = words
@@ -221,7 +218,6 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
     val savedFor by vm.savedFor.collectAsStateWithLifecycle()
     val members by vm.members.collectAsStateWithLifecycle()
     var saving by rememberSaveable { mutableStateOf(false) }
-    var showing by rememberSaveable { mutableStateOf(false) }
     val notify = rememberNotifications()
     DisposableEffect(Unit) { onDispose { app.speaker.stop() } }
 
@@ -234,6 +230,13 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
         if (shown != null && state != null && shown != state) list.scrollToItem(0)
         shown = state ?: shown
     }
+    // The list's own name for a batch that is on it, otherwise what the strip or the user said.
+    val name = when (state) {
+        ResultState.FAILED -> hit?.hit?.row?.let { "${it.product} ${it.brand.orEmpty()}" }
+        ResultState.NOT_LISTED -> "${vm.query.product} ${vm.query.brand}"
+        else -> null
+    }.orEmpty().trim()
+    val strip = with(vm.query) { SayBackPage(name, route.photo, batch, product, brand, maker, compared = vm.ruledOut != null) }
     Page(
         when (state) {
             ResultState.FAILED, ResultState.SPURIOUS -> Backdrop.FAILED
@@ -255,7 +258,7 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
             when (state) {
                 null -> Unit
                 ResultState.FAILED, ResultState.SPURIOUS -> {
-                    AppButton(stringResource(R.string.show_doctor), { showing = true }, Modifier.fillMaxWidth())
+                    AppButton(stringResource(R.string.show_doctor), { onNote(strip.note()) }, Modifier.fillMaxWidth())
                     AppButton(stringResource(R.string.ask_buddy), { onAsk(vm.query) }, Modifier.fillMaxWidth(), ButtonKind.GLASS, R.drawable.ln_chat)
                 }
                 ResultState.POSSIBLE -> AppButton(stringResource(R.string.scan_strip_again), onScan, Modifier.fillMaxWidth(), icon = R.drawable.ln_scan)
@@ -300,12 +303,6 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
             }
         }
         item("care") { CareCard() }
-        // The list's own name for a batch that is on it, otherwise what the strip or the user said.
-        val name = when (state) {
-            ResultState.FAILED -> hit?.hit?.row?.let { "${it.product} ${it.brand.orEmpty()}" }
-            ResultState.NOT_LISTED -> "${check.query.product} ${check.query.brand}"
-            else -> null
-        }.orEmpty()
         val form = TabletForm.of(name)
         val expires = when (state) {
             ResultState.FAILED -> parseMonth(vm.exp.ifBlank { hit?.hit?.row?.exp.orEmpty() })
@@ -315,7 +312,11 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
         if (form != null || expires != null) item("before") { BeforeYouTakeIt(expires, form, TabletForm.strength(name).takeIf { form != null }) }
         if (state == ResultState.FAILED || state == ResultState.NOT_LISTED) item("sayback") {
             AppCard(padding = 0.dp) {
-                ListRow(stringResource(R.string.say_title), subtitle = stringResource(R.string.say_row), icon = R.drawable.ln_mic, onClick = { onSayBack(SayBackPage(name.trim(), route.photo)) })
+                ListRow(stringResource(R.string.say_title), subtitle = stringResource(R.string.say_row), icon = R.drawable.ln_mic, onClick = { onSayBack(strip) })
+                if (state == ResultState.NOT_LISTED) {
+                    RowDivider()
+                    ListRow(stringResource(R.string.note_make), subtitle = stringResource(R.string.note_row), icon = R.drawable.ln_note, onClick = { onNote(strip.note()) })
+                }
             }
         }
         if (route.photo != null) item("photo") {
@@ -345,7 +346,6 @@ fun ResultScreen(app: AppContainer, route: ResultRoute, onBack: () -> Unit, onSc
         }
     }
     SaveSheet(saving, members, { saving = false }, onPick = { member -> saving = false; vm.save(member); notify {} }, onNew = { saving = false; vm.saveForNew(it); notify {} })
-    AppSheet(showing && hit != null, { showing = false }, stringResource(R.string.show_doctor_title)) { if (check != null && hit != null) ForTheDoctor(check, hit.hit) }
 }
 
 private const val SPOKEN = "result"
@@ -558,31 +558,6 @@ private fun OtherRows(others: List<CheckedHit>) {
             ListRow(hit.medicineName, subtitle = stringResource(R.string.batch_is, hit.row.batchRaw) + "\n" + context.listShort(hit.month, hit.kind) + "\n" + hit.row.maker)
         }
     }
-}
-
-/** Everything a chemist needs, large enough to read across a counter. */
-@Composable
-private fun ColumnScope.ForTheDoctor(check: CheckResult, hit: AlertHit) {
-    val context = words
-    Text(stringResource(verdict(check)), style = MaterialTheme.typography.headline)
-    AppCard {
-        Text(stringResource(R.string.field_batch), color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote)
-        Text(hit.row.batchRaw, style = batchStyle(30))
-        Text(hit.medicineName, Modifier.padding(top = 8.dp), style = MaterialTheme.typography.serif)
-        if (!hit.row.brand.isNullOrBlank()) Text(hit.row.product, style = MaterialTheme.typography.subhead)
-        Text(hit.row.maker, color = MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.subhead)
-    }
-    AppCard {
-        Text(stringResource(R.string.what_failed), style = MaterialTheme.typography.headline)
-        Text(hit.row.result, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.body)
-        Text(
-            context.listTitle(hit.month, hit.kind) + "\n" + listOfNotNull(hit.row.lab, hit.row.state).joinToString(", "), Modifier.padding(top = 8.dp),
-            MaterialTheme.colorScheme.secondaryText, style = MaterialTheme.typography.footnote,
-        )
-    }
-    Text(stringResource(R.string.ask_replacement), style = MaterialTheme.typography.body)
-    Text(stringResource(R.string.keep_taking), style = MaterialTheme.typography.headline)
-    AppButton(stringResource(R.string.share_result), { context.share(context.sharedResult(check)) }, Modifier.fillMaxWidth(), icon = R.drawable.ln_share)
 }
 
 @Composable
