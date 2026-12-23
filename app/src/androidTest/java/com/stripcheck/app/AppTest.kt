@@ -214,7 +214,7 @@ class AppTest {
         device.see(R.string.ask_break).assertIsDisplayed()
         device.shot("sayback-question")
         device.tap(device.text(R.string.no))
-        device.see(R.string.say_none_title)
+        device.see(R.string.say_none_title).assertIsDisplayed()
         device.shot("sayback-none")
         compose.onAllNodesWithText(device.text(R.string.clash_title)).assertCountEquals(0)
     }

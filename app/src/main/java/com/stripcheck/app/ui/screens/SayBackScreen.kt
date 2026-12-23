@@ -11,11 +11,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.saveable.rememberSaveable
@@ -239,10 +241,13 @@ fun SayBackScreen(app: AppContainer, route: SayBackPage, onBack: () -> Unit, onS
     var asking by rememberSaveable { mutableStateOf(false) }
     val aloud = spokenFindings(vm.findings)
     DisposableEffect(Unit) { onDispose { app.speaker.stop() } }
+    // Every step starts at the top, where its question or its result is.
+    val list = rememberLazyListState()
+    LaunchedEffect(vm.step) { list.scrollToItem(0) }
     val telling = vm.step == SayBackViewModel.Step.TELL
     val done = vm.step == SayBackViewModel.Step.DONE
     Page(
-        Backdrop.DETAILS, stringResource(R.string.say_title), onBack = { if (telling) onBack() else vm.edit() }, largeTitle = false,
+        Backdrop.DETAILS, stringResource(R.string.say_title), onBack = { if (telling) onBack() else vm.edit() }, largeTitle = false, list = list,
         actions = {
             if (done) {
                 val on = speaking == SPOKEN_BACK
