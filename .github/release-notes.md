@@ -6,14 +6,16 @@ chat are the least tested parts. If something looks wrong, please [open an issue
 
 ## New in this version
 
-- **Say it back.** Say how you take a medicine, in Hindi, English or a mix, and the app compares it with what is printed on the
-  strip. "Main aadhi goli todkar leti hoon" and a slow-release tablet do not go together, and the app says so.
-- **Three AI agents, kept apart.** One gets only your words, one only the photo, and one looks for a harmless meaning. They can only
-  make the app ask you a question. Fixed rules on the phone give the warnings.
-- **You decide what leaves the phone.** The app asks before it sends your words, voice or photo to the agents' server, which does
-  not store them. If you say no, a word list on the phone does the work.
-- It compares only breaking, crushing, chewing, opening and the strength. If it finds nothing, that does not mean that the medicine or
-  the dose is right.
+- **One page for your pharmacist.** The medicine, the batch result, how you take it, your pulse and the questions to ask, on one page
+  that you can show or share. The app does not save it.
+- **Your heart rate from the camera (PPG).** Lay a fingertip over the back camera and its light, and keep still. The phone counts the beats
+  from the light in your finger; no picture leaves it. This is an estimate, not a medical test: the app shows no number when the beat
+  is not clear, and never says that a number is normal, high or low. It has been tested only with simulated recordings so far.
+- **More answers to "what failed?"** 279 more failed batches are explained in plain words. Two batches that their laboratories declared
+  spurious, and CDSCO's lists misspell, are now marked as spurious.
+- **Short batch numbers need the name.** The lists hold numbers like "35". With fewer than 5 characters, the app now asks for the name of
+  the medicine before it says "failed".
+- The buttons stay in reach when the keyboard is open.
 
 ## Install
 
