@@ -35,7 +35,8 @@ object is 3D and made in code with Blender, and the voices are computer-made.
 2. Open it, and allow your browser to install it when Android asks. Android warns about every app that is not from the Play Store.
 3. Type the batch number printed on a strip.
 
-Checking batches needs no account, no key and no internet. The chat, Batch Buddy, needs your own [Groq](https://console.groq.com) key.
+Checking batches needs no account, no key and no internet. Open the app online once after installing: it then fetches the newest lists,
+October's 287 batches among them. The chat, Batch Buddy, needs your own [Groq](https://console.groq.com) key.
 "Say it back" works on the phone alone, and better with its AI agents. The app asks you before it sends them anything.
 
 **This is a beta.** So far it has been tested only on Android emulators (Android 11, 13, 14 and 15), not on a real phone. If something looks wrong, please
