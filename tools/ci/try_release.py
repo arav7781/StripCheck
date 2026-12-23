@@ -128,11 +128,14 @@ def failed_batch():
     see("This batch failed a quality test"); shot("6-failed")
     adb("shell", "input", "swipe", "540", "1800", "540", "600", "400")
     see("until a doctor or pharmacist"); shot("7-failed-more")
-    for _ in range(3):
-        if any("Do not break, crush or chew it" in text for text, _, _ in nodes()):
-            break
-        adb("shell", "input", "swipe", "540", "1500", "540", "900", "400")
-    see("Do not break, crush or chew it"); see("Strength: 75 mg"); shot("7-failed-whole")
+    # Short steps: a line that lies behind the buttons at the bottom does not count as seen.
+    for words in ("Do not break, crush or chew it", "Strength: 75 mg"):
+        for _ in range(5):
+            if any(words in text for text, _, _ in nodes()):
+                break
+            adb("shell", "input", "swipe", "540", "1300", "540", "1000", "400")
+        see(words)
+    shot("7-failed-whole")
 
 
 def unlisted_batch():
