@@ -24,6 +24,11 @@ class PulseCameraTest {
         val cameras = context.getSystemService(CameraManager::class.java)
         assumeTrue(cameras.cameraIdList.any { cameras.getCameraCharacteristics(it).get(CameraCharacteristics.LENS_FACING) == CameraCharacteristics.LENS_FACING_BACK })
         instrumentation.uiAutomation.grantRuntimePermission(context.packageName, Manifest.permission.CAMERA)
+        // Someone changes their mind while the camera is still opening. It must be free again afterwards.
+        val cancelled = PulseCamera(context)
+        instrumentation.runOnMainSync { cancelled.start({ _, _, _, _ -> }, {}) }
+        Thread.sleep(150)
+        instrumentation.runOnMainSync { cancelled.stop() }
         repeat(2) { round -> // the second time shows that the first one gave the camera back
             val pictures = CopyOnWriteArrayList<List<Double>>()
             var failed = 0

@@ -160,8 +160,10 @@ class NoteViewModel(private val app: AppContainer, private val route: NotePage) 
                 }
             },
             onFail = {
-                cameraFailed = true
-                camera = null
+                if (camera === source) {
+                    cameraFailed = true
+                    camera = null
+                }
             },
         )
     }
