@@ -1,5 +1,6 @@
 package com.stripcheck.app
 
+import android.graphics.Color
 import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.junit4.createEmptyComposeRule
@@ -21,6 +22,7 @@ import kotlinx.coroutines.runBlocking
 import mockwebserver3.MockResponse
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -328,6 +330,9 @@ class AppTest {
         device.tap(R.string.undo)
         Thread.sleep(1500)
         device.see("56002197").assertIsDisplayed().performTouchInput { longClick() }
+        device.see(R.string.see_details)
+        assertNotEquals("There is a black bar behind the clock while a sheet is open", Color.BLACK, device.behindClock())
+        device.shot("family-sheet")
         device.tap(R.string.delete)
         device.see(R.string.cabinet_empty)
         assertEquals(0, runBlocking { device.container.db.cabinet().medicinesNow().size })

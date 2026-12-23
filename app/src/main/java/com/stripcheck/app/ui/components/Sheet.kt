@@ -1,6 +1,10 @@
 package com.stripcheck.app.ui.components
 
+import android.graphics.Color
+import android.os.Build
+import android.view.Window
 import android.view.WindowManager
+import androidx.activity.compose.LocalActivity
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -52,6 +56,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
 import com.stripcheck.app.R
 import com.stripcheck.app.ui.theme.AppShapes
 import com.stripcheck.app.ui.theme.LocalReducedMotion
@@ -77,12 +82,15 @@ fun AppSheet(open: Boolean, onClose: () -> Unit, title: String, content: @Compos
     }
     if (!open && !mounted) return
 
+    val page = LocalActivity.current?.window
     Dialog(onClose, DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         val window = (LocalView.current.parent as? DialogWindowProvider)?.window
         SideEffect {
             window?.setDimAmount(0f)
             window?.setWindowAnimations(0)
             window?.setLayout(WindowManager.LayoutParams.MATCH_PARENT, WindowManager.LayoutParams.MATCH_PARENT)
+            // The scanner has light icons on its dark picture, every other page dark ones.
+            window?.clearBars(darkIcons = page == null || WindowCompat.getInsetsController(page, page.decorView).isAppearanceLightStatusBars)
         }
         val black = MaterialTheme.colorScheme.scrim
         var height by remember { mutableFloatStateOf(0f) }
@@ -129,6 +137,18 @@ fun AppSheet(open: Boolean, onClose: () -> Unit, title: String, content: @Compos
             }
         } }
     }
+}
+
+/** Lets the page and the sheet show behind the clock and the phone's own buttons. Up to Android 14 a dialog has black bars there. */
+@Suppress("DEPRECATION")
+private fun Window.clearBars(darkIcons: Boolean) {
+    addFlags(WindowManager.LayoutParams.FLAG_DRAWS_SYSTEM_BAR_BACKGROUNDS)
+    statusBarColor = Color.TRANSPARENT
+    navigationBarColor = Color.TRANSPARENT
+    if (Build.VERSION.SDK_INT >= 29) isNavigationBarContrastEnforced = false
+    val icons = WindowCompat.getInsetsController(this, decorView)
+    icons.isAppearanceLightStatusBars = darkIcons
+    icons.isAppearanceLightNavigationBars = true // these lie on the sheet
 }
 
 /** The last value that was not null, so a sheet keeps its text while it slides away. */

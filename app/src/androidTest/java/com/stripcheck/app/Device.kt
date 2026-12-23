@@ -124,6 +124,14 @@ class Device(val compose: ComposeTestRule) {
         compose.waitForIdle()
     }
 
+    /** The colour at the top edge of the screen, where the clock is. */
+    fun behindClock(): Int {
+        compose.waitForIdle()
+        Thread.sleep(700)
+        val image = instrumentation.uiAutomation.takeScreenshot().copy(Bitmap.Config.ARGB_8888, false)
+        return image.getPixel(image.width / 2, 4)
+    }
+
     fun notifications() = app.getSystemService(NotificationManager::class.java).activeNotifications.toList()
 
     /** Saves the whole screen, system bars included. CI collects the folder. */

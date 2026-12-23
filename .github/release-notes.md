@@ -17,6 +17,7 @@ chat are the least tested parts. If something looks wrong, please [open an issue
   the medicine before it says "failed".
 - The buttons stay in reach when the keyboard is open.
 - Fixed: after a very quick "Undo", a saved medicine could stay hidden until the page was opened again.
+- Fixed: up to Android 14, black bars covered the top and the bottom of the screen while a sheet was open.
 
 ## Install
 
