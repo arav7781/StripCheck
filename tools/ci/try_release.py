@@ -51,8 +51,9 @@ def see(*choices, seconds=40):
                 for text, x, y in now:
                     if fits(text.lower(), words.lower()):
                         return x, y
+        # Notices of Android itself that lie over the app when the emulator is slow.
         for text, x, y in now:
-            if text == "Wait" and any("isn't responding" in n[0] for n in now):
+            if (text == "Wait" and any("isn't responding" in n[0] for n in now)) or (text == "Got it" and any("Viewing full screen" == n[0] for n in now)):
                 adb("shell", "input", "tap", str(x), str(y))
         if APP in adb("logcat", "-d", "-b", "crash").decode(errors="replace"):
             raise AppFailed("the app crashed")
