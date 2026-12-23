@@ -35,10 +35,10 @@ Checking batches needs no account, no key and no internet. The chat, Batch Buddy
 
 ## Watch the film
 
-<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="720" alt="Three moments from the StripCheck launch film"></a>
+<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="720" alt="Three moments from the film: Mom says that she breaks her BP tablet in half, a finger uses Say it back in the app, and the StripCheck logo"></a>
 
-[Play the launch film](docs/stripcheck-launch.mp4): 69 seconds, with sound. The app screens are real, and so are the failed batches; makers'
-names are blurred. "Mom" is a demo profile, the three strips compared side by side are samples, and the voice is computer generated.
+[Play the launch film](docs/stripcheck-launch.mp4): 60 seconds, with sound, in Hindi and English. The app screens and the failed batch are real; its maker's
+name is blurred. The strip in Mom's hand is a sample, and the people and all voices are computer-made.
 
 ## What it does
 
