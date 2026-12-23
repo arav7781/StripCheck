@@ -79,7 +79,17 @@ class ReadingTest {
         assertEquals("the name stays as it is printed", "Assay of Rabeprazoe Sodium", spelled("Assay of Rabeprazoe Sodium"))
         assertEquals("Dissolution", testNames("The sample received does not conform to the I.P. 2022 with respect to the test for Dissolutiom."))
         assertEquals(listOf(FailureReason.IMPURITIES), FailureReason.of("Related Susbtances"))
-        assertTrue(FailureReason.SPURIOUS in FailureReason.of("Hence the sample is Spuriou"))
+        for (text in listOf("Hence the sample is Spuriou", "Spourios")) assertEquals(text, FailureReason.SPURIOUS, FailureReason.of(text).first())
+    }
+
+    @Test
+    fun otherWordsForTheSameTest() {
+        for ((text, reason) in listOf(
+            "BET" to FailureReason.ENDOTOXIN, "It fails the 'Descriptive part' for tablets as per IP" to FailureReason.APPEARANCE,
+            "does not contain Amoxycillin ( NIL)" to FailureReason.IDENTIFICATION, "the Test of Total viable count" to FailureReason.MICROBIAL,
+            "Mis-Branded" to FailureReason.MISLABELLED,
+        )) assertEquals(text, listOf(reason), FailureReason.of(text))
+        assertTrue("a food with too few live germs", FailureReason.of("Total viable count found Less than 2 billion spores/5ml").isEmpty())
     }
 
     @Test

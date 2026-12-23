@@ -9,18 +9,18 @@ enum class FailureReason(private val pattern: String) {
     PURPORTED_SPURIOUS("purported"),
     SPURIOUS("spurious"),
     STERILITY("steril"),
-    ENDOTOXIN("endotoxin|pyrogen"),
+    ENDOTOXIN("endotoxin|pyrogen|\\bBET\\b"),
     PARTICLES("particulate|foreign matter|visible particle|clarity"),
-    IDENTIFICATION("identif|identity|nil drug"),
+    IDENTIFICATION("identif|identity|nil drug|not contain|negative for the presence"),
     ASSAY("assay|content of|contents of|stated amount|label(l)?ed (amount|claim)|potency|less than the|%|$ContentAlone"),
     DISSOLUTION("dissolut"),
     DISINTEGRATION("disintegrat"),
     IMPURITIES("related substance|impurit|degradation|free salicylic|diethylene|ethylene glycol"),
     UNIFORMITY("uniformity|weight variation|average weight|net content|extractable volume|fill volume"),
     ACIDITY("\\bph\\b|acidity|alkalinity"),
-    MICROBIAL("microbial|bacterial count|e\\. ?coli|fungal|yeast"),
-    APPEARANCE("description|appearance|spots|colou?r|mottled|leak"),
-    MISLABELLED("misbrand|label");
+    MICROBIAL("microbi|bacterial count|e\\. ?coli|fungal|yeast|tests? (?:of|for) total viable count"),
+    APPEARANCE("descripti|appearance|spots|spot defect|colou?r|mottled|leak|rough surface|brittle|chipping"),
+    MISLABELLED("mis-?brand|label|not printed on");
 
     private val regex = Regex(pattern, RegexOption.IGNORE_CASE)
 
@@ -38,11 +38,11 @@ enum class FailureReason(private val pattern: String) {
 private val Slips = mapOf(
     "comply" to "conmply", "conform" to "conforrm conmorm confrom confom coform", "conforms" to "contorms", "content" to "contect",
     "declared" to "decalred", "description" to "decription", "disintegration" to "desintegration disintergration disintegrstion disintegrarion",
-    "dissolution" to "dissolutioin dissolutiion dissolutiom", "identification" to "identificatio dentification", "labelled" to "lablled lebelled",
+    "dissolution" to "dissolutioin dissolutiion dissolutiom", "identification" to "identificatio dentification identication", "identity" to "idetity", "labelled" to "lablled lebelled",
     "laboratory" to "laboratoty", "matter" to "mattter", "mentioned" to "menttioned", "microbial" to "micribial", "misbranded" to "misbraded",
     "prescribed" to "preacribed", "related" to "relatee", "requirements" to "requirments requiremnts", "respect" to "repect respec respeet",
     "sample" to "samole", "schedule" to "schesule", "specification" to "specifciation spcification specificaion", "specified" to "specifed",
-    "spurious" to "spuriou", "standard" to "standerd", "standards" to "standrads", "sterility" to "sterillity sterilit",
+    "spurious" to "spuriou spourios", "standard" to "standerd", "standards" to "standrads", "sterility" to "sterillity sterilit",
     "substances" to "susbtances", "tablets" to "tyablets", "uniformity" to "unifarmity",
 ).flatMap { (right, slips) -> slips.split(" ").map { it to right } }.toMap()
 

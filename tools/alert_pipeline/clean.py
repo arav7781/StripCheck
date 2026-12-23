@@ -17,6 +17,7 @@ from parse import squash
 MONTHS = {m[:3].lower(): i for i, m in enumerate(sources.MONTHS, 1)}
 EMPTY = {"", "na", "n/a", "nil", "none", "not mentioned", "not applicable", "-", "--", "notmentioned"}
 MAX_BATCH = 20
+SPURIOUS = r"\bsp(?:u|ou)r(?:iou|io|iu|ou)s?\b"
 
 # Text in brackets that describes the medicine and is not its brand.
 NOT_BRAND = re.compile(
@@ -86,9 +87,9 @@ def split_batches(text: str) -> list[str]:
 
 
 def is_spurious(kind: str, text: str) -> bool:
-    """Lists also write "Spuriou" (B95Y032, September 2026)."""
-    text = re.sub(r"\b(not|non)[\s-]+spuriou", "", text, flags=re.I)
-    return kind == "spurious" or "spuriou" in text.lower()
+    """Lists also write "Spourios" (18241408A, September 2025) and "Spuriou" (B95Y032, September 2026)."""
+    text = re.sub(rf"\b(not|non)[\s-]+{SPURIOUS}", "", text, flags=re.I)
+    return kind == "spurious" or bool(re.search(SPURIOUS, text, re.I))
 
 
 def find_state(lab: str) -> str | None:
