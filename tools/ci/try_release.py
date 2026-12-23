@@ -203,6 +203,11 @@ def scan(picture):
     time.sleep(3)
     tap("Scan the strip"); see("Gallery"); shot(f"5-{picture}-camera"); tap("Gallery")
     time.sleep(3); shot(f"6-{picture}-picker"); tap("Photo taken")
+    # On a slow emulator the tap can count as a long press. The gallery then shows the photo first, with a button to take it.
+    time.sleep(2)
+    now = [text for text, _, _ in nodes()]
+    if "Add" in now and "Navigate up" in now:
+        tap("Add")
     see("Does this match your strip?", seconds=90); see("56002197"); shot(f"7-{picture}-read")
     tap("Yes, check this batch"); see("This batch failed a quality test"); shot(f"8-{picture}-result")
 
