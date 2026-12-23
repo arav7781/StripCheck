@@ -35,10 +35,10 @@ Checking batches needs no account, no key and no internet. The chat, Batch Buddy
 
 ## Watch the film
 
-<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="720" alt="Three moments from the film: Mom says that she breaks her BP tablet in half, a finger uses Say it back in the app, and the StripCheck logo"></a>
+<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="820" alt="Four moments from the film: 287 failed batches as a heap of tablets, three AI agents on three shelves, a heart rate of 74 read by the phone's camera, and one page for the pharmacist"></a>
 
-[Play the launch film](docs/stripcheck-launch.mp4): 60 seconds, with sound, in Hindi and English. The app screens and the failed batch are real; its maker's
-name is blurred. The strip in Mom's hand is a sample, and the people and all voices are computer-made.
+[Play the launch film](docs/stripcheck-launch.mp4): 67 seconds, with sound ([subtitles](docs/stripcheck-launch.srt)). The app screens are real recordings, with an example pulse.
+The failed batch is real; its maker's name is left out. Every object is 3D and made in code with Blender, and the voices are computer-made.
 
 ## What it does
 
@@ -82,6 +82,7 @@ StripCheck is an independent project. It is not made or approved by CDSCO or IPC
 | One look-alike character mixed up, such as O and 0: the app notices and asks | 3,997 of 3,997 |
 | One wrong digit in a number with 6 or more characters: the app notices and asks | 3,484 of 3,484 |
 | One wrong digit in a shorter number | **only 40 of 528** |
+| Failed test explained in plain words; for the others the app quotes the laboratory | 3,831 of 4,020 |
 
 Short batch numbers are the weak spot, so check them twice. The figures are about the look-up. They do not cover how well a photo is
 read, and they do not make the lists complete: CDSCO tests only some batches.

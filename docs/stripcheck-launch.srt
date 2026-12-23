@@ -1,0 +1,119 @@
+1
+00:00:00,150 --> 00:00:04,740
+In one month, 287 medicine batches failed lab tests in India.
+
+2
+00:00:04,800 --> 00:00:06,460
+Is yours one of them?
+
+3
+00:00:07,300 --> 00:00:09,250
+Type in the batch number from your strip.
+
+4
+00:00:10,250 --> 00:00:11,620
+This one failed.
+
+5
+00:00:12,750 --> 00:00:14,910
+The official lists are inside your phone.
+
+6
+00:00:14,950 --> 00:00:15,910
+No internet.
+
+7
+00:00:15,950 --> 00:00:17,150
+No AI guess.
+
+8
+00:00:17,200 --> 00:00:19,810
+But a good tablet can still be taken wrong.
+
+9
+00:00:19,850 --> 00:00:21,440
+Some should never be broken.
+
+10
+00:00:21,650 --> 00:00:24,340
+And the strip only says so in small print.
+
+11
+00:00:24,650 --> 00:00:26,510
+So, tell it how you take yours.
+
+12
+00:00:26,550 --> 00:00:27,690
+– I break it in half.
+
+13
+00:00:27,730 --> 00:00:29,050
+– Every night.
+
+14
+00:00:29,150 --> 00:00:31,110
+Three AI agents check that.
+
+15
+00:00:31,150 --> 00:00:32,660
+One only hears your words.
+
+16
+00:00:32,700 --> 00:00:34,210
+One only sees the strip.
+
+17
+00:00:34,250 --> 00:00:36,110
+And one looks for a harmless meaning.
+
+18
+00:00:36,150 --> 00:00:37,560
+None of them may answer you.
+
+19
+00:00:37,600 --> 00:00:38,910
+They can only ask.
+
+20
+00:00:38,950 --> 00:00:40,190
+Fixed rules decide.
+
+21
+00:00:41,250 --> 00:00:43,410
+And with PPG, it reads your heart rate.
+
+22
+00:00:43,450 --> 00:00:45,240
+Just a fingertip on the camera.
+
+23
+00:00:46,300 --> 00:00:47,080
+Is it accurate?
+
+24
+00:00:47,120 --> 00:00:49,940
+All 4,020 listed batches: found.
+
+25
+00:00:49,980 --> 00:00:53,040
+20,000 made-up numbers: none wrongly called failed.
+
+26
+00:00:53,080 --> 00:00:56,210
+And if your pulse isn’t clear, it shows no number at all.
+
+27
+00:00:56,250 --> 00:00:58,460
+It all goes on one page for your pharmacist.
+
+28
+00:00:58,500 --> 00:00:59,760
+It doesn’t replace them.
+
+29
+00:00:59,800 --> 00:01:01,600
+It gets you ready to meet them.
+
+30
+00:01:03,050 --> 00:01:04,770
+StripCheck. Check the strip.
