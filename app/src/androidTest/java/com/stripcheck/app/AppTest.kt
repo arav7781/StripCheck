@@ -231,7 +231,7 @@ class AppTest {
         device.see(R.string.pulse_still)
         Thread.sleep(1800)
         device.shot("$name-pulse-reading", wait = false)
-        device.see(R.string.pulse_done, wait = 20_000)
+        device.see(device.text(R.string.pulse_done), 20_000)
         device.see("74")
         device.shot("$name-pulse")
         device.tap(R.string.pulse_keep)
@@ -295,7 +295,7 @@ class AppTest {
         device.shot("page-not-listed")
         device.tap(R.string.pulse_add)
         device.tap(R.string.pulse_start)
-        device.see(R.string.pulse_unclear, wait = 20_000).assertIsDisplayed()
+        device.see(device.text(R.string.pulse_unclear), 20_000).assertIsDisplayed()
         device.shot("pulse-unclear")
         compose.onAllNodesWithText(device.text(R.string.pulse_keep)).assertCountEquals(0)
         AppContainer.pulseSource = { NoCamera }
