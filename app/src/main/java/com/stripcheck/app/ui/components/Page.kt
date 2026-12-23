@@ -34,21 +34,26 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.heading
@@ -104,7 +109,13 @@ fun Page(
     var footHeight by remember { mutableIntStateOf(0) }
     val density = LocalDensity.current
     // While typing, the page ends above the keyboard and the buttons at the bottom make room.
-    val typing = WindowInsets.ime.getBottom(density) > 0
+    var inField by remember { mutableStateOf(false) }
+    val keyboardOpen = WindowInsets.ime.getBottom(density) > 0
+    val typing = keyboardOpen && inField
+    // Android ignores a request to close the keyboard while a system message has the focus. Then the keyboard of the page before is still open here.
+    val keyboard = LocalSoftwareKeyboardController.current
+    val inFront = LocalWindowInfo.current.isWindowFocused
+    LaunchedEffect(keyboardOpen, inField, inFront) { if (keyboardOpen && !inField && inFront) keyboard?.hide() }
     val under = when {
         typing -> 0.dp
         foot != null -> with(density) { footHeight.toDp() }
@@ -112,7 +123,7 @@ fun Page(
         else -> bottom
     }
     LazyColumn(
-        Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize().imePadding(), list,
+        Modifier.align(Alignment.TopCenter).widthIn(max = 640.dp).fillMaxSize().imePadding().onFocusChanged { inField = it.hasFocus }, list,
         PaddingValues(Space.screen, top + if (onBack != null) Space.topBar else 14.dp, Space.screen, under + 20.dp),
         verticalArrangement = Arrangement.spacedBy(spacing), horizontalAlignment = Alignment.CenterHorizontally,
     ) {
