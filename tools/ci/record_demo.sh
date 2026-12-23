@@ -1,8 +1,10 @@
 #!/usr/bin/env bash
-# Films DemoVideo on the running emulator. Leaves demo.mp4 and marks.txt in device-out.
+# Films one walk of DemoVideo on the running emulator. Leaves demo-1.mp4, demo-2.mp4 and marks.txt in device-out.
+# Usage: record_demo.sh [how much slower] [film|sayItBack]
 set -uo pipefail
 out=device-out
 slow=${1:-3}
+walk=${2:-film}
 files=/sdcard/Android/data/com.stripcheck.app/files
 mkdir -p "$out"
 adb root > /dev/null; adb wait-for-device
@@ -19,7 +21,7 @@ for extra in "enter" "clock -e hhmm 0930" "battery -e level 100 -e plugged false
     adb shell am broadcast -a com.android.systemui.demo -e command $extra > /dev/null
 done
 adb shell rm -f "$files/ready"
-adb shell am instrument -w -r -e class com.stripcheck.app.DemoVideo -e slow "$slow" \
+adb shell am instrument -w -r -e class "com.stripcheck.app.DemoVideo#$walk" -e slow "$slow" \
     com.stripcheck.app.test/com.stripcheck.app.TestRunner > "$out/result.txt" &
 test=$!
 until adb shell ls "$files/ready" 2>/dev/null | grep -q ready; do

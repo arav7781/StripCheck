@@ -1,6 +1,6 @@
 name: Demo video
 
-# Films the scripted walk in DemoVideo.kt on an emulator. Run it by hand, or push to ci/demo.
+# Films a scripted walk in DemoVideo.kt on an emulator. Run it by hand, or push to ci/demo. A push to ci/demo-say films "Say it back".
 on:
   workflow_dispatch:
   push:
@@ -54,7 +54,7 @@ jobs:
           profile: pixel_7
           disable-animations: false
           emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
-          script: timeout 800 bash tools/ci/record_demo.sh 3
+          script: timeout 800 bash tools/ci/record_demo.sh 3 ${{ contains(github.ref_name, 'say') && 'sayItBack' || 'film' }}
       - uses: actions/upload-artifact@v5
         if: always()
         with:

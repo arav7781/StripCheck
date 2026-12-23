@@ -62,19 +62,26 @@ class DemoVideo {
         rest(300)
     }
 
-    private fun tab(id: Int) = find(By.text(device.text(id))).click()
-
-    @Test
-    fun film() {
-        device.prepare()
-        kotlinx.coroutines.runBlocking { device.container.updates.startDemo() }
+    private fun open() =
         device.app.startActivity(Intent(device.app, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK))
+
+    private fun startFilming() {
         find(text(R.string.scan_strip))
         rest(1500)
         marks.delete()
         start = SystemClock.elapsedRealtime()
         File(marks.parentFile, "ready").writeText("1") // the script starts filming now
         SystemClock.sleep(3000)
+    }
+
+    private fun tab(id: Int) = find(By.text(device.text(id))).click()
+
+    @Test
+    fun film() {
+        device.prepare()
+        kotlinx.coroutines.runBlocking { device.container.updates.startDemo() }
+        open()
+        startFilming()
 
         mark("home")
         rest(1500)
@@ -111,6 +118,45 @@ class DemoVideo {
         mark("hindi")
         device.language("hi")
         rest(3000)
+        mark("end")
+        rest(500)
+    }
+
+    /** "Say it back" with the real agents. An emulator hears nothing, so the words are put in as the server wrote them down from a voice. */
+    @Test
+    fun sayItBack() {
+        AppContainer.agentsUrl = BuildConfig.AGENTS_URL
+        device.prepare(agents = true)
+        open()
+        startFilming()
+
+        mark("home")
+        rest(1200)
+        find(text(R.string.say_title)).click()
+        find(text(R.string.say_heading))
+        mark("page")
+        rest(2500)
+        find(By.desc(device.text(R.string.say_words))).text = "मैं BP की गोली आधी तोड़ कर लेती हूँ."
+        mark("heard")
+        rest(2200)
+        phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.3f, 1200)
+        find(By.desc(device.text(R.string.say_strip))).text = "Nifedipine Prolonged-release Tablets IP 30 mg"
+        mark("strip")
+        rest(2200)
+        find(text(R.string.say_compare)).click()
+        mark("asked")
+        find(text(R.string.clash_title))
+        mark("clash")
+        rest(3500)
+        phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 1f, 1200)
+        mark("agents")
+        rest(3500)
+        find(text(R.string.say_again)).click()
+        find(text(R.string.say_heading))
+        rest(800)
+        find(By.desc(device.text(R.string.say_start))).click()
+        mark("mic")
+        rest(4000)
         mark("end")
         rest(500)
     }
