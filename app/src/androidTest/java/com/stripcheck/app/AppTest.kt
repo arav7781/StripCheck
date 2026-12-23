@@ -169,7 +169,9 @@ class AppTest {
         device.see(R.string.say_heading)
         compose.onNodeWithContentDescription(device.text(R.string.say_words)).performTextInput(words)
         device.reveal(R.string.say_strip)
-        compose.onNodeWithContentDescription(device.text(R.string.say_strip)).performTextInput(name)
+        val strip = compose.onNodeWithContentDescription(device.text(R.string.say_strip))
+        strip.performTextInput(name)
+        strip.performImeAction() // "Done" closes the keyboard, and the button comes back
         device.tap(R.string.say_compare)
     }
 
