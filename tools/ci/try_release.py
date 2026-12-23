@@ -4,7 +4,8 @@ Usage: try_release.py type|scan <folder with the apk> <out>
 
 The other device tests run on the debug build. This one tries the very file that people download, after R8 has shrunk it.
 When everything works it leaves <out>/ok.txt, and when the app is at fault <out>/app-failed.txt. GitHub's emulators sometimes die by
-themselves; then there is neither.
+themselves, or are so slow that Android stops the app for not answering; then there is neither, and a new emulator gets a try. An app
+that really hangs does so on every one of them, and then the trial has failed as well.
 """
 import pathlib, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
@@ -16,6 +17,10 @@ photos = pathlib.Path(__file__).parent / "photos"
 
 
 class AppFailed(Exception):
+    pass
+
+
+class TooSlow(Exception):
     pass
 
 
@@ -58,6 +63,9 @@ def see(*choices, seconds=40):
                 adb("shell", "input", "tap", str(x), str(y))
         if APP in adb("logcat", "-d", "-b", "crash").decode(errors="replace"):
             raise AppFailed("the app crashed")
+        if f"ANR in {APP}" in adb("logcat", "-d", "-s", "ActivityManager:E").decode(errors="replace"):
+            shot("no-answer")
+            raise TooSlow("Android stopped the app, because it did not answer for five seconds")
         if time.time() > end:
             shot("missing")
             raise AppFailed(f"{choices} did not appear. On the screen: {[n[0] for n in now]}")
@@ -86,6 +94,10 @@ def write(batch):
         if any(text == "Clear search" for text, _, _ in nodes()):
             tap("Clear search")
         tap("Or type the batch number")
+        for _ in range(15):  # nobody types before the keyboard is there
+            if keyboard():
+                break
+            time.sleep(1)
         adb("shell", "input", "text", batch)
         time.sleep(2)
         if any(text == batch for text, _, _ in nodes()):
@@ -118,10 +130,12 @@ def start():
 
 
 def home():
-    for _ in range(4):
-        if any("Is your strip on a failed list?" in text for text, _, _ in nodes()):
+    for _ in range(8):
+        now = nodes()
+        if any("Is your strip on a failed list?" in text for text, _, _ in now):
             return
-        back()
+        # An empty answer only means that the page could not be read yet. "Back" on the home page would leave the app.
+        back() if now else time.sleep(2)
     see("Is your strip on a failed list?")
 
 
@@ -159,8 +173,12 @@ def feed():
     tap("Home"); write("T26E247A"); see("Letrozole"); shot("11-november")
 
 
+def keyboard():
+    return b"mInputShown=true" in adb("shell", "dumpsys", "input_method")
+
+
 def close_keyboard():
-    if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+    if keyboard():
         back()
 
 
@@ -232,9 +250,11 @@ try:
             print("Passed:", name, flush=True)
     (out / "ok.txt").touch()
     print(f"OK: the release APK works on this emulator ({part})")
-except AppFailed as problem:
+except (AppFailed, TooSlow) as problem:
     text = f"FAILED: {problem}\n" + adb("logcat", "-d", "-b", "crash").decode(errors="replace")[:4000]
-    (out / "app-failed.txt").write_text(text)
+    if isinstance(problem, AppFailed):
+        (out / "app-failed.txt").write_text(text)
     log = adb("logcat", "-d").decode(errors="replace").splitlines()
-    (out / "logcat.txt").write_text("\n".join(line for line in log if "StripCheck" in line or "AndroidRuntime" in line or APP in line))
+    with (out / "logcat.txt").open("a") as f:
+        f.write("\n".join(line for line in log if "StripCheck" in line or "AndroidRuntime" in line or APP in line) + "\n")
     sys.exit(text)
