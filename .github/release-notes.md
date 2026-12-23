@@ -4,6 +4,8 @@ onwards and works without internet.
 **This is a beta.** So far it has been tested only on Android emulators, not on a real phone. Camera scanning, voice notes and the
 chat are the least tested parts. If something looks wrong, please [open an issue](https://github.com/arav7781/StripCheck/issues).
 
+[See the film](https://github.com/arav7781/StripCheck#watch-the-film): 67 seconds that show what the app does.
+
 ## New in this version
 
 - **One page for your pharmacist.** The medicine, the batch result, how you take it, your pulse and the questions to ask, on one page

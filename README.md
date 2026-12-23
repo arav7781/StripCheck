@@ -20,6 +20,14 @@ of the lists, what failed in plain words, and where CDSCO says so.
 |---|---|---|---|
 | ![Failed result](docs/images/failed.png) | ![Possible match](docs/images/possible.png) | ![Not listed](docs/images/not-listed.png) | ![Hindi result](docs/images/hindi.png) |
 
+## Watch the film
+
+<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.webp" width="400" alt="Moments from the film: tablets rain down until a counter shows 287 failed batches, the app says that a batch failed, three AI agents work on three shelves, the phone's camera reads 74 beats a minute, and one page for the pharmacist"></a>
+
+These are ten seconds of it. [The whole film](docs/stripcheck-launch.mp4) lasts 67 seconds and has sound ([subtitles](docs/stripcheck-launch.srt)); download it to
+play it. The app screens are real recordings, with an example pulse. The failed batch is real; its maker's name is left out. Every
+object is 3D and made in code with Blender, and the voices are computer-made.
+
 ## Download
 
 1. On an Android phone (8.0 or newer), open the [beta release](https://github.com/arav7781/StripCheck/releases) and
@@ -32,13 +40,6 @@ Checking batches needs no account, no key and no internet. The chat, Batch Buddy
 
 **This is a beta.** So far it has been tested only on Android emulators (Android 11, 13, 14 and 15), not on a real phone. If something looks wrong, please
 [open an issue](https://github.com/arav7781/StripCheck/issues).
-
-## Watch the film
-
-<a href="docs/stripcheck-launch.mp4"><img src="docs/images/film.jpg" width="820" alt="Four moments from the film: 287 failed batches as a heap of tablets, three AI agents on three shelves, a heart rate of 74 read by the phone's camera, and one page for the pharmacist"></a>
-
-[Play the launch film](docs/stripcheck-launch.mp4): 67 seconds, with sound ([subtitles](docs/stripcheck-launch.srt)). The app screens are real recordings, with an example pulse.
-The failed batch is real; its maker's name is left out. Every object is 3D and made in code with Blender, and the voices are computer-made.
 
 ## What it does
 
