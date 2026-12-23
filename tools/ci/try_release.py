@@ -153,6 +153,11 @@ def feed():
     tap("Home"); write("T26E247A"); see("Letrozole"); shot("11-november")
 
 
+def close_keyboard():
+    if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
+        back()
+
+
 def fill(label, words):
     """Types into the field with this label. The label is on the screen twice: above the field and as its name."""
     for _ in range(4):
@@ -166,8 +171,7 @@ def fill(label, words):
         adb("shell", "input", "text", words.replace(" ", "%s"))
         time.sleep(2)
         typed = any(text == words for text, _, _ in nodes())
-        if b"mInputShown=true" in adb("shell", "dumpsys", "input_method"):
-            back()
+        close_keyboard()
         if typed:
             return
     see(words)
@@ -175,6 +179,10 @@ def fill(label, words):
 
 def say_back():
     """Asks the real server. When it does not answer, the word list on the phone gives the same warning."""
+    # While there is text in the search field, the home page shows what it found.
+    if any(text == "Clear search" for text, _, _ in nodes()):
+        tap("Clear search")
+    close_keyboard()
     tap("Say it back"); see("How do you take it?")
     fill("What you do", "main aadhi goli leti hoon"); fill("Full name printed on the strip", "Metoprolol SR 50 mg"); shot("12-say")
     tap("Compare with the strip"); see("Ask the three AI agents too?"); shot("12-say-consent"); tap("Ask the agents")
