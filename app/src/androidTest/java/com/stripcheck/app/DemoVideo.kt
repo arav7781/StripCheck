@@ -241,9 +241,11 @@ class DemoVideo {
         find(text(R.string.pulse_keep)).click()
         rest(900)
         picture("page-2")
-        phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 0.5f, 1200)
-        rest(700)
-        picture("page-3")
+        device.shell("wm size 1080x3400") // the whole page at once
+        SystemClock.sleep(5000)
+        find(text(R.string.note_questions))
+        picture("page-long")
+        device.shell("wm size reset")
         mark("end")
     }
 
