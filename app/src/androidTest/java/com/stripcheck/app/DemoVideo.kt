@@ -136,10 +136,18 @@ class DemoVideo {
         find(text(R.string.say_heading))
         rest(500)
         picture("page")
-        fill(0, "मैं BP की गोली आधी तोड़ कर लेती हूँ.")
-        picture("heard")
         fill(1, "Nifedipine Prolonged-release Tablets IP 30 mg")
         picture("strip")
+        find(By.desc(device.text(R.string.say_start))).click()
+        repeat(4) { rest(400); picture("mic-$it") }
+        // The emulator hears nothing, so the words are put in on a fresh page.
+        phone.pressBack()
+        find(text(R.string.say_title)).click()
+        find(text(R.string.say_heading))
+        rest(500)
+        fill(1, "Nifedipine Prolonged-release Tablets IP 30 mg")
+        fill(0, "मैं BP की गोली आधी तोड़ कर लेती हूँ.")
+        picture("heard")
         find(text(R.string.say_compare)).click()
         repeat(5) { picture("asked-$it"); SystemClock.sleep(150) }
         find(text(R.string.clash_title))
@@ -148,11 +156,6 @@ class DemoVideo {
         phone.findObject(By.scrollable(true))?.scroll(Direction.DOWN, 1f, 1200)
         rest(700)
         picture("agents")
-        find(text(R.string.say_again)).click()
-        find(text(R.string.say_heading))
-        rest(500)
-        find(By.desc(device.text(R.string.say_start))).click()
-        repeat(4) { rest(400); picture("mic-$it") }
         mark("end")
     }
 

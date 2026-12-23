@@ -398,7 +398,8 @@ private fun FindingCard(finding: Finding) {
         if (pair != null) {
             val said = @Composable { m: Modifier -> Quote(stringResource(R.string.you_said), pair.first, MaterialTheme.typography.serif, m) }
             val print = @Composable { m: Modifier -> Quote(stringResource(R.string.strip_says), pair.second, if (pair.second.length <= 8) batchStyle(28) else MaterialTheme.typography.headline, m) }
-            if (largeText) {
+            // "Prolonged-release" would be cut in the middle of the word in the narrow half.
+            if (largeText || pair.second.split(' ').any { it.length > 9 }) {
                 said(Modifier.fillMaxWidth())
                 print(Modifier.fillMaxWidth())
             } else Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(10.dp)) {

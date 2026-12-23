@@ -181,7 +181,8 @@ class AppTest {
         for (language in listOf("hi", "en")) {
             device.language(language)
             if (language == "hi") device.launch()
-            sayBack("main aadhi goli leti hoon", "Diclofenac Tablets 100 mg SR")
+            // A short mark and a long one: they are laid out differently.
+            sayBack("main aadhi goli leti hoon", if (language == "hi") "Diclofenac Tablets 100 mg SR" else "Nifedipine Prolonged-release Tablets IP 30 mg")
             device.see(R.string.clash_title).assertIsDisplayed()
             device.shot("$language-sayback-clash")
             device.reveal(R.string.agents_off)
