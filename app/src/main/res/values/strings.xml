@@ -31,6 +31,7 @@
     <string name="state_possible">Close to a listed batch. Compare it.</string>
     <string name="state_possible_one">One character is different. Compare it.</string>
     <string name="state_possible_name">Same batch number, different name. Compare it.</string>
+    <string name="state_possible_short">Short batch numbers can repeat. Compare the name.</string>
     <string name="state_not_listed">Not on any list we searched</string>
     <string name="badge_failed">Failed</string>
     <string name="badge_spurious">Spurious</string>

@@ -77,7 +77,9 @@ fun verdict(check: CheckResult): Int {
     val hit = check.top
     return when {
         check.state != ResultState.POSSIBLE || hit == null -> stateTitle(check.state)
-        hit.kind == MatchKind.EXACT -> R.string.state_possible_name
+        hit.kind == MatchKind.EXACT -> with(check.query) {
+            if (product.isBlank() && brand.isBlank() && maker.isBlank()) R.string.state_possible_short else R.string.state_possible_name
+        }
         BatchCompare.onlySwap(check.query.batch, hit.hit.row.batchRaw) != null -> R.string.state_possible_one
         else -> R.string.state_possible
     }

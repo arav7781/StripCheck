@@ -30,6 +30,7 @@
     <string name="state_possible">सूची के एक बैच से मिलता-जुलता है। मिलाकर देखें।</string>
     <string name="state_possible_one">एक अक्षर अलग है। मिलाकर देखें।</string>
     <string name="state_possible_name">बैच नंबर वही है, नाम अलग है। मिलाकर देखें।</string>
+    <string name="state_possible_short">छोटा बैच नंबर कई दवाओं का हो सकता है। नाम मिलाकर देखें।</string>
     <string name="state_not_listed">जो सूचियाँ हमने देखीं, उनमें यह बैच नहीं है</string>
     <string name="badge_failed">फेल</string>
     <string name="badge_spurious">नकली</string>

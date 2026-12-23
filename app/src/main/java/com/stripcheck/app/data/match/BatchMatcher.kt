@@ -17,9 +17,9 @@ enum class MatchKind(val score: Double) { EXACT(1.0), LOOK_ALIKE(0.95), ONE_SLIP
 
 enum class ResultState { FAILED, SPURIOUS, POSSIBLE, NOT_LISTED }
 
-data class BatchMatch(val row: MatchRow, val kind: MatchKind, val score: Double, val nameDiffers: Boolean) {
+data class BatchMatch(val row: MatchRow, val kind: MatchKind, val score: Double, val nameDiffers: Boolean, val needsName: Boolean = false) {
     /** Only an exact batch whose name agrees, or was not given, counts as the user's medicine. */
-    val confirmed get() = kind == MatchKind.EXACT && !nameDiffers
+    val confirmed get() = kind == MatchKind.EXACT && !nameDiffers && !needsName
 }
 
 data class MatchOutcome(val state: ResultState, val matches: List<BatchMatch>)
@@ -77,11 +77,14 @@ class BatchMatcher(private val rows: List<MatchRow>) {
         val differs = listOfNotNull(name, maker).any { it < DIFFERENT }
         if (differs && kind != MatchKind.EXACT) return null
         val agrees = !differs && listOfNotNull(name, maker).any { it >= SAME }
-        return BatchMatch(row, kind, kind.score + if (agrees) 0.1 else 0.0, differs)
+        return BatchMatch(row, kind, kind.score + if (agrees) 0.1 else 0.0, differs, needsName = !agrees && row.norm.length < OWN_LENGTH)
     }
 
     companion object {
         const val MAX_MATCHES = 20
+
+        /** The lists hold numbers like "35", which many medicines can have. A shorter number than this proves nothing without the name. */
+        const val OWN_LENGTH = 5
         private const val SAME = 80
         private const val DIFFERENT = 40
         private val UNKNOWN_MAKER = setOf("under investigation", "not stated")

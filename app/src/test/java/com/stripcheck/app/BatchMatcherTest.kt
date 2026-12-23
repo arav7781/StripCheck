@@ -76,6 +76,16 @@ class BatchMatcherTest {
         assertEquals(ResultState.FAILED, search("STS-190", product = "Telmisartan 40", maker = "Marc Lifesciences").state)
     }
 
+    /** The lists hold batch numbers like "35". Such a number alone does not say which medicine it is. */
+    @Test
+    fun shortNumberNeedsTheName() {
+        val short = BatchMatcher(listOf(row("35", "Rolled Bandage", null, "Example Surgicals"), row("A-1980", "Heena Paste", null, "Example Herbal")))
+        assertEquals(ResultState.POSSIBLE, short.search(BatchQuery("35")).state)
+        assertEquals(ResultState.FAILED, short.search(BatchQuery("35", product = "Rolled Bandage")).state)
+        assertEquals(ResultState.POSSIBLE, short.search(BatchQuery("35", product = "Azithromycin")).state)
+        assertEquals(ResultState.FAILED, short.search(BatchQuery("A1980")).state)
+    }
+
     @Test
     fun unknownBatchIsNotListed() {
         val found = search("XYZ12345")
