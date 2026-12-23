@@ -3,7 +3,8 @@
 Usage: try_release.py type|scan <folder with the apk> <out>
 
 The other device tests run on the debug build. This one tries the very file that people download, after R8 has shrunk it.
-When the app is at fault it leaves <out>/app-failed.txt. GitHub's emulators sometimes die by themselves; then there is no such file.
+When everything works it leaves <out>/ok.txt, and when the app is at fault <out>/app-failed.txt. GitHub's emulators sometimes die by
+themselves; then there is neither.
 """
 import pathlib, re, subprocess, sys, time
 import xml.etree.ElementTree as ET
@@ -103,7 +104,8 @@ def shot(name):
 def start():
     adb("shell", "settings", "put", "global", "hide_error_dialogs", "1")
     apk = next(dist.glob("*.apk"))
-    print(apk.name, adb("install", str(apk), wait=300).decode().strip())
+    adb("uninstall", APP)  # a new user has no data of an earlier try
+    print(apk.name, adb("install", str(apk), wait=300).decode().strip(), flush=True)
     for permission in ("POST_NOTIFICATIONS", "CAMERA"):
         adb("shell", "pm", "grant", APP, f"android.permission.{permission}")
     adb("logcat", "-c")
@@ -227,6 +229,8 @@ try:
             home()
             with done.open("a") as f:
                 f.write(name + "\n")
+            print("Passed:", name, flush=True)
+    (out / "ok.txt").touch()
     print(f"OK: the release APK works on this emulator ({part})")
 except AppFailed as problem:
     text = f"FAILED: {problem}\n" + adb("logcat", "-d", "-b", "crash").decode(errors="replace")[:4000]

@@ -118,13 +118,14 @@ class FamilyViewModel(private val app: AppContainer) : ViewModel() {
     var removed by mutableStateOf<SavedMedicine?>(null)
         private set
     private var forget: Job? = null
+    private var deleting: Job? = null
 
     fun delete(medicine: SavedMedicine) {
         removed?.let(::dropPhoto)
         removed = medicine
         forget?.cancel()
         // In the app's scope, so leaving the page does not lose the delete.
-        app.scope.launch { cabinet.delete(medicine.id) }
+        deleting = app.scope.launch { cabinet.delete(medicine.id) }
         forget = viewModelScope.launch {
             delay(4000)
             removed = null
@@ -134,9 +135,13 @@ class FamilyViewModel(private val app: AppContainer) : ViewModel() {
 
     fun undo() {
         val medicine = removed ?: return
+        val before = deleting
         forget?.cancel()
         removed = null
-        app.scope.launch { cabinet.insert(medicine) }
+        app.scope.launch {
+            before?.join()
+            cabinet.insert(medicine)
+        }
     }
 
     fun rename(member: Member, name: String) {
@@ -183,7 +188,9 @@ fun FamilyScreen(app: AppContainer, show: Long, onShown: () -> Unit, onScan: () 
         if (show == ADD_PERSON) form = Form.NewPerson else chosen = show
         onShown()
     }
-    val people = family.orEmpty()
+    // The row goes at once, not when the database has answered. Else a quick "Undo" finds it still pushed aside, and it stays there.
+    val removed = vm.removed
+    val people = family.orEmpty().map { if (removed == null) it else it.without(removed) }
     val person = people.find { it.member.id == chosen } ?: people.maxByOrNull { it.listed.size * 100 + it.medicines.size.coerceAtMost(99) }
     val context = words
     Page(

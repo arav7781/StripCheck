@@ -16,6 +16,7 @@ chat are the least tested parts. If something looks wrong, please [open an issue
 - **Short batch numbers need the name.** The lists hold numbers like "35". With fewer than 5 characters, the app now asks for the name of
   the medicine before it says "failed".
 - The buttons stay in reach when the keyboard is open.
+- Fixed: after a very quick "Undo", a saved medicine could stay hidden until the page was opened again.
 
 ## Install
 

@@ -17,6 +17,8 @@ data class ListedMedicine(val medicine: SavedMedicine, val state: ResultState, v
 data class Person(val member: Member, val medicines: List<SavedMedicine>, val listed: List<ListedMedicine>) {
     /** False when every listed medicine still has to be compared with the strip. */
     val certain get() = listed.any { it.state != ResultState.POSSIBLE }
+
+    fun without(medicine: SavedMedicine) = copy(medicines = medicines.filter { it.id != medicine.id }, listed = listed.filter { it.medicine.id != medicine.id })
 }
 
 /** The family, the phone's owner last. Follows every change to the cabinet and to the lists. */

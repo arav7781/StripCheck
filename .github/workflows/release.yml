@@ -48,7 +48,7 @@ jobs:
   try:
     needs: build
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 80
     strategy:
       fail-fast: false
       matrix:
@@ -69,7 +69,7 @@ jobs:
       - name: Use the app
         id: first
         continue-on-error: true
-        timeout-minutes: 14
+        timeout-minutes: 22
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -81,12 +81,16 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back ${{ matrix.part == 'scan' && 'emulated' || 'none' }}
           script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out
+      # A step that runs out of time leaves its emulator and the script running. The next one must not meet them.
+      - name: Stop what is left of the first emulator
+        if: steps.first.outcome == 'failure'
+        run: set +e; pkill -f try_release.py; pkill -9 -f qemu-system; sleep 3; adb kill-server; true
       # A new emulator only when the old one died. A fault of the app is never tried again.
       - name: Use the app on a new emulator, if that one died
         id: second
-        if: steps.first.outcome == 'failure' && hashFiles('try-out/app-failed.txt') == ''
+        if: steps.first.outcome == 'failure' && hashFiles('try-out/app-failed.txt', 'try-out/ok.txt') == ''
         continue-on-error: true
-        timeout-minutes: 14
+        timeout-minutes: 22
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -98,11 +102,14 @@ jobs:
           ram-size: 4096M
           emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
           script: python3 tools/ci/try_release.py ${{ matrix.part }} dist try-out
+      - name: Stop what is left of the second emulator
+        if: steps.second.outcome == 'failure'
+        run: set +e; pkill -f try_release.py; pkill -9 -f qemu-system; sleep 3; adb kill-server; true
       - name: And once more
         id: third
-        if: steps.second.outcome == 'failure' && hashFiles('try-out/app-failed.txt') == ''
+        if: steps.second.outcome == 'failure' && hashFiles('try-out/app-failed.txt', 'try-out/ok.txt') == ''
         continue-on-error: true
-        timeout-minutes: 14
+        timeout-minutes: 22
         uses: reactivecircus/android-emulator-runner@v2
         with:
           api-level: ${{ matrix.api }}
@@ -117,7 +124,7 @@ jobs:
       - name: The app must have passed
         run: |
           if [ -f try-out/app-failed.txt ]; then cat try-out/app-failed.txt; exit 1; fi
-          [[ "${{ steps.first.outcome }} ${{ steps.second.outcome }} ${{ steps.third.outcome }}" == *success* ]]
+          [ -f try-out/ok.txt ]
       - uses: actions/upload-artifact@v5
         if: always()
         with: { name: "try-out-${{ matrix.part }}-${{ matrix.api }}", path: try-out }

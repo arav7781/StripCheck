@@ -41,7 +41,7 @@ class AppTest {
     }
 
     private fun searchHome(text: String) {
-        compose.onNodeWithContentDescription(device.text(R.string.search_label)).performTextInput(text)
+        device.seeIcon(R.string.search_label).performTextInput(text)
     }
 
     @Test
@@ -324,8 +324,10 @@ class AppTest {
         device.tapIcon(R.string.back)
         device.tap(R.string.tab_family)
         device.see("56002197").performTouchInput { swipeLeft() }
+        // At once, faster than a finger: the database may still be busy with the delete. Then the list gets a moment to settle.
         device.tap(R.string.undo)
-        device.see("56002197").performTouchInput { longClick() }
+        Thread.sleep(1500)
+        device.see("56002197").assertIsDisplayed().performTouchInput { longClick() }
         device.tap(R.string.delete)
         device.see(R.string.cabinet_empty)
         assertEquals(0, runBlocking { device.container.db.cabinet().medicinesNow().size })
