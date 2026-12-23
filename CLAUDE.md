@@ -21,6 +21,10 @@ found spurious. Kotlin, Compose, Material 3, single module. Package `com.stripch
   "Say it back" use the network.
 - **Agents ask, rules decide.** In "Say it back" an agent can only make the app ask a question. `SayBack.kt` gives the warnings, and no
   agent text is shown except quotes that are in the user's own words. Nothing goes to the server before the user has agreed.
+- **The pulse is an estimate.** The app never calls it normal, high or low, and shows no number unless two ways of counting agree. Keep the
+  limits in `Pulse.kt` strict.
+- **Figures need a source.** Accuracy figures in the README, the film and posts come from `AccuracyTest` or a cited study. Say when a study
+  tested other apps.
 - **Screens are in the app only.** `server/` is a backend without pages. It stores nothing and logs no contents.
 
 ## Layout
@@ -32,8 +36,9 @@ app/src/main/java/com/stripcheck/app/
   data/alerts/     AlertRepository, AlertUpdates, AlertWatch, the daily worker, DataSource (feed URL)
   data/groq/       GroqClient, SseParser, ToolRunner, ChatEngine, Prompts, SafetyGuard
   data/sayback/    SayBack (word list and rules), Agents (client of the server)
+  data/pulse/      PulseFinder: heart rate from the light in a fingertip (plain Kotlin)
   data/settings/   SettingsStore (DataStore), KeyStore (encrypted)
-  ml/              QrReader, OcrReader, StripParser, CodeParser, VisionReader, PhotoReader
+  ml/              QrReader, OcrReader, StripParser, CodeParser, VisionReader, PhotoReader, PulseCamera
   voice/           VoiceRecorder, Transcriber, Speaker
   nav/             Routes
   ui/theme/        Color, Type, Shape, Motion (every curve and duration), Haptics
@@ -68,4 +73,6 @@ New monthly list: see `tools/alert_pipeline/README.md`.
   `build_db.py`, commit the schema and `alerts.db` together. Otherwise `createFromAsset` refuses the file.
 - `BatchNormalizer.kt` and `normalizer.py` must agree. Change both, then run `make_cases.py` and both test suites.
 - `assets/demo/new_alert.json` (October 2026, state) is held back from `alerts.db` on purpose, for the live demo.
-- The same batch number can belong to different makers. Only an exact batch whose name agrees is "Failed".
+- The same batch number can belong to different makers. Only an exact batch whose name agrees is "Failed". A number with fewer than 5
+  characters always needs the name, because the lists hold numbers like "35".
+- `AccuracyTest` writes `app/build/accuracy.md`. After a new monthly list the figures change: update the README.

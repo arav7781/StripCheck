@@ -49,6 +49,11 @@ name is blurred. The strip in Mom's hand is a sample, and the people and all voi
   The advice on breaking links to the NHS or the FDA.
 - **Say it back.** Say how you take a medicine, in Hindi, English or a mix: "main aadhi goli todkar leti hoon". The app compares
   that with what is printed on the strip, and warns you if the strip says it must be swallowed whole. [How it works](#say-it-back).
+- **One page for your pharmacist.** The batch and its result, how you take the medicine in your own words, your pulse if you like,
+  and good questions to ask. Show it or send it. The app does not save it.
+- **Pulse from the camera.** Lay a fingertip on the camera and the flash for half a minute. The app reads the heart rate from the
+  light in the finger (photoplethysmography, PPG), without internet. It is an estimate, not a medical test. No picture is kept, and if
+  the signal is not clear, the app shows no number.
 - **Family cabinet.** Save the medicines of Mom, Dad and yourself once. The app points out when one person has the same
   ingredient under two names, for example two brands of paracetamol.
 - **Watch.** Once a day the app looks for new lists and warns you when one contains a saved batch.
@@ -64,6 +69,27 @@ The language model cannot supply a batch result. It gets facts only from look-up
 source link are drawn by the app, and every answer passes a check in code that blocks safety claims, "stop taking" and doses.
 
 StripCheck is an independent project. It is not made or approved by CDSCO or IPC, and it is not medical advice.
+
+## How accurate is it?
+
+**The batch check.** Every build runs the app's own matching code on all 4,020 batches in the app
+([`AccuracyTest`](app/src/test/java/com/stripcheck/app/AccuracyTest.kt)):
+
+| Test | Result |
+|---|---|
+| Listed batches that the app finds | 4,020 of 4,020 |
+| Made-up numbers wrongly called "failed" or "spurious" | 0 of 20,000 (168 were shown as "possible match, compare the name") |
+| One look-alike character mixed up, such as O and 0: the app notices and asks | 3,997 of 3,997 |
+| One wrong digit in a number with 6 or more characters: the app notices and asks | 3,484 of 3,484 |
+| One wrong digit in a shorter number | **only 40 of 528** |
+
+Short batch numbers are the weak spot, so check them twice. The figures are about the look-up. They do not cover how well a photo is
+read, and they do not make the lists complete: CDSCO tests only some batches.
+
+**The pulse.** Phone cameras can count a resting pulse well: a [review of 14 studies](https://cardio.jmir.org/2018/1/e4) found a mean
+difference of 0.3 beats a minute to a validated method, and [a study with 40 healthy adults](https://www.ncbi.nlm.nih.gov/pmc/articles/PMC5368348/)
+a typical error of 1.03 beats a minute against an ECG. Those studies tested other apps. StripCheck's own reading has been tested only
+with simulated recordings, not yet against a medical device. It shows a number only when two ways of counting agree on a steady beat.
 
 ## The data
 
@@ -135,6 +161,7 @@ word list on the phone does the work. It knows fewer ways of saying things.
 |---|---|
 | App | Kotlin, Jetpack Compose, Material 3, Navigation, Room with full-text search, WorkManager |
 | Reading | CameraX, ML Kit barcode and text (Latin and Devanagari), Groq vision |
+| Pulse | Camera2 and signal processing in plain Kotlin, after [Healix](https://github.com/arav7781/healix) by the same author |
 | Assistant | Groq chat with tool calls over server-sent events, Whisper for voice notes, Android text-to-speech |
 | Agents | Python, LangGraph, FastAPI, on a Hugging Face Space |
 | Data | Python, pdfplumber |

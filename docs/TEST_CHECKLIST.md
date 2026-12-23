@@ -37,6 +37,10 @@ The October 2026 state list is held back so that it can arrive live. Demo cards 
 | [ ] | Say it back: "main aadhi goli todkar leti hoon", with a strip that says SR or PR | The app asks before it sends anything; then your words next to the print, and "keep taking" |
 | [ ] | The same in airplane mode, or after "Only on this phone" | Same warning from the word list, and a note that the agents did not take part |
 | [ ] | Say it back: "todkar leti hoon" | A question first: did you break the tablet, or press it out of the strip? |
+| [ ] | Result or Say it back, then "Make a page for my pharmacist" | One page: batch, your words, questions. "Share this page" opens the share sheet |
+| [ ] | On that page "Add my pulse", fingertip on camera and flash, sit still | A number after about 20 seconds, close to a count at the wrist or a pulse oximeter. Write both down |
+| [ ] | The same with the finger moving, or lying beside the camera | "The camera could not read it clearly", never a number |
+| [ ] | The flash during the measurement | Warm at most, not hot. It goes out when the page closes |
 | [ ] | Airplane mode, then check a batch | Works; chat shows the "needs internet" card |
 | [ ] | Largest font; phone in dark mode | Nothing clipped, Hindi vowel marks intact; the app stays light |
 | [ ] | Remove animations (Accessibility) | Crossfades only |
