@@ -49,9 +49,9 @@ name is blurred. The strip in Mom's hand is a sample, and the people and all voi
   The advice on breaking links to the NHS or the FDA.
 - **Say it back.** Say how you take a medicine, in Hindi, English or a mix: "main aadhi goli todkar leti hoon". The app compares
   that with what is printed on the strip, and warns you if the strip says it must be swallowed whole. [How it works](#say-it-back).
-- **One page for your pharmacist.** The batch and its result, how you take the medicine in your own words, your pulse if you like,
+- **One page for your pharmacist** (from beta 4). The batch and its result, how you take the medicine in your own words, your pulse if you like,
   and good questions to ask. Show it or send it. The app does not save it.
-- **Pulse from the camera.** Lay a fingertip on the camera and the flash for half a minute. The app reads the heart rate from the
+- **Pulse from the camera** (from beta 4). Lay a fingertip on the camera and the flash for half a minute. The app reads the heart rate from the
   light in the finger (photoplethysmography, PPG), without internet. It is an estimate, not a medical test. No picture is kept, and if
   the signal is not clear, the app shows no number.
 - **Family cabinet.** Save the medicines of Mom, Dad and yourself once. The app points out when one person has the same
