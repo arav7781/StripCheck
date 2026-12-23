@@ -86,8 +86,9 @@ def split_batches(text: str) -> list[str]:
 
 
 def is_spurious(kind: str, text: str) -> bool:
-    text = re.sub(r"\b(not|non)[\s-]+spurious", "", text, flags=re.I)
-    return kind == "spurious" or "spurious" in text.lower()
+    """Lists also write "Spuriou" (B95Y032, September 2026)."""
+    text = re.sub(r"\b(not|non)[\s-]+spuriou", "", text, flags=re.I)
+    return kind == "spurious" or "spuriou" in text.lower()
 
 
 def find_state(lab: str) -> str | None:

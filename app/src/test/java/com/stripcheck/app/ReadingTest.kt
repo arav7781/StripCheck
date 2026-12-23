@@ -2,6 +2,8 @@ package com.stripcheck.app
 
 import com.stripcheck.app.data.alerts.Coverage
 import com.stripcheck.app.data.match.FailureReason
+import com.stripcheck.app.data.match.spelled
+import com.stripcheck.app.data.match.testNames
 import com.stripcheck.app.ml.StripFields
 import com.stripcheck.app.ml.StripFields.Field
 import com.stripcheck.app.ml.VisionReader
@@ -67,5 +69,26 @@ class ReadingTest {
         assertEquals(FailureReason.PURPORTED_SPURIOUS, FailureReason.of("The product is purported to be spurious").first())
         assertFalse(FailureReason.SPURIOUS in FailureReason.of("The product is purported to be spurious"))
         assertTrue(FailureReason.of("Xyz").isEmpty())
+    }
+
+    /** The wordings are from CDSCO's lists. */
+    @Test
+    fun slipsInTheListsDoNotHideTheReason() {
+        assertEquals("does not conform to the I.P. 2022 with respect to the test for Dissolution.", spelled("does not confrom to the I.P. 2022 with repect to the test for Dissolutiom."))
+        assertEquals("DISINTEGRATION, Sterility", spelled("DISINTERGRATION, Sterillity"))
+        assertEquals("the name stays as it is printed", "Assay of Rabeprazoe Sodium", spelled("Assay of Rabeprazoe Sodium"))
+        assertEquals("Dissolution", testNames("The sample received does not conform to the I.P. 2022 with respect to the test for Dissolutiom."))
+        assertEquals(listOf(FailureReason.IMPURITIES), FailureReason.of("Related Susbtances"))
+        assertTrue(FailureReason.SPURIOUS in FailureReason.of("Hence the sample is Spuriou"))
+    }
+
+    @Test
+    fun contentAloneMeansTheAmount() {
+        for (text in listOf("Content", "Content (Nil)", "content - Methyl Salicylate", "Guaiphenesin Content", "Dissolution & Content", "with respect to the content Clindamycin in Clindamycin Phosphate")) {
+            assertTrue(text, FailureReason.ASSAY in FailureReason.of(text))
+        }
+        for (text in listOf("Net content", "Alcohol Content and Propylene Glycol content", "Uniformity of content", "Test for Total Fatty Substance Content", "The contents had visible particles in 14 bottles")) {
+            assertFalse(text, FailureReason.ASSAY in FailureReason.of(text))
+        }
     }
 }

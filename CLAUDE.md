@@ -75,4 +75,6 @@ New monthly list: see `tools/alert_pipeline/README.md`.
 - `assets/demo/new_alert.json` (October 2026, state) is held back from `alerts.db` on purpose, for the live demo.
 - The same batch number can belong to different makers. Only an exact batch whose name agrees is "Failed". A number with fewer than 5
   characters always needs the name, because the lists hold numbers like "35".
+- CDSCO's lists have slips of the pen ("Dissolutiom", "Spuriou"). `Slips` in `FailureReason.kt` puts words about the test right, never the name of
+  a medicine. The result screen quotes the laboratory as it wrote.
 - `AccuracyTest` writes `app/build/accuracy.md`. After a new monthly list the figures change: update the README.

@@ -1,5 +1,9 @@
 package com.stripcheck.app.data.match
 
+/** "Content", "Dissolution & Content", "Guaiphenesin content": how many lists write that the amount was wrong. Not the net content, or how much water is in it. */
+private const val ContentAlone = "^\\W*contents?\\b|(?:&|and) contents?\\b|respect (?:to|of) (?:the )?contents?\\b|" +
+    "(?<!net |water |moisture |alcohol |glycol |substance |uniformity of )\\bcontents?\\W*(?:\\(nil\\)\\W*)?\\z"
+
 /** Kinds of failure, found in the laboratory's wording so the app can explain them in plain words. */
 enum class FailureReason(private val pattern: String) {
     PURPORTED_SPURIOUS("purported"),
@@ -8,7 +12,7 @@ enum class FailureReason(private val pattern: String) {
     ENDOTOXIN("endotoxin|pyrogen"),
     PARTICLES("particulate|foreign matter|visible particle|clarity"),
     IDENTIFICATION("identif|identity|nil drug"),
-    ASSAY("assay|content of|contents of|stated amount|label(l)?ed (amount|claim)|potency|less than the|%"),
+    ASSAY("assay|content of|contents of|stated amount|label(l)?ed (amount|claim)|potency|less than the|%|$ContentAlone"),
     DISSOLUTION("dissolut"),
     DISINTEGRATION("disintegrat"),
     IMPURITIES("related substance|impurit|degradation|free salicylic|diethylene|ethylene glycol"),
@@ -23,9 +27,36 @@ enum class FailureReason(private val pattern: String) {
     companion object {
         /** At most three, most serious first. Empty when the wording is not recognised. */
         fun of(result: String): List<FailureReason> {
-            val found = entries.filter { it.regex.containsMatchIn(result) }
+            val words = spelled(result)
+            val found = entries.filter { it.regex.containsMatchIn(words) }
             return (if (PURPORTED_SPURIOUS in found) found - SPURIOUS else found).take(3)
         }
+    }
+}
+
+/** Slips of the pen in CDSCO's own lists. Only words about the test are here; the name of a medicine always stays as it is printed. */
+private val Slips = mapOf(
+    "comply" to "conmply", "conform" to "conforrm conmorm confrom confom coform", "conforms" to "contorms", "content" to "contect",
+    "declared" to "decalred", "description" to "decription", "disintegration" to "desintegration disintergration disintegrstion disintegrarion",
+    "dissolution" to "dissolutioin dissolutiion dissolutiom", "identification" to "identificatio dentification", "labelled" to "lablled lebelled",
+    "laboratory" to "laboratoty", "matter" to "mattter", "mentioned" to "menttioned", "microbial" to "micribial", "misbranded" to "misbraded",
+    "prescribed" to "preacribed", "related" to "relatee", "requirements" to "requirments requiremnts", "respect" to "repect respec respeet",
+    "sample" to "samole", "schedule" to "schesule", "specification" to "specifciation spcification specificaion", "specified" to "specifed",
+    "spurious" to "spuriou", "standard" to "standerd", "standards" to "standrads", "sterility" to "sterillity sterilit",
+    "substances" to "susbtances", "tablets" to "tyablets", "uniformity" to "unifarmity",
+).flatMap { (right, slips) -> slips.split(" ").map { it to right } }.toMap()
+
+private val Letters = Regex("[A-Za-z]+")
+
+/** The laboratory's wording with the [Slips] put right: "Dissolution" for "Dissolutiom". */
+fun spelled(result: String): String = Letters.replace(result) { found ->
+    val word = found.value
+    val right = Slips[word.lowercase()]
+    when {
+        right == null -> word
+        word.all { it.isUpperCase() } -> right.uppercase()
+        word.first().isUpperCase() -> right.replaceFirstChar { it.uppercase() }
+        else -> right
     }
 }
 
@@ -34,7 +65,7 @@ private val TestFor = Regex("""^(?:the\s+)?tests?\s+(?:for|of|in)?\s*(?:the\s+)?
 
 /** The laboratory's words without the sentence around them: "Dissolution" for "does not conform to I.P. with respect to the test for Dissolution." */
 fun testNames(result: String): String {
-    val names = result.trim().replaceFirst(LeadIn, "").replaceFirst(TestFor, "").trim(' ', '.', ':', ',', '-', '"', '\'')
-    if (names.length < 2) return result.trim()
+    val names = spelled(result).trim().replaceFirst(LeadIn, "").replaceFirst(TestFor, "").trim(' ', '.', ':', ',', '-', '"', '\'')
+    if (names.length < 2) return spelled(result).trim()
     return if (names.startsWith("pH")) names else names.replaceFirstChar { it.uppercase() }
 }

@@ -65,6 +65,7 @@ import com.stripcheck.app.data.alerts.CheckResult
 import com.stripcheck.app.data.alerts.medicineName
 import com.stripcheck.app.data.db.AlertHit
 import com.stripcheck.app.data.match.ResultState
+import com.stripcheck.app.data.match.spelled
 import com.stripcheck.app.data.pulse.Pulse
 import com.stripcheck.app.data.pulse.PulseReading
 import com.stripcheck.app.data.sayback.Question
@@ -342,7 +343,7 @@ private fun NotePage.medicine(check: CheckResult?): String = listed(check)?.medi
 private fun Context.detail(check: CheckResult): String {
     val hit = check.top?.hit ?: return getString(R.string.not_listed_explained) + "\n" + coverageText(check.coverage)
     val close = if (listed(check) == null) listOf(getString(R.string.close_batch, hit.row.batchRaw), hit.medicineName) else emptyList()
-    return (close + listTitle(hit.month, hit.kind) + hit.row.result).joinToString("\n")
+    return (close + listTitle(hit.month, hit.kind) + spelled(hit.row.result)).joinToString("\n")
 }
 
 @Composable

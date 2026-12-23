@@ -3,6 +3,7 @@ package com.stripcheck.app
 import com.stripcheck.app.data.match.BatchMatcher
 import com.stripcheck.app.data.match.BatchNormalizer
 import com.stripcheck.app.data.match.BatchQuery
+import com.stripcheck.app.data.match.FailureReason
 import com.stripcheck.app.data.match.MatchRow
 import com.stripcheck.app.data.match.ResultState
 import java.io.File
@@ -19,7 +20,7 @@ import org.junit.Test
  * It writes build/accuracy.md. The figures in the README come from there.
  */
 class AccuracyTest {
-    private class Listed(val printed: String, val row: MatchRow) {
+    private class Listed(val printed: String, val row: MatchRow, val result: String) {
         val query get() = BatchQuery(printed, row.product, row.brand.orEmpty(), row.maker)
     }
 
@@ -73,6 +74,14 @@ class AccuracyTest {
         assertTrue("${alarms.size} false alarms", alarms.size <= typed.size / 1000)
     }
 
+    /** The rest shows only the laboratory's own words. */
+    @Test
+    fun explainsAlmostEveryFailedTest() {
+        val explained = listed.count { it.row.isSpurious || FailureReason.of(it.result).isNotEmpty() }
+        report("Failed test explained in plain words", explained, listed.size)
+        assertTrue("only $explained", explained > listed.size * 99 / 100)
+    }
+
     companion object {
         private val SURE = setOf(ResultState.FAILED, ResultState.SPURIOUS)
         private val TWINS = mapOf('0' to 'O', 'O' to '0', 'Q' to '0', 'D' to '0', '1' to 'I', 'I' to '1', 'L' to '1', '5' to 'S', 'S' to '5', '8' to 'B', 'B' to '8', '2' to 'Z', 'Z' to '2', '6' to 'G', 'G' to '6')
@@ -82,9 +91,9 @@ class AccuracyTest {
         private val listed: List<Listed> by lazy {
             DriverManager.getConnection("jdbc:sqlite:src/main/assets/database/alerts.db").use { db ->
                 db.createStatement().use { statement ->
-                    val r = statement.executeQuery("SELECT id, batch_raw, batch_norm, batch_skeleton, product, brand, maker, is_spurious FROM alert_rows ORDER BY id")
+                    val r = statement.executeQuery("SELECT id, batch_raw, batch_norm, batch_skeleton, product, brand, maker, is_spurious, result FROM alert_rows ORDER BY id")
                     buildList {
-                        while (r.next()) add(Listed(r.getString(2), MatchRow(r.getLong(1), r.getString(3), r.getString(4), r.getString(5), r.getString(6), r.getString(7), r.getInt(8) == 1)))
+                        while (r.next()) add(Listed(r.getString(2), MatchRow(r.getLong(1), r.getString(3), r.getString(4), r.getString(5), r.getString(6), r.getString(7), r.getInt(8) == 1), r.getString(9)))
                     }
                 }
             }

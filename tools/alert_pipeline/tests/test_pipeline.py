@@ -110,6 +110,7 @@ def test_split_brand(product, brand, expected):
 def test_not_spurious_is_not_spurious():
     assert not clean.is_spurious("state", "Fails dissolution, not spurious")
     assert clean.is_spurious("state", "deemed to be SPURIOUS")
+    assert clean.is_spurious("state", "Hence the sample is Spuriou")
 
 
 def test_spreadsheet_damaged_batch_goes_to_review():
